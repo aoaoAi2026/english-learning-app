@@ -13,6 +13,9 @@ import { HEALTH_WORDS } from './data/healthWords'
 import { TECH_WORDS } from './data/techWords'
 import { ENVIRONMENT_WORDS } from './data/environmentWords'
 import { CULTURE_WORDS } from './data/cultureWords'
+import { GRADE8_WORDS } from './data/grade8Words'
+import { GRADE9_WORDS } from './data/grade9Words'
+import { ADVANCED_WORDS } from './data/advancedWords'
 
 const ALL_WORDS: WordEntry[] = [
   ...FAMILY_WORDS,
@@ -26,7 +29,10 @@ const ALL_WORDS: WordEntry[] = [
   ...HEALTH_WORDS,
   ...TECH_WORDS,
   ...ENVIRONMENT_WORDS,
-  ...CULTURE_WORDS
+  ...CULTURE_WORDS,
+  ...GRADE8_WORDS,
+  ...GRADE9_WORDS,
+  ...ADVANCED_WORDS
 ]
 
 const GRADE3_WORDS: WordEntry[] = [

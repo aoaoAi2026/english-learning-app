@@ -7,6 +7,7 @@ import { grammarMorphologyVerbs } from './data/grammarMorphologyVerbs'
 import { grammarMorphologyAdjectives } from './data/grammarMorphologyAdjectives'
 import { grammarSyntax } from './data/grammarSyntax-part1'
 import { grammarSyntaxPart2 } from './data/grammarSyntax-part2'
+import { grammarSyntaxAdvanced } from './data/grammarSyntaxAdvanced'
 
 const ALL_GRAMMAR_POINTS: GrammarPoint[] = [
   ...grammarMorphologyNouns,
@@ -14,7 +15,8 @@ const ALL_GRAMMAR_POINTS: GrammarPoint[] = [
   ...grammarMorphologyVerbs,
   ...grammarMorphologyAdjectives,
   ...grammarSyntax,
-  ...grammarSyntaxPart2
+  ...grammarSyntaxPart2,
+  ...grammarSyntaxAdvanced
 ]
 
 function dedupe(items: GrammarPoint[]): GrammarPoint[] {
