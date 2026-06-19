@@ -142,6 +142,13 @@ export interface UserSettings {
   speechRate: number
   dailyWordGoal: number
   dailyStudyTime: number
+  dailyMinutesLimit?: number
+  gameMinutesLimit?: number
+  breakReminderMinutes?: number
+  studyMinutesToday?: number
+  avgPronunciationScore?: number
+  streakDays?: number
+  wordsGoal?: number
 }
 
 // Achievement - 成就
@@ -178,3 +185,82 @@ export type PartOfSpeech =
   | 'noun' | 'verb' | 'adjective' | 'adverb'
   | 'pronoun' | 'preposition' | 'conjunction' | 'article'
   | 'numeral' | 'interjection'
+
+// Phonics - 自然拼读
+export interface PhonicsExample {
+  word: string
+  zh: string
+}
+
+export interface PhonicsRule {
+  id: string
+  rule: string
+  sound: string
+  description?: string
+  examples: PhonicsExample[]
+}
+
+export interface PhonicsLevel {
+  level: number
+  title: string
+  subtitle: string
+  color: string
+  rules: PhonicsRule[]
+}
+
+// Phonetics - 国际音标
+export interface PhoneticsExample {
+  word: string
+  phonetic: string
+  zh: string
+}
+
+export interface PhoneticsSymbol {
+  id: string
+  symbol: string
+  name: string
+  description: string
+  mouth: string
+  examples: PhoneticsExample[]
+}
+
+export type PhoneticsCategory =
+  | 'monophthong-front'
+  | 'monophthong-mid'
+  | 'monophthong-back'
+  | 'diphthong'
+  | 'voiceless-consonant'
+  | 'voiced-consonant'
+  | 'nasal-semivowel-lateral'
+
+export interface PhoneticsGroup {
+  id: PhoneticsCategory
+  title: string
+  subtitle: string
+  symbols: PhoneticsSymbol[]
+}
+
+export interface PhoneticsComparison {
+  id: string
+  title: string
+  sounds: PhoneticsSymbol[]
+  tip: string
+}
+
+// Roots & Affixes - 词根词缀
+export type RootAffixKind = 'prefix' | 'suffix' | 'root'
+
+export interface RootAffixExample {
+  word: string
+  meaning: string
+}
+
+export interface RootAffixEntry {
+  id: string
+  kind: RootAffixKind
+  symbol: string
+  meaning: string
+  origin: string
+  examples: RootAffixExample[]
+  relatedWords: string[]
+}

@@ -9,20 +9,21 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "vue": "^3.4.21",
-    "vue-router": "^4.3.0",
-    "pinia": "^2.1.7",
     "echarts": "^5.5.0",
-    "howler": "^2.2.4",
-    "marked": "^12.0.0",
     "flexsearch": "^0.7.43",
-    "idb": "^8.0.0"
+    "howler": "^2.2.4",
+    "idb": "^8.0.0",
+    "marked": "^12.0.0",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0"
   },
   "devDependencies": {
     "@types/howler": "^2.2.11",
     "@vitejs/plugin-vue": "^5.0.4",
     "typescript": "^5.4.0",
     "vite": "^5.2.0",
+    "vite-plugin-pwa": "^1.3.0",
     "vue-tsc": "^2.0.0"
   }
 }

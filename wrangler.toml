@@ -1,0 +1,18 @@
+name = "english-learning-app"
+compatibility_date = "2025-06-19"
+
+[pages_build_output]
+build_dir = "dist"
+build_command = "npm run build"
+
+# 环境变量（如需要）
+# [vars]
+# MY_VAR = "my-value"
+
+# 生产部署绑定（可选）
+# [env.production]
+# name = "english-learning-app"
+
+# Pages Functions（如需要后端功能）
+# [functions]
+# directory = "functions"
