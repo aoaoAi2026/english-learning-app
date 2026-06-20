@@ -1,54 +1,38 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount, watch } from 'vue'
-import { getAllWords } from '@/services/wordService'
-import { stopAudio } from '@/composables/useAudio'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { WordEntry } from '@/types'
+import { getAllWords, speak } from '@/services/wordService'
+import { useAchievementStore } from '@/stores/achievement'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
 
-interface PuzzleWord {
-  id: number
-  text: string
-  order: number
-  placed: boolean
+const achievementStore = useAchievementStore()
+
+interface Puzzle {
+  id: string
+  sentence: string
+  translation: string
+  words: string[]
+  shuffled: string[]
 }
 
-const allWords = getAllWords()
-const level = ref<'easy' | 'hard'>('easy')
-const sessionStarted = ref(false)
-const sessionOver = ref(false)
-const timeLeft = ref(180)
-const qIndex = ref(0)
-const sentenceEn = ref('')
-const sentenceZh = ref('')
-const correctWords = ref<PuzzleWord[]>([])
-const shuffledWords = ref<PuzzleWord[]>([])
-const placedOrder = ref<number[]>([])
+const puzzles = ref<Puzzle[]>([])
+const index = ref(0)
+const selectedOrder = ref<string[]>([])
+const showHint = ref(false)
+const feedback = ref<'correct' | 'wrong' | null>(null)
+const score = ref(0)
 const correctCount = ref(0)
-const totalCount = ref(0)
-let timer: ReturnType<typeof setInterval> | null = null
+const started = ref(false)
+const finished = ref(false)
+const elapsed = ref(0)
+let timer: number | null = null
+let startTime = 0
 
-const EASY_SENTENCES: Array<[string, string]> = [
-  ['I like apples.', '我喜欢苹果。'],
-  ['She is my sister.', '她是我的姐姐。'],
-  ['The cat is black.', '这只猫是黑色的。'],
-  ['We go to school.', '我们去上学。'],
-  ['He plays football.', '他踢足球。'],
-  ['I love my family.', '我爱我的家人。'],
-  ['They eat breakfast.', '他们吃早餐。'],
-  ['Today is Monday.', '今天是星期一。']
-]
-
-function hardSentenceFrom(word: WordEntry): [string, string] | null {
-  const ex = word.exampleSentences?.[0]
-  if (!ex) return null
-  const tokens = ex.en.split(' ').filter((t) => t.trim().length > 0)
-  if (tokens.length < 5) return null
-  return [ex.en, ex.zh]
-}
+const TOTAL = 6
 
 function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
+  const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
@@ -56,238 +40,249 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function buildPuzzle(sentence: string, zh: string) {
-  const tokens = sentence.replace(/[,.!?]/g, '').split(' ').filter((t) => t.trim().length > 0)
-  correctWords.value = tokens.map((t, i) => ({ id: i, text: t, order: i, placed: false }))
-  shuffledWords.value = shuffle(correctWords.value).map((w) => ({ ...w, placed: false }))
-  placedOrder.value = []
-  sentenceEn.value = sentence
-  sentenceZh.value = zh
+function buildPuzzles(): Puzzle[] {
+  const pool: WordEntry[] = getAllWords()
+    .filter(w => w.exampleSentences && w.exampleSentences.length > 0)
+    .slice()
+    .sort(() => Math.random() - 0.5)
+    .slice(0, TOTAL)
+
+  return pool.map((w, i) => {
+    const sentence = w.exampleSentences[0].en
+    const translation = w.exampleSentences[0].zh
+    const words = sentence.replace(/[^a-zA-Z0-9\s']/g, '').split(/\s+/).filter(Boolean)
+    let shuffled = shuffle(words)
+    // Ensure shuffled is different
+    let guard = 0
+    while (shuffled.join(' ') === words.join(' ') && guard < 5) {
+      shuffled = shuffle(words)
+      guard++
+    }
+    return {
+      id: 'sp' + i + '-' + w.id,
+      sentence,
+      translation,
+      words,
+      shuffled
+    }
+  })
 }
 
-function nextQuestion() {
-  if (level.value === 'easy') {
-    const picks = shuffle(EASY_SENTENCES).slice(0, 5)
-    totalCount.value = picks.length
-    if (qIndex.value < picks.length) {
-      const [en, zh] = picks[qIndex.value]
-      buildPuzzle(en, zh)
-    }
-  } else {
-    const candidate = allWords.find((w) => w.exampleSentences?.[0]?.en.split(' ').length >= 5)
-    if (candidate) {
-      const pool = shuffle(allWords.filter((w) => hardSentenceFrom(w)))
-      const picks = pool.slice(0, 5).map((w) => hardSentenceFrom(w)!)
-      totalCount.value = picks.length
-      if (qIndex.value < picks.length) {
-        const [en, zh] = picks[qIndex.value]
-        buildPuzzle(en, zh)
-      }
-    } else {
-      const picks = shuffle(EASY_SENTENCES).slice(0, 5)
-      totalCount.value = picks.length
-      if (qIndex.value < picks.length) {
-        const [en, zh] = picks[qIndex.value]
-        buildPuzzle(en, zh)
-      }
-    }
-  }
+function prepare() {
+  puzzles.value = buildPuzzles()
 }
 
-function startGame() {
-  qIndex.value = 0
+function start() {
+  prepare()
+  index.value = 0
+  selectedOrder.value = []
+  showHint.value = false
+  feedback.value = null
+  score.value = 0
   correctCount.value = 0
-  timeLeft.value = 180
-  sessionStarted.value = true
-  sessionOver.value = false
-  nextQuestion()
-  if (timer) clearInterval(timer)
-  timer = setInterval(() => {
-    timeLeft.value--
-    if (timeLeft.value <= 0) endGame()
+  elapsed.value = 0
+  started.value = true
+  finished.value = false
+  startTime = Date.now()
+  if (timer) window.clearInterval(timer)
+  timer = window.setInterval(() => {
+    elapsed.value = Math.round((Date.now() - startTime) / 1000)
   }, 1000)
+  setTimeout(() => playSentence(), 300)
 }
 
-function endGame() {
-  sessionOver.value = true
-  if (timer) {
-    clearInterval(timer)
-    timer = null
+const currentPuzzle = computed(() => (puzzles.value[index.value] ?? null))
+const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
+const remainingWords = computed(() => {
+  if (!currentPuzzle.value) return []
+  const used = new Set<string>()
+  selectedOrder.value.forEach(w => used.add(w))
+  // count duplicates properly
+  const counts: Record<string, number> = {}
+  currentPuzzle.value.shuffled.forEach(w => { counts[w] = (counts[w] || 0) + 1 })
+  selectedOrder.value.forEach(w => { counts[w] = (counts[w] || 0) - 1 })
+  const result: string[] = []
+  Object.keys(counts).forEach(k => {
+    for (let i = 0; i < counts[k]; i++) result.push(k)
+  })
+  return result
+})
+
+function playSentence() {
+  if (currentPuzzle.value) speak(currentPuzzle.value.sentence, 'us', 0.9)
+}
+
+function pickWord(word: string) {
+  if (feedback.value) return
+  selectedOrder.value.push(word)
+  if (selectedOrder.value.length === currentPuzzle.value.words.length) {
+    check()
   }
 }
 
-function placeWord(word: PuzzleWord) {
-  if (word.placed) return
-  word.placed = true
-  placedOrder.value.push(word.id)
+function removeLast() {
+  if (feedback.value) return
+  selectedOrder.value.pop()
 }
 
-function undoPlace() {
-  if (placedOrder.value.length === 0) return
-  const lastId = placedOrder.value.pop()!
-  const w = shuffledWords.value.find((x) => x.id === lastId)
-  if (w) w.placed = false
+function clearAll() {
+  if (feedback.value) return
+  selectedOrder.value = []
 }
 
-const placedText = computed(() => placedOrder.value.map((id) => correctWords.value.find((w) => w.id === id)?.text).join(' '))
-const isComplete = computed(() => placedOrder.value.length === correctWords.value.length && correctWords.value.length > 0)
-const isCorrect = computed(() => {
-  if (!isComplete.value) return false
-  return placedOrder.value.every((id, idx) => id === idx)
-})
+function toggleHint() {
+  showHint.value = !showHint.value
+}
 
 function check() {
-  if (!isComplete.value) return
-  if (isCorrect.value) {
-    correctCount.value++
+  const correct = currentPuzzle.value.words.join(' ').toLowerCase()
+  const got = selectedOrder.value.join(' ').toLowerCase()
+  if (correct === got) {
+    feedback.value = 'correct'
+    correctCount.value += 1
+    score.value += 15
+    setTimeout(next, 1200)
+  } else {
+    feedback.value = 'wrong'
+    setTimeout(() => {
+      feedback.value = null
+      selectedOrder.value = []
+    }, 1500)
   }
-  setTimeout(() => {
-    if (qIndex.value + 1 >= totalCount.value) {
-      endGame()
-    } else {
-      qIndex.value++
-      nextQuestion()
-    }
-  }, 1200)
 }
 
-watch(isComplete, (v) => {
-  if (v && !sessionOver.value) {
-    // auto-check after short delay
-    setTimeout(() => check(), 200)
+function next() {
+  feedback.value = null
+  selectedOrder.value = []
+  showHint.value = false
+  index.value += 1
+  if (index.value >= puzzles.value.length) {
+    finish()
+  } else {
+    setTimeout(playSentence, 400)
   }
-})
-
-function formatTime(s: number) {
-  const m = Math.floor(s / 60).toString().padStart(2, '0')
-  const sec = (s % 60).toString().padStart(2, '0')
-  return `${m}:${sec}`
 }
 
-const score = computed(() => correctCount.value * 30 + Math.max(0, timeLeft.value))
+function finish() {
+  finished.value = true
+  if (timer) {
+    window.clearInterval(timer)
+    timer = null
+  }
+  const xp = Math.max(5, score.value + Math.round(elapsed.value / 15))
+  achievementStore.addXP(xp)
+}
 
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
-  stopAudio()
+onMounted(() => prepare())
+onUnmounted(() => {
+  if (timer) window.clearInterval(timer)
 })
 </script>
 
 <template>
-  <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-3xl">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-bold text-slate-800">🧩 句子拼图</h2>
-      <button @click="emit('close')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">×</button>
+      <button @click="emit('close')" class="text-slate-500 hover:text-slate-800 text-sm">✕ 关闭</button>
     </div>
 
-    <div v-if="!sessionStarted || sessionOver" class="space-y-4">
-      <div v-if="sessionOver" class="p-4 bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl text-center">
-        <p class="text-2xl font-bold text-cyan-600 mb-1">🎯 挑战完成</p>
-        <p class="text-slate-600">
-          正确完成 <b>{{ correctCount }}</b> / {{ totalCount }} 句 · 剩余时间 <b>{{ timeLeft }}s</b>
-        </p>
-        <p class="text-slate-500 text-sm mt-1">得分 ⭐ {{ score }}</p>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-700">难度：</label>
-        <div class="flex gap-2">
-          <button
-            @click="level = 'easy'"
-            class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-            :class="level === 'easy' ? 'bg-cyan-500 text-white' : 'bg-slate-100 text-slate-600'"
-          >
-            小学 · 简单句
-          </button>
-          <button
-            @click="level = 'hard'"
-            class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-            :class="level === 'hard' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600'"
-          >
-            初中 · 复合句
-          </button>
-        </div>
-      </div>
-
+    <div v-if="!started" class="text-center py-8">
+      <p class="text-slate-600 mb-6">
+        听发音，按顺序点击单词组成正确的句子。<br/>
+        支持查看提示和回退上一个单词！
+      </p>
       <button
-        @click="startGame"
-        class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-8 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-white font-semibold shadow hover:shadow-lg"
       >
-        {{ sessionOver ? '🔄 再来一局' : '▶ 开始挑战' }}
+        开始挑战
       </button>
     </div>
 
-    <div v-else class="space-y-4">
-      <div class="flex items-center justify-between text-sm">
-        <span class="text-slate-500">{{ qIndex + 1 }} / {{ totalCount }}</span>
-        <div class="flex gap-3">
-          <span class="text-cyan-600 font-semibold">✓ {{ correctCount }}</span>
-          <span class="text-indigo-600 font-mono font-bold">⏱ {{ formatTime(timeLeft) }}</span>
-        </div>
+    <div v-else-if="!finished && currentPuzzle" class="space-y-4">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>题目: {{ index + 1 }}/{{ TOTAL }}</span>
+        <span>🏆 {{ score }} | ⏱ {{ elapsed }}s</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all" :style="{ width: progress + '%' }"></div>
       </div>
 
-      <div class="bg-gradient-to-br from-cyan-50 to-blue-100 rounded-xl p-4 text-center">
-        <p class="text-sm text-slate-500 mb-1">中文提示：</p>
-        <p class="text-base font-semibold text-slate-800">{{ sentenceZh }}</p>
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-cyan-50 to-blue-50 border-2 border-cyan-200 text-center">
+        <button @click="playSentence" class="px-5 py-2 rounded-xl bg-white border border-cyan-300 text-cyan-700 font-semibold hover:bg-cyan-100 shadow">
+          🔊 播放句子
+        </button>
+        <div class="text-sm text-slate-600 mt-3">中文: {{ currentPuzzle.translation }}</div>
+        <button @click="toggleHint" class="text-xs text-cyan-600 mt-2 underline">{{ showHint ? '隐藏提示' : '显示提示' }}</button>
+        <div v-if="showHint" class="mt-2 text-xs text-slate-500 italic font-mono">(提示: {{ currentPuzzle.words[0] }} ...)</div>
       </div>
 
-      <div class="min-h-[60px] p-3 bg-slate-50 rounded-xl flex flex-wrap gap-2 items-center">
-        <template v-if="placedOrder.length > 0">
-          <span
-            v-for="id in placedOrder"
-            :key="'placed-' + id"
-            class="px-3 py-2 rounded-lg text-sm font-semibold bg-cyan-100 text-cyan-700"
-          >
-            {{ correctWords.find((w) => w.id === id)?.text }}
-          </span>
-        </template>
-        <span v-else class="text-slate-400 text-sm">↑ 点击下方单词，按正确顺序排列</span>
+      <div
+        class="min-h-[80px] rounded-2xl border-2 border-dashed p-4 flex flex-wrap gap-2 items-center"
+        :class="{
+          'bg-emerald-50 border-emerald-300': feedback === 'correct',
+          'bg-rose-50 border-rose-300': feedback === 'wrong',
+          'bg-slate-50 border-slate-300': feedback === null
+        }"
+      >
+        <div v-if="selectedOrder.length === 0" class="text-sm text-slate-400">点击下方单词组成句子...</div>
+        <button
+          v-for="(w, i) in selectedOrder"
+          :key="i + '-' + w"
+          @click="() => { selectedOrder = selectedOrder.slice(0, i) }"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-cyan-400 text-cyan-700 font-semibold shadow-sm hover:bg-cyan-50"
+        >
+          {{ w }}
+        </button>
       </div>
 
       <div class="flex flex-wrap gap-2 justify-center">
         <button
-          v-for="w in shuffledWords"
-          :key="w.id"
-          @click="placeWord(w)"
-          :disabled="w.placed"
-          class="px-4 py-2 rounded-xl font-semibold text-sm transition-all"
-          :class="
-            w.placed
-              ? 'bg-slate-200 text-slate-400 opacity-40 cursor-default'
-              : 'bg-white border-2 border-cyan-300 text-slate-700 hover:bg-cyan-50 shadow-sm'
-          "
+          v-for="(w, i) in remainingWords"
+          :key="'r' + i + '-' + w"
+          @click="pickWord(w)"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-100 to-blue-100 border-2 border-cyan-300 text-slate-800 font-semibold hover:shadow"
         >
-          {{ w.text }}
+          {{ w }}
         </button>
       </div>
 
-      <div class="flex gap-2">
-        <button
-          @click="undoPlace"
-          class="flex-1 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold"
-        >
-          ⟲ 撤回
-        </button>
-        <button
-          v-if="isComplete && !isCorrect"
-          @click="
-            () => {
-              shuffledWords.forEach((w) => (w.placed = false))
-              placedOrder = []
-            }
-          "
-          class="flex-1 py-2 bg-orange-200 hover:bg-orange-300 text-orange-800 rounded-xl text-sm font-semibold"
-        >
-          🔄 重置
-        </button>
+      <div class="flex justify-center gap-2">
+        <button @click="removeLast" class="px-4 py-2 text-sm rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">⟵ 回退</button>
+        <button @click="clearAll" class="px-4 py-2 text-sm rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">清空</button>
       </div>
 
-      <div
-        v-if="isComplete"
-        class="text-center py-3 rounded-xl font-semibold"
-        :class="isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+      <div v-if="feedback === 'correct'" class="text-center text-emerald-600 text-sm font-bold">
+        ✓ 正确！句子: "{{ currentPuzzle.sentence }}"
+      </div>
+      <div v-else-if="feedback === 'wrong'" class="text-center text-rose-600 text-sm">
+        ✗ 顺序不对，请再试一次！
+      </div>
+    </div>
+
+    <div v-else class="text-center py-6">
+      <div class="text-4xl mb-3">🏆</div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">完成！</h3>
+      <div class="grid grid-cols-3 gap-4 my-6">
+        <div class="p-4 bg-cyan-50 rounded-xl">
+          <div class="text-2xl font-bold text-cyan-600">{{ score }}</div>
+          <div class="text-xs text-slate-500">总分</div>
+        </div>
+        <div class="p-4 bg-blue-50 rounded-xl">
+          <div class="text-2xl font-bold text-blue-600">{{ correctCount }}/{{ TOTAL }}</div>
+          <div class="text-xs text-slate-500">正确数</div>
+        </div>
+        <div class="p-4 bg-teal-50 rounded-xl">
+          <div class="text-2xl font-bold text-teal-600">{{ elapsed }}s</div>
+          <div class="text-xs text-slate-500">用时</div>
+        </div>
+      </div>
+      <button
+        @click="start"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-white font-semibold shadow"
       >
-        {{ isCorrect ? '✅ 正确！"' + placedText + '"' : '❌ 再试一次："' + placedText + '"' }}
-      </div>
+        再来一轮
+      </button>
     </div>
   </div>
 </template>

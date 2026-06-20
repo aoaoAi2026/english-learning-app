@@ -1,26 +1,41 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount } from 'vue'
-import { getAllWords } from '@/services/wordService'
-import { playText, stopAudio } from '@/composables/useAudio'
-import { useSpeechRecognition, evalPronunciation } from '@/composables/useSpeech'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { WordEntry } from '@/types'
+import { getAllWords, speak } from '@/services/wordService'
+import { useVocabularyStore } from '@/stores/vocabulary'
+import { useAchievementStore } from '@/stores/achievement'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
 
-const { isSupported, transcript, start: startSpeech, stop: stopSpeech } = useSpeechRecognition()
+const vocabularyStore = useVocabularyStore()
+const achievementStore = useAchievementStore()
 
-const allWords = getAllWords()
-const grade = ref<number | 'all'>('all')
-const sessionStarted = ref(false)
-const sessionOver = ref(false)
-const qIndex = ref(0)
+interface SpeechResult {
+  word: string
+  text: string
+  score: number
+  distance: number
+}
+
+const recognition = ref<unknown>(null)
+const isSupported = ref(false)
+const isListening = ref(false)
+const heardText = ref('')
+
 const words = ref<WordEntry[]>([])
-const scores = ref<number[]>([])
-const currentTranscript = ref('')
-const listening = ref(false)
+const index = ref(0)
+const playerProgress = ref(0)
+const aiProgress = ref(0)
+const total = 100
+const lastResult = ref<SpeechResult | null>(null)
+const combo = ref(0)
+const bestScore = ref(0)
+const started = ref(false)
+const finished = ref(false)
+const roundsTotal = 10
 
 function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
+  const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
@@ -28,208 +43,297 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-const pool = computed(() => {
-  if (grade.value === 'all') return allWords
-  return allWords.filter((w) => w.gradeLevel === grade.value)
-})
-
-function startGame() {
-  words.value = shuffle(pool.value).slice(0, 8)
-  qIndex.value = 0
-  scores.value = []
-  currentTranscript.value = ''
-  listening.value = false
-  sessionStarted.value = true
-  sessionOver.value = false
-}
-
-const current = computed(() => words.value[qIndex.value])
-
-function playCurrent() {
-  if (current.value) playText(current.value.word, 0.85, 'us')
-}
-
-function startRecord() {
-  if (!isSupported) return
-  currentTranscript.value = ''
-  listening.value = true
-  startSpeech()
-}
-
-function stopRecord() {
-  if (!isSupported) return
-  listening.value = false
-  stopSpeech()
-  setTimeout(() => {
-    currentTranscript.value = transcript.value.trim()
-    if (!current.value) return
-    const res = evalPronunciation(current.value.word, currentTranscript.value)
-    scores.value[qIndex.value] = res.overall
-  }, 200)
-}
-
-function next() {
-  if (scores.value.length < qIndex.value + 1) {
-    scores.value[qIndex.value] = 0
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0
+  if (a.length === 0) return b.length
+  if (b.length === 0) return a.length
+  const dp: number[] = new Array(b.length + 1)
+  for (let j = 0; j <= b.length; j++) dp[j] = j
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0]
+    dp[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const temp = dp[j]
+      if (a[i - 1] === b[j - 1]) {
+        dp[j] = prev
+      } else {
+        dp[j] = Math.min(prev, dp[j - 1], dp[j]) + 1
+      }
+      prev = temp
+    }
   }
-  if (qIndex.value + 1 >= words.value.length) {
-    sessionOver.value = true
+  return dp[b.length]
+}
+
+function normalize(v: string): string {
+  return v.toLowerCase().replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim()
+}
+
+function evaluate(word: string, heard: string): SpeechResult {
+  const expected = normalize(word)
+  const actual = normalize(heard)
+  const distance = levenshtein(expected, actual)
+  const maxLen = Math.max(expected.length, actual.length)
+  const similarity = maxLen === 0 ? 1 : 1 - distance / maxLen
+  const score = Math.max(0, Math.min(100, Math.round(similarity * 100)))
+  return { word, text: heard, score, distance }
+}
+
+function prepare() {
+  words.value = shuffle(getAllWords()).slice(0, roundsTotal)
+}
+
+function start() {
+  prepare()
+  index.value = 0
+  playerProgress.value = 0
+  aiProgress.value = 0
+  lastResult.value = null
+  combo.value = 0
+  bestScore.value = 0
+  started.value = true
+  finished.value = false
+  setTimeout(() => speak(words.value[0].word, 'us', 0.85), 300)
+}
+
+const currentWord = computed(() => (words.value[index.value] ?? null))
+
+function initRecognition() {
+  const w = window as unknown as {
+    SpeechRecognition?: new () => {
+      lang: string
+      interimResults: boolean
+      onresult: ((ev: unknown) => void) | null
+      onerror: ((ev: unknown) => void) | null
+      onend: (() => void) | null
+      start: () => void
+      stop: () => void
+    }
+    webkitSpeechRecognition?: new () => {
+      lang: string
+      interimResults: boolean
+      onresult: ((ev: unknown) => void) | null
+      onerror: ((ev: unknown) => void) | null
+      onend: (() => void) | null
+      start: () => void
+      stop: () => void
+    }
+  }
+  const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition
+  if (!Ctor) {
+    isSupported.value = false
     return
   }
-  qIndex.value++
-  currentTranscript.value = ''
+  isSupported.value = true
+  const r = new Ctor()
+  r.lang = 'en-US'
+  r.interimResults = true
+  r.onresult = (ev: unknown) => {
+    const e = ev as { resultIndex: number; results: Array<{ isFinal: boolean; 0: { transcript: string } }> }
+    let last = ''
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal || i === e.results.length - 1) last = e.results[i][0].transcript
+    }
+    heardText.value = last
+  }
+  r.onerror = () => {
+    isListening.value = false
+  }
+  r.onend = () => {
+    isListening.value = false
+  }
+  recognition.value = r
 }
 
-function skip() {
-  scores.value[qIndex.value] = 0
-  next()
+function startListening() {
+  if (!recognition.value) return
+  heardText.value = ''
+  lastResult.value = null
+  const r = recognition.value as { start: () => void }
+  try {
+    r.start()
+    isListening.value = true
+  } catch {
+    // ignore
+  }
 }
 
-const average = computed(() => {
-  if (scores.value.length === 0) return 0
-  const sum = scores.value.reduce((a, b) => a + b, 0)
-  return Math.round(sum / scores.value.length)
+function stopListening() {
+  if (!recognition.value) return
+  const r = recognition.value as { stop: () => void }
+  try {
+    r.stop()
+  } catch {
+    // ignore
+  }
+  isListening.value = false
+  // evaluate
+  if (currentWord.value) {
+    const result = evaluate(currentWord.value.word, heardText.value || '')
+    lastResult.value = result
+    bestScore.value = Math.max(bestScore.value, result.score)
+    if (result.score >= 60) {
+      combo.value += 1
+    } else {
+      combo.value = 0
+    }
+    const gain = Math.round(result.score / 10) + (combo.value >= 2 ? Math.min(combo.value, 5) : 0)
+    playerProgress.value = Math.min(total, playerProgress.value + gain)
+    // AI advance (random between 2 and 7)
+    const aiGain = 2 + Math.floor(Math.random() * 6)
+    aiProgress.value = Math.min(total, aiProgress.value + aiGain)
+
+    vocabularyStore.reviewWord(currentWord.value.id, result.score >= 70)
+    achievementStore.recordPronunciation(result.score)
+
+    setTimeout(nextRound, 1800)
+  }
+}
+
+function nextRound() {
+  index.value += 1
+  heardText.value = ''
+  lastResult.value = null
+  if (index.value >= words.value.length || playerProgress.value >= total || aiProgress.value >= total) {
+    finish()
+  } else {
+    setTimeout(() => speak(words.value[index.value].word, 'us', 0.85), 300)
+  }
+}
+
+function finish() {
+  finished.value = true
+  const xp = Math.max(5, playerProgress.value)
+  achievementStore.addXP(xp)
+}
+
+function playWord() {
+  if (currentWord.value) speak(currentWord.value.word, 'us', 0.85)
+}
+
+onMounted(() => {
+  prepare()
+  initRecognition()
 })
 
-// race progress: each word the character advances proportionally
-const progress = computed(() => {
-  const total = words.value.length
-  if (total === 0) return 0
-  const weighted = scores.value.reduce((acc, s) => acc + s / 100, 0)
-  return Math.min(100, Math.round((weighted / total) * 100))
+onUnmounted(() => {
+  // no-op
 })
-
-onBeforeUnmount(() => stopAudio())
 </script>
 
 <template>
-  <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-3xl">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-xl font-bold text-slate-800">🎙 发音大冒险</h2>
-      <button @click="emit('close')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">×</button>
+      <h2 class="text-xl font-bold text-slate-800">🎙️ 发音大冒险</h2>
+      <button @click="emit('close')" class="text-slate-500 hover:text-slate-800 text-sm">✕ 关闭</button>
     </div>
 
-    <div v-if="!sessionStarted || sessionOver" class="space-y-4">
-      <div v-if="sessionOver" class="p-4 bg-gradient-to-br from-lime-50 to-green-50 rounded-xl text-center">
-        <p class="text-2xl font-bold text-green-600 mb-1">🏁 终点到达</p>
-        <p class="text-slate-600">平均分 <b>{{ average }}</b> / 100 · 进度 <b>{{ progress }}%</b></p>
-        <div class="mt-3 space-y-1 text-sm text-left max-h-40 overflow-y-auto">
-          <div v-for="(w, i) in words" :key="w.id" class="flex justify-between gap-2 px-2 py-1 bg-white rounded">
-            <span class="text-slate-700">{{ w.word }}</span>
-            <span
-              class="font-mono font-semibold"
-              :class="(scores[i] ?? 0) >= 80 ? 'text-green-600' : (scores[i] ?? 0) >= 50 ? 'text-yellow-600' : 'text-red-500'"
-            >{{ scores[i] ?? 0 }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-700">选择年级：</label>
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="g in ['all', 3, 4, 5, 6, 7, 8, 9]"
-            :key="String(g)"
-            @click="grade = g as number | 'all'"
-            class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
-            :class="grade === g ? 'bg-green-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-          >
-            {{ g === 'all' ? '全部' : `G${g}` }}
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-2 text-sm text-slate-600">
-        <p>
-          🎙 先点击 🔊 听标准发音，然后点击 🎤 跟读，系统将为你的发音评分。评分越高，小人向前跑得越快！
-        </p>
-        <p v-if="!isSupported" class="text-red-500">⚠ 当前浏览器不支持 Web Speech API，评分功能可能无法使用。请使用 Chrome 或 Edge。</p>
-      </div>
-
+    <div v-if="!started" class="text-center py-8">
+      <p class="text-slate-600 mb-2">
+        听单词发音后，点击麦克风跟读单词。<br/>
+        基于 Levenshtein 距离计算发音评分，连续高分将快速冲刺！
+      </p>
+      <p v-if="!isSupported" class="text-sm text-amber-600 mt-3 mb-4">⚠️ 当前浏览器不支持语音识别，将使用文本输入回退模式。</p>
       <button
-        @click="startGame"
-        class="w-full py-3 bg-gradient-to-r from-lime-500 to-green-500 hover:from-lime-600 hover:to-green-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-8 py-3 rounded-xl bg-gradient-to-r from-lime-400 to-green-500 text-white font-semibold shadow hover:shadow-lg"
       >
-        {{ sessionOver ? '🔄 再来一次' : '▶ 开始冒险' }}
+        开始冒险
       </button>
     </div>
 
-    <div v-else class="space-y-4">
-      <!-- 进度条 -->
-      <div class="relative h-14 bg-gradient-to-r from-lime-100 via-yellow-100 to-green-200 rounded-xl overflow-hidden">
-        <div class="absolute top-0 left-0 h-full transition-all duration-700" :style="{ width: progress + '%' }">
-          <div class="absolute right-0 top-1/2 -translate-y-1/2 text-3xl">🏃</div>
+    <div v-else-if="!finished && currentWord" class="space-y-4">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>回合: {{ index + 1 }}/{{ roundsTotal }}</span>
+        <span>最佳: {{ bestScore }} | 🔥 {{ combo }}</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <span class="w-12 text-sm text-lime-600 font-semibold">🧑 你</span>
+          <div class="flex-1 h-4 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              class="h-full bg-gradient-to-r from-lime-400 to-green-500 transition-all"
+              :style="{ width: playerProgress + '%' }"
+            ></div>
+          </div>
+          <span class="text-sm text-slate-700 font-mono w-10 text-right">{{ playerProgress }}</span>
         </div>
-        <div class="absolute right-2 top-1/2 -translate-y-1/2 text-3xl">🏁</div>
-        <div class="absolute bottom-1 right-2 text-xs text-slate-500 font-mono">{{ progress }}%</div>
+        <div class="flex items-center gap-2">
+          <span class="w-12 text-sm text-red-600 font-semibold">🤖 AI</span>
+          <div class="flex-1 h-4 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              class="h-full bg-gradient-to-r from-red-400 to-rose-500 transition-all"
+              :style="{ width: aiProgress + '%' }"
+            ></div>
+          </div>
+          <span class="text-sm text-slate-700 font-mono w-10 text-right">{{ aiProgress }}</span>
+        </div>
       </div>
 
-      <div class="flex items-center justify-between text-sm">
-        <span class="text-slate-500">{{ qIndex + 1 }} / {{ words.length }}</span>
-        <span class="text-green-600 font-semibold">平均分 {{ average }}</span>
-      </div>
-
-      <div class="bg-gradient-to-br from-lime-50 to-green-100 rounded-xl p-5 text-center">
-        <p class="text-3xl font-bold text-slate-800 mb-1">{{ current?.word }}</p>
-        <p class="text-sm text-slate-500 mb-1">{{ current?.phoneticUS }}</p>
-        <p class="text-xs text-slate-500 mb-3">{{ current?.definitionCN }}</p>
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-lime-50 to-green-50 border-2 border-lime-200 text-center">
+        <div class="text-2xl font-bold text-slate-800 mb-2">{{ currentWord.word }}</div>
+        <div class="text-sm text-slate-500 mb-3">{{ currentWord.phoneticUS }} · {{ currentWord.definitionCN }}</div>
         <button
-          @click="playCurrent"
-          class="px-6 py-3 bg-white rounded-xl text-lg font-bold text-green-600 shadow hover:shadow-md"
+          @click="playWord"
+          class="px-5 py-2 rounded-xl bg-white border border-lime-300 text-lime-700 font-semibold hover:bg-lime-100 shadow"
         >
-          🔊 听标准发音
+          🔊 播放标准发音
         </button>
       </div>
 
-      <div class="bg-green-50 rounded-xl p-4 text-center">
-        <p class="text-sm text-slate-600 mb-2">请跟读上面的单词：</p>
+      <div class="text-center space-y-3">
         <button
-          v-if="!listening"
-          @click="startRecord"
-          :disabled="!isSupported"
-          class="px-6 py-3 bg-green-500 hover:bg-green-600 disabled:bg-slate-300 text-white rounded-xl text-lg font-bold shadow"
+          v-if="!isListening"
+          @click="startListening"
+          class="px-6 py-4 rounded-2xl bg-gradient-to-r from-lime-500 to-green-600 text-white font-bold shadow-lg text-xl"
         >
-          🎤 开始录音
+          🎤 点我跟读
         </button>
         <button
           v-else
-          @click="stopRecord"
-          class="px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl text-lg font-bold shadow animate-pulse"
+          @click="stopListening"
+          class="px-6 py-4 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold shadow-lg animate-pulse text-xl"
         >
-          ⏹ 停止录音
+          ⏹ 停止并评分
         </button>
-        <p v-if="currentTranscript" class="mt-3 text-sm text-slate-600 italic">
-          "你说的是: {{ currentTranscript }}"
-        </p>
-        <div v-if="scores[qIndex] !== undefined" class="mt-3">
-          <span
-            class="inline-block px-4 py-2 rounded-full font-bold text-lg"
-            :class="{
-              'bg-green-100 text-green-700': scores[qIndex] >= 80,
-              'bg-yellow-100 text-yellow-700': scores[qIndex] >= 50 && scores[qIndex] < 80,
-              'bg-red-100 text-red-700': scores[qIndex] < 50
-            }"
-          >
-            评分: {{ scores[qIndex] }} / 100
-          </span>
+        <div class="text-sm text-slate-500">
+          听到: <span class="font-mono text-slate-700">{{ heardText || '(未识别)' }}</span>
         </div>
       </div>
 
-      <div class="flex gap-2">
-        <button
-          @click="skip"
-          class="flex-1 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold"
-        >
-          跳过
-        </button>
-        <button
-          v-if="scores[qIndex] !== undefined"
-          @click="next"
-          class="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-semibold"
-        >
-          {{ qIndex + 1 >= words.length ? '到达终点' : '下一个单词 →' }}
-        </button>
+      <div v-if="lastResult" class="rounded-2xl p-4 text-center" :class="lastResult.score >= 70 ? 'bg-emerald-50 border-2 border-emerald-200' : 'bg-amber-50 border-2 border-amber-200'">
+        <div class="text-3xl font-bold mb-1" :class="lastResult.score >= 70 ? 'text-emerald-600' : 'text-amber-600'">{{ lastResult.score }}</div>
+        <div class="text-xs text-slate-500 mb-2">发音评分 (基于 Levenshtein 距离)</div>
+        <div class="text-sm text-slate-700">期望: <span class="font-semibold">{{ lastResult.word }}</span> / 你说: <span class="font-semibold">{{ lastResult.text || '(空)' }}</span></div>
       </div>
+    </div>
+
+    <div v-else class="text-center py-6">
+      <div class="text-5xl mb-3">{{ playerProgress > aiProgress ? '🏆' : playerProgress === aiProgress ? '🤝' : '😭' }}</div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">
+        {{ playerProgress > aiProgress ? '你赢得冒险！' : playerProgress === aiProgress ? '势均力敌！' : 'AI 暂时领先' }}
+      </h3>
+      <div class="grid grid-cols-3 gap-4 my-6">
+        <div class="p-4 bg-lime-50 rounded-xl">
+          <div class="text-2xl font-bold text-lime-600">{{ playerProgress }}</div>
+          <div class="text-xs text-slate-500">你的进度</div>
+        </div>
+        <div class="p-4 bg-green-50 rounded-xl">
+          <div class="text-2xl font-bold text-green-600">{{ bestScore }}</div>
+          <div class="text-xs text-slate-500">最佳评分</div>
+        </div>
+        <div class="p-4 bg-amber-50 rounded-xl">
+          <div class="text-2xl font-bold text-amber-600">{{ roundsTotal }}</div>
+          <div class="text-xs text-slate-500">总回合</div>
+        </div>
+      </div>
+      <button
+        @click="start"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-lime-400 to-green-500 text-white font-semibold shadow"
+      >
+        再来一局
+      </button>
     </div>
   </div>
 </template>

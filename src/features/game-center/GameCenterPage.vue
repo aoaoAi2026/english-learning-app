@@ -117,7 +117,7 @@ function closeGame() {
         v-for="game in games"
         :key="game.id"
         @click="openGame(game.id)"
-        class="relative bg-white rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden border border-slate-100 text-left"
+        class="relative bg-white rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden border border-slate-100 text-left text-left"
       >
         <div :class="['h-24 bg-gradient-to-br flex items-center justify-center text-5xl', game.color]">
           <span>{{ game.icon }}</span>
@@ -133,12 +133,10 @@ function closeGame() {
       </button>
     </div>
 
-    <!-- 游戏弹窗容器 -->
     <Teleport to="body">
       <div
         v-if="activeGame"
         class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 overflow-y-auto"
-        @click.self="closeGame"
       >
         <FlashCardGame v-if="activeGame === 'flashcards'" @close="closeGame" />
         <SpellingBeeGame v-else-if="activeGame === 'spelling-bee'" @close="closeGame" />

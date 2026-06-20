@@ -1,103 +1,117 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount } from 'vue'
-import { playText, stopAudio } from '@/composables/useAudio'
-import { useSpeechRecognition } from '@/composables/useSpeech'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import type { WordEntry } from '@/types'
+import { getAllWords, speak } from '@/services/wordService'
+import { useAchievementStore } from '@/stores/achievement'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
 
-interface Scenario {
+const achievementStore = useAchievementStore()
+
+interface Question {
   id: string
-  situation: string
-  context: string
-  prompt: string
-  options: { text: string; score: number; reason: string }[]
+  scenario: string
+  dialogA: string
+  dialogA_cn: string
+  options: string[]
+  answer: string
+  hint: string
 }
 
-const SCENARIOS: Scenario[] = [
+const SCENARIOS: { en: string; cn: string; pattern: (w: WordEntry) => { dialogA: string; dialogA_cn: string; answer: string; options: string[] } }[] = [
   {
-    id: 'restaurant',
-    situation: '🍽 餐厅点餐',
-    context: '你走进一家西餐厅，服务员热情地问你："Good evening! Do you have a reservation?"',
-    prompt: '你应该如何回应？',
-    options: [
-      { text: 'Good evening! I would like a table for two, please.', score: 10, reason: '礼貌且明确地提出座位需求。' },
-      { text: 'Yes, I have a reservation under the name Li.', score: 8, reason: '回答了预订问题，但没有当前情境下的自然回应。' },
-      { text: 'I want food. Give me menu.', score: 3, reason: '语气生硬，语法不完整。' }
-    ]
+    en: 'Restaurant',
+    cn: '餐厅点餐',
+    pattern: (w) => ({
+      dialogA: 'Hello! Welcome to our restaurant. What would you like to ' + w.partOfSpeech.includes('noun') ? 'order with your ' + w.word : 'eat?',
+      dialogA_cn: '你好！欢迎光临我们的餐厅。你想点什么？',
+      answer: 'I would like to try ' + w.word + ', please.',
+      options: [
+        'I would like to try ' + w.word + ', please.',
+        'I want to watch a movie.',
+        'No, I do not like it.',
+        'The weather is nice today.'
+      ]
+    })
   },
   {
-    id: 'greeting',
-    situation: '👋 朋友见面',
-    context: '你的英国朋友 Amy 说："Hi! How are you doing today?"',
-    prompt: '最自然的回答是？',
-    options: [
-      { text: 'I am fine, thank you. And you?', score: 8, reason: '标准礼貌回答，但略显正式。' },
-      { text: "I'm great, thanks! Just got back from school. How about you?", score: 10, reason: '自然亲切，带有分享信息，是地道对话。' },
-      { text: 'Yes, I am fine.', score: 4, reason: '过于简短，没有形成对话。' }
-    ]
+    en: 'Asking Directions',
+    cn: '问路',
+    pattern: (w) => ({
+      dialogA: "Excuse me! Could you tell me how to get to the " + w.word + "?",
+      dialogA_cn: "你好！请问怎么去" + w.definitionCN + "？",
+      answer: 'Sure, go straight and turn left at the corner.',
+      options: [
+        'Sure, go straight and turn left at the corner.',
+        'I am fine, thank you.',
+        'Yes, I love ' + w.word + '.',
+        'My name is Tom.'
+      ]
+    })
   },
   {
-    id: 'shopping',
-    situation: '🛍 购物询问',
-    context: '店员问你："Can I help you find something?"',
-    prompt: '你想买一双运动鞋，如何回答最合适？',
-    options: [
-      { text: "I'm looking for a pair of sneakers. Do you have any in size 8?", score: 10, reason: '清晰表达需求和细节。' },
-      { text: 'I want shoes.', score: 4, reason: '过于简短，信息不足。' },
-      { text: 'Yes, please. Where are the clothes?', score: 6, reason: '礼貌但没有具体说要买什么。' }
-    ]
+    en: 'Shopping',
+    cn: '购物',
+    pattern: (w) => ({
+      dialogA: "Good morning! How much is this " + w.word + "?",
+      dialogA_cn: "早上好！这个" + w.definitionCN + "多少钱？",
+      answer: "It's 15 dollars, but we have a discount today.",
+      options: [
+        "It's 15 dollars, but we have a discount today.",
+        'Yes, I am a teacher.',
+        'He lives in Beijing.',
+        'Please open the window.'
+      ]
+    })
   },
   {
-    id: 'direction',
-    situation: '🗺 问路',
-    context: '你在伦敦迷路了，对一位路人说："Excuse me, could you tell me how to get to the subway station?"',
-    prompt: '对方回答："Sure! Go straight and turn left at the second traffic light." 你应如何继续？',
-    options: [
-      { text: 'Thank you very much!', score: 10, reason: '礼貌致谢结束对话。' },
-      { text: 'OK, I see.', score: 7, reason: '可以理解，但略缺礼貌。' },
-      { text: 'What?', score: 2, reason: '不礼貌且信息不明。' }
-    ]
+    en: 'Seeing a Doctor',
+    cn: '看病',
+    pattern: (w) => ({
+      dialogA: "Doctor, I feel " + (w.partOfSpeech.includes('adj') ? w.word : 'tired') + " and my head hurts.",
+      dialogA_cn: "医生，我觉得很不舒服而且头痛。",
+      answer: 'Let me check your temperature first.',
+      options: [
+        'Let me check your temperature first.',
+        'I am a student.',
+        'The bus is coming.',
+        'Nice to meet you.'
+      ]
+    })
   },
   {
-    id: 'apology',
-    situation: '🙇 道歉',
-    context: '你不小心撞到同学，把他的书弄掉了。',
-    prompt: '你应该说什么？',
-    options: [
-      { text: "Oh, I'm so sorry! Let me help you pick those up.", score: 10, reason: '真诚道歉并主动提供帮助。' },
-      { text: 'Sorry.', score: 6, reason: '简短但缺少行动。' },
-      { text: "It's your fault.", score: 1, reason: '错误的回应。' }
-    ]
-  },
-  {
-    id: 'interview',
-    situation: '💼 自我介绍',
-    context: '英语课上老师让大家做自我介绍。',
-    prompt: '最完整自然的回答是？',
-    options: [
-      { text: "Hi everyone! My name is Tom. I'm from Shanghai and I love playing basketball and reading.", score: 10, reason: '完整、自然、包含爱好。' },
-      { text: 'My name is Tom.', score: 4, reason: '过于简短。' },
-      { text: 'Hello Tom, nice to meet you.', score: 2, reason: '混淆了自我介绍的表达。' }
-    ]
+    en: 'Making a Phone Call',
+    cn: '打电话',
+    pattern: (w) => ({
+      dialogA: "Hi! Is Tom there? I would like to talk about the " + w.word + ".",
+      dialogA_cn: "你好！汤姆在吗？我想聊聊关于" + w.definitionCN + "的事。",
+      answer: 'Sorry, he is out. Can I take a message?',
+      options: [
+        'Sorry, he is out. Can I take a message?',
+        'Yes, I like apples.',
+        'It is on the desk.',
+        'I am 12 years old.'
+      ]
+    })
   }
 ]
 
-const { isSupported: speechSupported, transcript, start: startSpeech, stop: stopSpeech } = useSpeechRecognition()
+const questions = ref<Question[]>([])
+const index = ref(0)
+const score = ref(0)
+const correctCount = ref(0)
+const selected = ref<string | null>(null)
+const feedback = ref<'correct' | 'wrong' | null>(null)
+const started = ref(false)
+const finished = ref(false)
+const elapsed = ref(0)
+let timer: number | null = null
+let startTime = 0
 
-const sessionStarted = ref(false)
-const sessionOver = ref(false)
-const scenarioIndex = ref(0)
-const pickedIdx = ref<number | null>(null)
-const revealed = ref(false)
-const totalScore = ref(0)
-const rounds = ref<{ max: number; actual: number }[]>([])
-const voiceInput = ref(false)
-const voiceResult = ref('')
-const voiceScore = ref(0)
-const scenarios = ref<Scenario[]>([])
+const TOTAL = 8
 
 function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
+  const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
@@ -105,186 +119,187 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function startGame() {
-  scenarios.value = shuffle(SCENARIOS).slice(0, 5)
-  scenarioIndex.value = 0
-  pickedIdx.value = null
-  revealed.value = false
-  totalScore.value = 0
-  rounds.value = []
-  voiceInput.value = false
-  voiceResult.value = ''
-  voiceScore.value = 0
-  sessionStarted.value = true
-  sessionOver.value = false
-}
-
-const current = computed(() => scenarios.value[scenarioIndex.value])
-const maxOptionScore = computed(() => Math.max(...(current.value?.options.map((o) => o.score) ?? [0])))
-
-function pick(idx: number) {
-  if (revealed.value) return
-  pickedIdx.value = idx
-  revealed.value = true
-  const score = current.value.options[idx].score
-  totalScore.value += score
-  rounds.value.push({ max: maxOptionScore.value, actual: score })
-}
-
-function toggleVoice() {
-  voiceInput.value = !voiceInput.value
-  if (voiceInput.value) {
-    voiceResult.value = ''
-    voiceScore.value = 0
-    startSpeech()
-  } else {
-    stopSpeech()
-    const t = transcript.value.trim().toLowerCase()
-    if (!t) {
-      voiceResult.value = '没有听到你的回答。请重试或选择下方选项。'
-      voiceScore.value = 0
-      return
+function buildQuestions(): Question[] {
+  const words: WordEntry[] = getAllWords().slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
+  return words.map((w, i) => {
+    const scenario = SCENARIOS[i % SCENARIOS.length]
+    const result = scenario.pattern(w)
+    // Fallback: make sure answer is first
+    const answer = result.answer
+    const opts = shuffle([answer, ...result.options.filter(o => o !== answer)].slice(0, 4))
+    return {
+      id: 'dk' + i + '-' + w.id,
+      scenario: scenario.cn,
+      dialogA: result.dialogA,
+      dialogA_cn: result.dialogA_cn,
+      options: opts,
+      answer,
+      hint: w.definitionCN
     }
-    voiceResult.value = `你说的是: "${transcript.value.trim()}"`
-    const keywords = ['thank', 'please', 'sorry', 'excuse', 'i would', 'i am', 'looking for', 'hi', 'hello']
-    const hit = keywords.filter((k) => t.includes(k)).length
-    voiceScore.value = Math.min(10, 3 + hit * 2)
-  }
+  })
 }
 
-function playContext() {
-  if (current.value) playText(current.value.context, 0.9, 'uk')
+function prepare() {
+  questions.value = buildQuestions()
+}
+
+function start() {
+  prepare()
+  index.value = 0
+  score.value = 0
+  correctCount.value = 0
+  selected.value = null
+  feedback.value = null
+  elapsed.value = 0
+  started.value = true
+  finished.value = false
+  startTime = Date.now()
+  if (timer) window.clearInterval(timer)
+  timer = window.setInterval(() => {
+    elapsed.value = Math.round((Date.now() - startTime) / 1000)
+  }, 1000)
+  setTimeout(() => playDialog(), 300)
+}
+
+const currentQ = computed(() => (questions.value[index.value] ?? null))
+const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
+
+function playDialog() {
+  if (currentQ.value) speak(currentQ.value.dialogA, 'us', 0.9)
+}
+
+function answer(choice: string) {
+  if (feedback.value || finished.value || !currentQ.value) return
+  selected.value = choice
+  const isCorrect = choice === currentQ.value.answer
+  if (isCorrect) {
+    feedback.value = 'correct'
+    correctCount.value += 1
+    score.value += 10
+    setTimeout(next, 900)
+  } else {
+    feedback.value = 'wrong'
+    setTimeout(next, 1500)
+  }
 }
 
 function next() {
-  if (scenarioIndex.value + 1 >= scenarios.value.length) {
-    sessionOver.value = true
-    return
+  feedback.value = null
+  selected.value = null
+  index.value += 1
+  if (index.value >= questions.value.length) {
+    finish()
+  } else {
+    setTimeout(playDialog, 400)
   }
-  scenarioIndex.value++
-  pickedIdx.value = null
-  revealed.value = false
-  voiceInput.value = false
-  voiceResult.value = ''
-  voiceScore.value = 0
-  stopSpeech()
 }
 
-const finalScore = computed(() => {
-  const max = scenarios.value.length * 10
-  return { total: totalScore.value, max }
-})
+function finish() {
+  finished.value = true
+  if (timer) {
+    window.clearInterval(timer)
+    timer = null
+  }
+  const xp = Math.max(5, score.value + Math.round(elapsed.value / 15))
+  achievementStore.addXP(xp)
+}
 
-onBeforeUnmount(() => stopAudio())
+onMounted(() => prepare())
+onUnmounted(() => {
+  if (timer) window.clearInterval(timer)
+})
 </script>
 
 <template>
-  <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-3xl">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-bold text-slate-800">👑 情景对话王</h2>
-      <button @click="emit('close')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">×</button>
+      <button @click="emit('close')" class="text-slate-500 hover:text-slate-800 text-sm">✕ 关闭</button>
     </div>
 
-    <div v-if="!sessionStarted || sessionOver" class="space-y-4">
-      <div v-if="sessionOver" class="p-4 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl text-center">
-        <p class="text-2xl font-bold text-pink-600 mb-1">🏆 挑战完成</p>
-        <p class="text-slate-600">
-          总得分 <b>{{ finalScore.total }}</b> / {{ finalScore.max }}
-        </p>
-        <div class="flex flex-wrap gap-2 justify-center mt-3">
-          <div v-for="(r, i) in rounds" :key="i" class="px-3 py-1 rounded-full text-xs text-white bg-pink-500">
-            第{{ i + 1 }}轮 {{ r.actual }}/{{ r.max }}
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <p class="text-sm text-slate-600">
-          每道题模拟一个真实场景，选择最自然的英语回答。最高分的回答越地道！你也可以使用语音输入功能说出你的答案。
-        </p>
-      </div>
-
+    <div v-if="!started" class="text-center py-8">
+      <p class="text-slate-600 mb-6">
+        阅读场景和对话，选择最合适的应答。<br/>
+        涵盖餐厅/问路/购物/看病/电话等常见情景！
+      </p>
       <button
-        @click="startGame"
-        class="w-full py-3 bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-8 py-3 rounded-xl bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold shadow hover:shadow-lg"
       >
-        {{ sessionOver ? '🔄 再来一局' : '▶ 开始挑战' }}
+        开始挑战
       </button>
     </div>
 
-    <div v-else class="space-y-4">
-      <div class="flex items-center justify-between text-sm">
-        <span class="text-slate-500">{{ scenarioIndex + 1 }} / {{ scenarios.length }}</span>
-        <span class="text-pink-600 font-semibold">⭐ {{ totalScore }}</span>
+    <div v-else-if="!finished && currentQ" class="space-y-4">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>题目: {{ index + 1 }}/{{ TOTAL }}</span>
+        <span>场景: {{ currentQ.scenario }}</span>
+        <span>🏆 {{ score }} | ⏱ {{ elapsed }}s</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-rose-400 to-pink-500 transition-all" :style="{ width: progress + '%' }"></div>
       </div>
 
-      <div class="bg-gradient-to-br from-red-50 to-pink-100 rounded-xl p-5">
-        <p class="text-lg font-bold text-slate-800 mb-2">{{ current?.situation }}</p>
-        <p class="text-sm text-slate-600 mb-3 italic">{{ current?.context }}</p>
-        <button
-          @click="playContext"
-          class="px-4 py-2 bg-white rounded-lg text-sm text-pink-600 font-semibold shadow hover:shadow-md"
-        >
-          🔊 听一下
-        </button>
-        <p class="mt-3 text-sm font-semibold text-slate-700">{{ current?.prompt }}</p>
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-xs text-rose-700">👤 A 说：</div>
+          <button @click="playDialog" class="text-sm text-rose-600">🔊 播放</button>
+        </div>
+        <div class="text-lg text-slate-800 font-semibold mb-2">"{{ currentQ.dialogA }}"</div>
+        <div class="text-sm text-slate-500 italic">(中文: {{ currentQ.dialogA_cn }})</div>
+        <div class="text-xs text-slate-500 mt-3">💡 提示词: {{ currentQ.hint }}</div>
       </div>
 
       <div class="space-y-2">
         <button
-          v-for="(opt, i) in current.options"
-          :key="i"
-          @click="pick(i)"
-          :disabled="revealed"
-          class="w-full text-left px-4 py-3 rounded-xl border-2 font-medium transition-all text-sm"
+          v-for="opt in currentQ.options"
+          :key="opt"
+          @click="answer(opt)"
+          class="w-full p-4 rounded-xl border-2 transition-all text-left"
           :class="{
-            'border-slate-200 hover:border-pink-400 hover:bg-pink-50': !revealed,
-            'border-green-500 bg-green-50 text-green-700': revealed && opt.score === maxOptionScore,
-            'border-orange-400 bg-orange-50 text-orange-700':
-              revealed && pickedIdx === i && opt.score > 0 && opt.score < maxOptionScore,
-            'border-red-500 bg-red-50 text-red-700': revealed && pickedIdx === i && opt.score === 0,
-            'bg-slate-50 text-slate-400': revealed && pickedIdx !== i
+            'bg-emerald-100 border-emerald-300 text-emerald-800':
+              feedback === 'correct' && selected === opt,
+            'bg-rose-100 border-rose-300 text-rose-800':
+              feedback === 'wrong' && selected === opt,
+            'bg-emerald-50 border-emerald-300 text-emerald-700':
+              feedback === 'wrong' && opt === currentQ.answer,
+            'bg-white border-slate-200 hover:border-rose-400': feedback === null
           }"
         >
-          <div class="flex items-start justify-between gap-2">
-            <span>{{ opt.text }}</span>
-            <span v-if="revealed" class="text-xs font-bold whitespace-nowrap">
-              {{ opt.score }} 分
-            </span>
-          </div>
-          <p v-if="revealed" class="text-xs mt-1 text-slate-500">{{ opt.reason }}</p>
+          <span>{{ opt }}</span>
         </button>
       </div>
 
-      <div class="bg-pink-50 rounded-xl p-3 text-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-semibold text-pink-700">🎙 语音回答（可选）</span>
-          <button
-            v-if="speechSupported"
-            @click="toggleVoice"
-            class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors"
-            :class="
-              voiceInput
-                ? 'bg-red-500 text-white animate-pulse'
-                : 'bg-pink-500 text-white hover:bg-pink-600'
-            "
-          >
-            {{ voiceInput ? '⏹ 停止' : '▶ 开始录音' }}
-          </button>
-          <span v-else class="text-xs text-slate-400">浏览器不支持语音识别</span>
-        </div>
-        <p v-if="voiceResult" class="text-slate-700">{{ voiceResult }}</p>
-        <p v-if="voiceScore > 0" class="text-pink-600 font-semibold text-xs mt-1">
-          语音表达评分: {{ voiceScore }} / 10
-        </p>
+      <div v-if="feedback === 'correct'" class="text-center text-emerald-600 text-sm font-bold">
+        ✓ 回答得体！
       </div>
+      <div v-else-if="feedback === 'wrong'" class="text-center text-rose-600 text-sm">
+        ✗ 更合适的回答已高亮显示
+      </div>
+    </div>
 
+    <div v-else class="text-center py-6">
+      <div class="text-4xl mb-3">🏆</div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">完成！</h3>
+      <div class="grid grid-cols-3 gap-4 my-6">
+        <div class="p-4 bg-rose-50 rounded-xl">
+          <div class="text-2xl font-bold text-rose-600">{{ score }}</div>
+          <div class="text-xs text-slate-500">总分</div>
+        </div>
+        <div class="p-4 bg-pink-50 rounded-xl">
+          <div class="text-2xl font-bold text-pink-600">{{ correctCount }}/{{ TOTAL }}</div>
+          <div class="text-xs text-slate-500">正确率</div>
+        </div>
+        <div class="p-4 bg-amber-50 rounded-xl">
+          <div class="text-2xl font-bold text-amber-600">{{ elapsed }}s</div>
+          <div class="text-xs text-slate-500">用时</div>
+        </div>
+      </div>
       <button
-        v-if="revealed"
-        @click="next"
-        class="w-full py-3 bg-pink-500 hover:bg-pink-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold shadow"
       >
-        {{ scenarioIndex + 1 >= scenarios.length ? '查看结果' : '下一题 →' }}
+        再来一轮
       </button>
     </div>
   </div>

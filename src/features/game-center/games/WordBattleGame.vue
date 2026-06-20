@@ -1,40 +1,41 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount } from 'vue'
-import { getAllWords } from '@/services/wordService'
-import { stopAudio } from '@/composables/useAudio'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { WordEntry } from '@/types'
+import { getAllWords, speak } from '@/services/wordService'
+import { useVocabularyStore } from '@/stores/vocabulary'
+import { useAchievementStore } from '@/stores/achievement'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
 
-interface BattleQuestion {
+const vocabularyStore = useVocabularyStore()
+const achievementStore = useAchievementStore()
+
+interface Round {
+  id: string
   word: WordEntry
   options: string[]
   answer: string
-  kind: 'meaning' | 'word'
 }
 
-interface Player {
-  name: string
-  score: number
-}
-
-const allWords = getAllWords()
-const mode = ref<'single' | 'battle'>('single')
-const totalRounds = ref(10)
-const sessionStarted = ref(false)
-const sessionOver = ref(false)
-const round = ref(0)
-const questions = ref<BattleQuestion[]>([])
-const p1Answer = ref<string | null>(null)
-const p2Answer = ref<string | null>(null)
-const roundRevealed = ref(false)
-const p1 = ref<Player>({ name: '玩家 1', score: 0 })
-const p2 = ref<Player>({ name: '玩家 2', score: 0 })
+const rounds = ref<Round[]>([])
+const index = ref(0)
+const playerScore = ref(0)
+const aiScore = ref(0)
+const combo = ref(0)
 const timeLeft = ref(10)
-let timer: ReturnType<typeof setInterval> | null = null
+const selected = ref<string | null>(null)
+const feedback = ref<'correct' | 'wrong' | 'timeout' | null>(null)
+const started = ref(false)
+const finished = ref(false)
+const aiChoice = ref<string | null>(null)
+let timer: number | null = null
+let roundTimer: number | null = null
+
+const TOTAL = 8
+const ROUND_SECONDS = 10
 
 function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
+  const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
@@ -42,283 +43,246 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function buildQuestions(): BattleQuestion[] {
-  const picks = shuffle(allWords).slice(0, totalRounds.value)
-  return picks.map((w, i) => {
-    const kind: 'meaning' | 'word' = i % 2 === 0 ? 'meaning' : 'word'
-    const distractors = shuffle(allWords.filter((x) => x.id !== w.id)).slice(0, 3)
-    if (kind === 'meaning') {
-      const answer = w.definitionCN
-      const options = shuffle([answer, ...distractors.map((d) => d.definitionCN)])
-      return { word: w, options, answer, kind }
-    } else {
-      const answer = w.word
-      const options = shuffle([answer, ...distractors.map((d) => d.word)])
-      return { word: w, options, answer, kind }
+function buildRounds(): Round[] {
+  const pool = getAllWords().slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
+  return pool.map((w) => {
+    const distractors = getAllWords()
+      .filter(x => x.id !== w.id)
+      .slice()
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(x => x.word)
+    const options = shuffle([w.word, ...distractors])
+    return {
+      id: 'wb-' + w.id,
+      word: w,
+      options,
+      answer: w.word
     }
   })
 }
 
-function startGame() {
-  questions.value = buildQuestions()
-  round.value = 0
-  p1Answer.value = null
-  p2Answer.value = null
-  roundRevealed.value = false
-  p1.value.score = 0
-  p2.value.score = 0
-  sessionStarted.value = true
-  sessionOver.value = false
-  startTimer()
+function prepare() {
+  rounds.value = buildRounds()
 }
 
-function startTimer() {
-  if (timer) clearInterval(timer)
-  timeLeft.value = 10
-  timer = setInterval(() => {
-    timeLeft.value--
+function start() {
+  prepare()
+  index.value = 0
+  playerScore.value = 0
+  aiScore.value = 0
+  combo.value = 0
+  selected.value = null
+  feedback.value = null
+  aiChoice.value = null
+  started.value = true
+  finished.value = false
+  if (timer) window.clearInterval(timer)
+  if (roundTimer) window.clearInterval(roundTimer)
+  startRound()
+}
+
+const currentRound = computed(() => (rounds.value[index.value] ?? null))
+const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
+
+function startRound() {
+  selected.value = null
+  feedback.value = null
+  aiChoice.value = null
+  timeLeft.value = ROUND_SECONDS
+  setTimeout(() => {
+    if (currentRound.value) speak(currentRound.value.answer, 'us', 0.85)
+  }, 250)
+
+  // AI picks after a random time between 2s and 7s
+  const aiDelay = 2000 + Math.floor(Math.random() * 5000)
+  roundTimer = window.setTimeout(() => {
+    if (!currentRound.value || feedback.value) return
+    const aiCorrect = Math.random() < 0.75
+    aiChoice.value = aiCorrect
+      ? currentRound.value.answer
+      : currentRound.value.options[Math.floor(Math.random() * currentRound.value.options.length)]
+  }, aiDelay)
+
+  timer = window.setInterval(() => {
+    timeLeft.value -= 1
     if (timeLeft.value <= 0) {
-      revealRound(true)
+      if (timer) window.clearInterval(timer)
+      handleTimeout()
     }
   }, 1000)
 }
 
-function endGame() {
-  sessionOver.value = true
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
+function handleTimeout() {
+  if (feedback.value) return
+  feedback.value = 'timeout'
+  if (roundTimer) window.clearInterval(roundTimer)
+  aiScore.value += 5
+  vocabularyStore.reviewWord(currentRound.value.word.id, false)
+  setTimeout(nextRound, 1500)
 }
 
-function revealRound(timeUp: boolean = false) {
-  if (roundRevealed.value) return
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
-  roundRevealed.value = true
-  if (p1Answer.value === current.value.answer) p1.value.score += 10
-  if (mode.value === 'battle') {
-    if (p2Answer.value === current.value.answer) p2.value.score += 10
+function answer(choice: string) {
+  if (feedback.value || !currentRound.value) return
+  selected.value = choice
+  if (timer) window.clearInterval(timer)
+  if (roundTimer) window.clearInterval(roundTimer)
+  const isCorrect = choice.toLowerCase() === currentRound.value.answer.toLowerCase()
+  if (isCorrect) {
+    feedback.value = 'correct'
+    combo.value += 1
+    const base = 10
+    const bonus = Math.min(combo.value - 1, 5) * 2
+    const timeBonus = Math.min(timeLeft.value, 5)
+    playerScore.value += base + bonus + timeBonus
+    vocabularyStore.reviewWord(currentRound.value.word.id, true)
   } else {
-    // single-player: simple AI scoring
-    const aiChance = 0.65
-    if (Math.random() < aiChance) p2.value.score += 10
+    feedback.value = 'wrong'
+    combo.value = 0
+    aiScore.value += 8
+    vocabularyStore.reviewWord(currentRound.value.word.id, false)
   }
-  if (timeUp) {
-    // No-op additional
-  }
-}
-
-function answer(player: 1 | 2, opt: string) {
-  if (roundRevealed.value) return
-  if (player === 1) {
-    if (p1Answer.value) return
-    p1Answer.value = opt
-  } else {
-    if (p2Answer.value) return
-    p2Answer.value = opt
-  }
-  const bothAnswered = mode.value === 'battle' ? p1Answer.value && p2Answer.value : p1Answer.value
-  if (bothAnswered) {
-    revealRound(false)
-  }
+  setTimeout(nextRound, 1500)
 }
 
 function nextRound() {
-  if (round.value + 1 >= questions.value.length) {
-    endGame()
-    return
+  index.value += 1
+  if (index.value >= rounds.value.length) {
+    finish()
+  } else {
+    startRound()
   }
-  round.value++
-  p1Answer.value = null
-  p2Answer.value = null
-  roundRevealed.value = false
-  startTimer()
 }
 
-const current = computed(() => questions.value[round.value])
+function finish() {
+  finished.value = true
+  if (timer) {
+    window.clearInterval(timer)
+    timer = null
+  }
+  if (roundTimer) {
+    window.clearInterval(roundTimer)
+    roundTimer = null
+  }
+  const xp = Math.max(5, playerScore.value)
+  achievementStore.addXP(xp)
+}
 
-const leader = computed(() => {
-  if (!sessionOver.value) return null
-  if (p1.value.score > p2.value.score) return p1.value.name
-  if (p2.value.score > p1.value.score) return p2.value.name
-  return '平局'
-})
+function playWord() {
+  if (currentRound.value) speak(currentRound.value.answer, 'us', 0.85)
+}
 
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
-  stopAudio()
+onMounted(() => prepare())
+onUnmounted(() => {
+  if (timer) window.clearInterval(timer)
+  if (roundTimer) window.clearInterval(roundTimer)
 })
 </script>
 
 <template>
-  <div class="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-3xl">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-xl font-bold text-slate-800">⚔ 单词大作战</h2>
-      <button @click="emit('close')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">×</button>
+      <h2 class="text-xl font-bold text-slate-800">⚔️ 单词大作战</h2>
+      <button @click="emit('close')" class="text-slate-500 hover:text-slate-800 text-sm">✕ 关闭</button>
     </div>
 
-    <div v-if="!sessionStarted || sessionOver" class="space-y-4">
-      <div v-if="sessionOver" class="p-4 bg-gradient-to-br from-orange-50 to-red-50 rounded-xl text-center">
-        <p class="text-2xl font-bold text-orange-600 mb-1">🏆 游戏结束</p>
-        <div class="flex items-center justify-center gap-6 mt-2">
-          <div class="text-center">
-            <p class="text-sm text-slate-500">{{ p1.name }}</p>
-            <p class="text-2xl font-bold" :class="leader === p1.name ? 'text-orange-600' : 'text-slate-500'">
-              {{ p1.score }}
-            </p>
-          </div>
-          <div class="text-slate-400 text-xl">VS</div>
-          <div class="text-center">
-            <p class="text-sm text-slate-500">{{ p2.name }}</p>
-            <p class="text-2xl font-bold" :class="leader === p2.name ? 'text-orange-600' : 'text-slate-500'">
-              {{ p2.score }}
-            </p>
-          </div>
-        </div>
-        <p class="text-orange-600 font-semibold mt-3">{{ leader === '平局' ? '平局！' : leader + ' 获胜！' }}</p>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-700">游戏模式：</label>
-        <div class="flex gap-2">
-          <button
-            @click="mode = 'single'"
-            class="flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-            :class="mode === 'single' ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-600'"
-          >
-            单人挑战 AI
-          </button>
-          <button
-            @click="mode = 'battle'"
-            class="flex-1 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-            :class="mode === 'battle' ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-600'"
-          >
-            双人对战
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-700">回合数：{{ totalRounds }}</label>
-        <input v-model.number="totalRounds" type="range" min="5" max="20" step="5" class="w-full" />
-      </div>
-
+    <div v-if="!started" class="text-center py-8">
+      <p class="text-slate-600 mb-6">
+        听单词发音，快速选择正确的单词。<br/>
+        连续答对可加速加分，挑战 AI 对手！
+      </p>
       <button
-        @click="startGame"
-        class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-8 py-3 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 text-white font-semibold shadow hover:shadow-lg"
       >
-        {{ sessionOver ? '🔄 再战一局' : '▶ 开始战斗' }}
+        开始对战
       </button>
     </div>
 
-    <div v-else class="space-y-4">
+    <div v-else-if="!finished && currentRound" class="space-y-4">
       <div class="flex items-center justify-between text-sm">
-        <span class="text-slate-500">回合 {{ round + 1 }} / {{ questions.length }}</span>
-        <span class="text-indigo-600 font-mono font-bold">⏱ {{ timeLeft }}s</span>
+        <span class="text-orange-600 font-semibold">🧑 你: {{ playerScore }}</span>
+        <span>题目: {{ index + 1 }}/{{ TOTAL }}</span>
+        <span class="text-red-600 font-semibold">🤖 AI: {{ aiScore }}</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div
+          class="h-full bg-gradient-to-r from-orange-400 to-red-500 transition-all"
+          :style="{ width: progress + '%' }"
+        ></div>
+      </div>
+
+      <div class="flex items-center justify-between text-sm">
+        <span>⏱ 剩余:
+          <span :class="timeLeft <= 3 ? 'text-red-600 font-bold' : 'text-slate-700'">{{ timeLeft }}s</span>
+        </span>
+        <span v-if="combo >= 2" class="text-orange-600 font-bold">🔥 连击 x{{ combo }}</span>
+      </div>
+
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-orange-50 to-red-50 border-2 border-orange-200 text-center">
+        <button
+          @click="playWord"
+          class="px-6 py-3 rounded-xl bg-white border border-orange-300 text-orange-700 font-semibold hover:bg-orange-100 shadow"
+        >
+          🔊 再听一遍
+        </button>
+        <div class="text-sm text-slate-500 mt-3">释义: {{ currentRound.word.definitionCN }}</div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <div
-          class="rounded-xl p-3 text-center"
-          :class="
-            p1Answer
-              ? roundRevealed && p1Answer === current.answer
-                ? 'bg-green-100 text-green-700'
-                : roundRevealed
-                  ? 'bg-red-100 text-red-700'
-                  : 'bg-orange-100 text-orange-700'
-              : 'bg-slate-100 text-slate-500'
-          "
+        <button
+          v-for="opt in currentRound.options"
+          :key="opt"
+          @click="answer(opt)"
+          class="p-4 rounded-xl border-2 transition-all text-left"
+          :class="{
+            'bg-emerald-100 border-emerald-300 text-emerald-800':
+              (feedback === 'correct' || feedback === 'wrong' || feedback === 'timeout') && opt.toLowerCase() === currentRound.answer.toLowerCase(),
+            'bg-rose-100 border-rose-300 text-rose-800':
+              feedback === 'wrong' && selected === opt,
+            'bg-white border-slate-200 hover:border-orange-400': feedback === null
+          }"
         >
-          <p class="text-xs font-semibold">{{ p1.name }}</p>
-          <p class="text-2xl font-bold">{{ p1.score }}</p>
-        </div>
-        <div
-          class="rounded-xl p-3 text-center"
-          :class="
-            p2Answer
-              ? roundRevealed && p2Answer === current.answer
-                ? 'bg-green-100 text-green-700'
-                : roundRevealed
-                  ? 'bg-red-100 text-red-700'
-                  : 'bg-orange-100 text-orange-700'
-              : 'bg-slate-100 text-slate-500'
-          "
-        >
-          <p class="text-xs font-semibold">{{ p2.name }} {{ mode === 'single' ? '(AI)' : '' }}</p>
-          <p class="text-2xl font-bold">{{ p2.score }}</p>
-        </div>
+          <span class="font-semibold">{{ opt }}</span>
+          <span v-if="aiChoice && aiChoice === opt" class="block text-xs text-red-600 mt-1">🤖 AI 选</span>
+        </button>
       </div>
 
-      <div class="bg-gradient-to-br from-orange-50 to-red-100 rounded-xl p-5 text-center">
-        <p class="text-sm text-slate-500 mb-1">{{ current?.kind === 'meaning' ? '这个单词的含义是？' : '这个含义对应的单词是？' }}</p>
-        <p class="text-2xl font-bold text-slate-800">
-          {{ current?.kind === 'meaning' ? current.word.word : current.word.definitionCN }}
-        </p>
-        <p v-if="current?.kind === 'meaning'" class="text-xs text-slate-500 mt-1">{{ current.word.phoneticUS }}</p>
+      <div v-if="feedback === 'correct'" class="text-center text-emerald-600 text-sm font-bold">
+        ✓ 答对了！正确答案: {{ currentRound.answer }}
       </div>
+      <div v-else-if="feedback === 'wrong'" class="text-center text-rose-600 text-sm">
+        ✗ 答错了！正确答案: {{ currentRound.answer }}
+      </div>
+      <div v-else-if="feedback === 'timeout'" class="text-center text-rose-600 text-sm">
+        ⏰ 超时！正确答案: {{ currentRound.answer }}
+      </div>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="space-y-2">
-          <p class="text-xs font-semibold text-orange-700 text-center">🎯 {{ p1.name }} 作答</p>
-          <button
-            v-for="(opt, i) in current.options"
-            :key="'p1-' + i"
-            @click="answer(1, opt)"
-            :disabled="!!p1Answer"
-            class="w-full px-3 py-2 rounded-lg text-sm font-medium border-2 transition-all text-left"
-            :class="{
-              'border-slate-200 hover:border-orange-400 hover:bg-orange-50': !p1Answer,
-              'border-orange-500 bg-orange-50 text-orange-700': p1Answer === opt && !roundRevealed,
-              'border-green-500 bg-green-50 text-green-700': roundRevealed && opt === current.answer,
-              'border-red-500 bg-red-50 text-red-700': roundRevealed && p1Answer === opt && opt !== current.answer,
-              'bg-slate-50 text-slate-400': roundRevealed && p1Answer !== opt && opt !== current.answer
-            }"
-          >
-            {{ String.fromCharCode(65 + i) }}. {{ opt }}
-          </button>
+    <div v-else class="text-center py-6">
+      <div class="text-5xl mb-3">{{ playerScore > aiScore ? '🏆' : playerScore === aiScore ? '🤝' : '😭' }}</div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">
+        {{ playerScore > aiScore ? '你赢了！' : playerScore === aiScore ? '平局！' : 'AI 获胜' }}
+      </h3>
+      <div class="grid grid-cols-3 gap-4 my-6">
+        <div class="p-4 bg-orange-50 rounded-xl">
+          <div class="text-2xl font-bold text-orange-600">{{ playerScore }}</div>
+          <div class="text-xs text-slate-500">你的分数</div>
         </div>
-
-        <div class="space-y-2">
-          <p class="text-xs font-semibold text-red-700 text-center">🎯 {{ p2.name }} 作答</p>
-          <template v-if="mode === 'battle'">
-            <button
-              v-for="(opt, i) in current.options"
-              :key="'p2-' + i"
-              @click="answer(2, opt)"
-              :disabled="!!p2Answer"
-              class="w-full px-3 py-2 rounded-lg text-sm font-medium border-2 transition-all text-left"
-              :class="[
-                !p2Answer ? 'border-slate-200 hover:border-red-400 hover:bg-red-50' : '',
-                p2Answer === opt && !roundRevealed ? 'border-red-500 bg-red-50 text-red-700' : '',
-                roundRevealed && opt === current.answer ? 'border-green-500 bg-green-50 text-green-700' : '',
-                roundRevealed && p2Answer === opt && opt !== current.answer ? 'border-red-500 bg-red-50 text-red-700' : '',
-                roundRevealed && p2Answer !== opt && opt !== current.answer ? 'bg-slate-50 text-slate-400' : ''
-              ]"
-            >
-              {{ String.fromCharCode(65 + i) }}. {{ opt }}
-            </button>
-          </template>
-          <template v-else>
-            <div class="text-center text-sm text-slate-500 py-6">
-              AI 对手自动作答中...
-              <span v-if="roundRevealed">
-                {{ p2.score }} 分
-              </span>
-            </div>
-          </template>
+        <div class="p-4 bg-red-50 rounded-xl">
+          <div class="text-2xl font-bold text-red-600">{{ aiScore }}</div>
+          <div class="text-xs text-slate-500">AI 分数</div>
+        </div>
+        <div class="p-4 bg-yellow-50 rounded-xl">
+          <div class="text-2xl font-bold text-yellow-600">{{ Math.max(0, playerScore - aiScore) }}</div>
+          <div class="text-xs text-slate-500">差距</div>
         </div>
       </div>
-
       <button
-        v-if="roundRevealed"
-        @click="nextRound"
-        class="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 text-white font-semibold shadow"
       >
-        {{ round + 1 >= questions.length ? '查看结果' : '下一回合 →' }}
+        再来一局
       </button>
     </div>
   </div>

@@ -72,11 +72,47 @@ export interface GrammarContrast {
 
 export interface GrammarExercise {
   id: string
-  type: 'choice' | 'fill' | 'transform' | 'error-correction'
+  type: 'choice' | 'fill' | 'transform' | 'error-correction' | 'translate'
   question: string
   options?: string[]
   answer: string
   explanation?: string
+  acceptedAnswers?: string[]
+}
+
+export interface GrammarChallengeLevel {
+  level: 'basic' | 'advanced' | 'challenge'
+  title: string
+  xpReward: number
+  passScore: number
+  exercises: GrammarExercise[]
+}
+
+export interface GrammarConfusableItem {
+  grammarId: string
+  title: string
+  rule: string
+  examples: ExampleSentence[]
+}
+
+export interface GrammarConfusablePair {
+  id: string
+  title: string
+  left: GrammarConfusableItem
+  right: GrammarConfusableItem
+  keyDifference: string[]
+  exercises: GrammarExercise[]
+}
+
+export interface GrammarProgress {
+  grammarId: string
+  mastery: 'not-started' | 'learning' | 'mastered'
+  basicPassed: boolean
+  advancedPassed: boolean
+  challengePassed: boolean
+  correctCount: number
+  wrongCount: number
+  lastStudiedAt?: number
 }
 
 // Speech Score - 语音评测结果

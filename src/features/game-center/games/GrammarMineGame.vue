@@ -1,257 +1,270 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import type { WordEntry } from '@/types'
 import { getGrammarPoints } from '@/services/grammarService'
-import { stopAudio } from '@/composables/useAudio'
-import type { GrammarPoint, GrammarExercise } from '@/types'
+import { getAllWords, speak } from '@/services/wordService'
+import { useAchievementStore } from '@/stores/achievement'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
+
+const achievementStore = useAchievementStore()
 
 interface Question {
-  exercise: GrammarExercise
-  gem: string
-  color: string
-  grammar: GrammarPoint
+  id: string
+  sentence: string
+  errorHighlight: string
+  correctSentence: string
+  explanation: string
+  rule: string
 }
 
-interface Gem {
-  label: string
-  color: string
-  count: number
-}
-
-const allGrammar = getGrammarPoints()
-const grade = ref<number | 'all'>('all')
-const sessionStarted = ref(false)
-const sessionOver = ref(false)
 const questions = ref<Question[]>([])
-const qIndex = ref(0)
-const picked = ref<string | null>(null)
-const revealed = ref(false)
-const correctCount = ref(0)
-const wrongCount = ref(0)
-const collapseAnim = ref(false)
-const gems = ref<Gem[]>([
-  { label: '🔷 蓝宝石', color: 'from-blue-400 to-blue-600', count: 0 },
-  { label: '🔶 黄宝石', color: 'from-yellow-400 to-amber-500', count: 0 },
-  { label: '🔴 红宝石', color: 'from-red-400 to-rose-600', count: 0 },
-  { label: '🟢 绿宝石', color: 'from-emerald-400 to-green-600', count: 0 }
-])
+const index = ref(0)
+const score = ref(0)
+const gems = ref(0)
+const lives = ref(3)
+const selected = ref<string | null>(null)
+const feedback = ref<'correct' | 'wrong' | null>(null)
+const elapsed = ref(0)
+const started = ref(false)
+const finished = ref(false)
+let timer: number | null = null
+let startTime = 0
 
-const gemPalette = [
-  { gem: '🔷', color: 'from-blue-400 to-blue-600', paletteIdx: 0 },
-  { gem: '🔶', color: 'from-yellow-400 to-amber-500', paletteIdx: 1 },
-  { gem: '🔴', color: 'from-red-400 to-rose-600', paletteIdx: 2 },
-  { gem: '🟢', color: 'from-emerald-400 to-green-600', paletteIdx: 3 }
-]
+const TOTAL = 8
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
+const currentQ = computed(() => (questions.value[index.value] ?? null))
+const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
+
+function buildQuestionsFromWordService(): Question[] {
+  const words: WordEntry[] = getAllWords()
+    .filter(w => w.exampleSentences && w.exampleSentences.length > 0)
+    .slice()
+    .sort(() => Math.random() - 0.5)
+    .slice(0, TOTAL)
+
+  return words.map((w, i) => {
+    const en = w.exampleSentences[0].en
+    const parts = en.split(' ')
+    const correctSentence = en
+    const targetIdx = Math.min(Math.max(1, Math.floor(parts.length / 2)), parts.length - 1)
+    const wrongParts = parts.slice()
+    const wrongMap: Record<string, string> = {
+      is: 'are',
+      are: 'is',
+      was: 'were',
+      were: 'was',
+      have: 'has',
+      has: 'have',
+      do: 'does',
+      does: 'do',
+      go: 'goes',
+      the: 'a',
+      a: 'the',
+      to: 'of',
+      of: 'to'
+    }
+    const original = parts[targetIdx]
+    wrongParts[targetIdx] = wrongMap[original.toLowerCase()] || original + 's'
+    return {
+      id: 'g' + i + '-' + w.id,
+      sentence: correctSentence,
+      errorHighlight: wrongParts.join(' '),
+      correctSentence,
+      explanation: '正确句子使用的是符合语法的 "' + original + '"。',
+      rule: w.partOfSpeech + ' 用法'
+    }
+  })
 }
-
-const pool = computed(() => {
-  if (grade.value === 'all') return allGrammar
-  return allGrammar.filter((g) => g.gradeLevel === grade.value)
-})
 
 function buildQuestions(): Question[] {
-  const qs: Question[] = []
-  const source = shuffle(pool.value)
-  for (const gp of source) {
-    for (const ex of gp.exercises) {
-      const gem = gemPalette[qs.length % gemPalette.length]
-      qs.push({ exercise: ex, gem: gem.gem, color: gem.color, grammar: gp })
-    }
+  const gps = getGrammarPoints().filter(g => g.exercises && g.exercises.length > 0).slice()
+  if (gps.length === 0) return buildQuestionsFromWordService()
+  for (let i = gps.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[gps[i], gps[j]] = [gps[j], gps[i]]
   }
-  return shuffle(qs).slice(0, 10)
+  const picked = gps.slice(0, TOTAL)
+  return picked.map((gp, i) => {
+    const ex = gp.exercises[0]
+    const correctChoice = ex.answer
+    const wrongChoice = (ex.options && ex.options.find(o => o !== ex.answer)) || 'wrong choice'
+    return {
+      id: 'gp' + i + '-' + gp.id,
+      sentence: ex.question,
+      errorHighlight: wrongChoice,
+      correctSentence: correctChoice,
+      explanation: ex.explanation || gp.rule,
+      rule: gp.title
+    }
+  })
 }
 
-function startGame() {
+function prepare() {
   questions.value = buildQuestions()
-  qIndex.value = 0
-  picked.value = null
-  revealed.value = false
-  correctCount.value = 0
-  wrongCount.value = 0
-  gems.value.forEach((g) => (g.count = 0))
-  sessionStarted.value = true
-  sessionOver.value = false
 }
 
-const current = computed(() => questions.value[qIndex.value])
+function start() {
+  prepare()
+  index.value = 0
+  score.value = 0
+  gems.value = 0
+  lives.value = 3
+  selected.value = null
+  feedback.value = null
+  elapsed.value = 0
+  started.value = true
+  finished.value = false
+  startTime = Date.now()
+  if (timer) window.clearInterval(timer)
+  timer = window.setInterval(() => {
+    elapsed.value = Math.round((Date.now() - startTime) / 1000)
+  }, 1000)
+}
 
-function pick(opt: string) {
-  if (revealed.value) return
-  picked.value = opt
-  revealed.value = true
-  if (opt === current.value.exercise.answer) {
-    correctCount.value++
-    const idx = (qIndex.value) % gems.value.length
-    gems.value[idx].count++
+function answer(choice: string) {
+  if (feedback.value || finished.value || !currentQ.value) return
+  selected.value = choice
+  const isCorrect = choice === currentQ.value.correctSentence
+  if (isCorrect) {
+    feedback.value = 'correct'
+    gems.value += 1
+    score.value += 10 + gems.value
+    setTimeout(next, 1000)
   } else {
-    wrongCount.value++
-    collapseAnim.value = true
-    setTimeout(() => {
-      collapseAnim.value = false
-    }, 700)
+    feedback.value = 'wrong'
+    lives.value -= 1
+    if (lives.value <= 0) {
+      setTimeout(finish, 1200)
+    } else {
+      setTimeout(() => {
+        feedback.value = null
+        selected.value = null
+      }, 1500)
+    }
   }
 }
 
 function next() {
-  if (qIndex.value + 1 >= questions.value.length) {
-    sessionOver.value = true
-    return
-  }
-  qIndex.value++
-  picked.value = null
-  revealed.value = false
+  feedback.value = null
+  selected.value = null
+  index.value += 1
+  if (index.value >= questions.value.length) finish()
 }
 
-const score = computed(() => correctCount.value * 20 - wrongCount.value * 5)
+function finish() {
+  finished.value = true
+  if (timer) {
+    window.clearInterval(timer)
+    timer = null
+  }
+  const xp = Math.max(5, score.value + Math.round(elapsed.value / 20))
+  achievementStore.addXP(xp)
+}
 
-onBeforeUnmount(() => stopAudio())
+function playSentence() {
+  if (currentQ.value) speak(currentQ.value.sentence, 'us', 0.9)
+}
+
+onMounted(() => prepare())
+onUnmounted(() => {
+  if (timer) window.clearInterval(timer)
+})
 </script>
 
 <template>
-  <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
+  <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-3xl">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-xl font-bold text-slate-800">⛏ 语法矿工</h2>
-      <button @click="emit('close')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">×</button>
+      <h2 class="text-xl font-bold text-slate-800">⛏️ 语法矿工</h2>
+      <button @click="emit('close')" class="text-slate-500 hover:text-slate-800 text-sm">✕ 关闭</button>
     </div>
 
-    <div v-if="!sessionStarted || sessionOver" class="space-y-4">
-      <div v-if="sessionOver" class="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl text-center">
-        <p class="text-2xl font-bold text-emerald-600 mb-1">💎 挖矿结束</p>
-        <p class="text-slate-600">
-          正确 <b>{{ correctCount }}</b> · 塌方 <b>{{ wrongCount }}</b> 次 · 得分 <b>{{ score }}</b>
-        </p>
-        <div class="flex flex-wrap gap-2 justify-center mt-3">
-          <div
-            v-for="g in gems"
-            :key="g.label"
-            class="px-3 py-1 rounded-full text-sm text-white font-semibold bg-gradient-to-r"
-            :class="g.color"
-          >
-            {{ g.label }} × {{ g.count }}
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-700">选择年级：</label>
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="g in ['all', 3, 4, 5, 6, 7, 8, 9]"
-            :key="String(g)"
-            @click="grade = g as number | 'all'"
-            class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
-            :class="grade === g ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-          >
-            {{ g === 'all' ? '全部' : `G${g}` }}
-          </button>
-        </div>
-      </div>
-
+    <div v-if="!started" class="text-center py-8">
+      <p class="text-slate-600 mb-6">
+        判断句子的语法是否正确，正确可挖到宝石💎！<br/>
+        3 次错误机会，挖越深分数越高。
+      </p>
       <button
-        @click="startGame"
-        class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-semibold shadow hover:shadow-lg"
       >
-        {{ sessionOver ? '🔄 再挖一次' : '⛏ 开始挖矿' }}
+        开始挖矿
       </button>
     </div>
 
-    <div v-else class="space-y-4">
-      <div class="flex items-center justify-between text-sm">
-        <span class="text-slate-500">进度: {{ qIndex + 1 }} / {{ questions.length }}</span>
-        <div class="flex gap-3">
-          <span class="text-emerald-600 font-semibold">💎 {{ correctCount }}</span>
-          <span class="text-red-500 font-semibold">⚠ {{ wrongCount }}</span>
-        </div>
+    <div v-else-if="!finished && currentQ" class="space-y-4">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>题目: {{ index + 1 }}/{{ TOTAL }}</span>
+        <span>💎 {{ gems }} | ❤️ {{ lives }}/3</span>
+        <span>🏆 {{ score }} | ⏱ {{ elapsed }}s</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all" :style="{ width: progress + '%' }"></div>
       </div>
 
-      <div
-        :class="[
-          'relative rounded-xl p-5 transition-transform duration-500',
-          collapseAnim ? 'skew-x-3 bg-red-100 scale-95' : 'bg-gradient-to-br from-stone-50 to-amber-50'
-        ]"
-      >
-        <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">{{ current?.gem }}</span>
-          <div class="flex-1">
-            <p class="text-xs text-slate-500 mb-1">
-              语法: {{ current?.grammar.title }}
-            </p>
-            <p class="text-lg font-semibold text-slate-800">{{ current?.exercise.question }}</p>
-          </div>
-        </div>
-
-        <div v-if="current?.exercise.options && current.exercise.options.length > 0" class="space-y-2">
-          <button
-            v-for="(opt, i) in current.exercise.options"
-            :key="i"
-            @click="pick(opt)"
-            :disabled="revealed"
-            class="w-full text-left px-4 py-3 rounded-xl border-2 font-medium transition-all"
-            :class="{
-              'border-slate-200 hover:border-emerald-400 hover:bg-emerald-50': !revealed && picked !== opt,
-              'border-emerald-500 bg-emerald-50 text-emerald-700': revealed && opt === current.exercise.answer,
-              'border-red-500 bg-red-50 text-red-700': revealed && picked === opt && opt !== current.exercise.answer,
-              'bg-slate-50': revealed && opt !== current.exercise.answer && picked !== opt
-            }"
-          >
-            <span class="inline-block w-6 text-slate-400">{{ String.fromCharCode(65 + i) }}.</span>
-            {{ opt }}
-          </button>
-        </div>
-        <div v-else class="space-y-2">
-          <p class="text-xs text-slate-500">填空题 · 请判断正确答案：</p>
-          <button
-            @click="pick('correct')"
-            :disabled="revealed"
-            class="w-full px-4 py-3 rounded-xl border-2 font-medium transition-all"
-            :class="
-              revealed
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                : 'border-slate-200 hover:border-emerald-400 hover:bg-emerald-50'
-            "
-          >
-            ✓ 我认为这句话是正确的
-          </button>
-          <button
-            @click="pick('wrong')"
-            :disabled="revealed"
-            class="w-full px-4 py-3 rounded-xl border-2 font-medium transition-all"
-            :class="
-              revealed
-                ? 'border-red-500 bg-red-50 text-red-700'
-                : 'border-slate-200 hover:border-red-400 hover:bg-red-50'
-            "
-          >
-            ✗ 这句话有语法问题
-          </button>
-        </div>
-
-        <div v-if="revealed" class="mt-4 p-3 bg-white/80 rounded-lg text-sm">
-          <p class="font-semibold" :class="picked === current.exercise.answer ? 'text-emerald-600' : 'text-red-600'">
-            {{ picked === current.exercise.answer ? '🎉 挖到宝石！' : '💥 矿道塌方！' }}
-          </p>
-          <p v-if="current?.exercise.explanation" class="text-slate-600 mt-1">
-            解析: {{ current.exercise.explanation }}
-          </p>
-          <p class="text-slate-500 mt-1">正确答案: <b>{{ current?.exercise.answer }}</b></p>
-        </div>
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200">
+        <div class="text-xs text-emerald-700 mb-2">📘 考点: {{ currentQ.rule }}</div>
+        <div class="text-lg text-slate-800 mb-4 font-semibold">"{{ currentQ.sentence }}"</div>
+        <button @click="playSentence" class="text-sm text-teal-600">🔊 朗读句子</button>
       </div>
 
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          @click="answer(currentQ.correctSentence)"
+          class="p-4 rounded-xl border-2 transition-all text-left"
+          :class="{
+            'bg-emerald-100 border-emerald-300 text-emerald-800': feedback === 'correct' && selected === currentQ.correctSentence,
+            'bg-rose-100 border-rose-300 text-rose-800': feedback === 'wrong' && selected === currentQ.correctSentence,
+            'bg-white border-slate-200 hover:border-teal-400': feedback === null
+          }"
+        >
+          <div class="text-sm font-semibold mb-1">✓ 正确</div>
+          <div class="text-sm text-slate-600">这句话语法正确</div>
+        </button>
+        <button
+          @click="answer(currentQ.errorHighlight)"
+          class="p-4 rounded-xl border-2 transition-all text-left"
+          :class="{
+            'bg-emerald-100 border-emerald-300 text-emerald-800': feedback === 'correct' && selected === currentQ.errorHighlight,
+            'bg-rose-100 border-rose-300 text-rose-800': feedback === 'wrong' && selected === currentQ.errorHighlight,
+            'bg-white border-slate-200 hover:border-teal-400': feedback === null
+          }"
+        >
+          <div class="text-sm font-semibold mb-1">✗ 错误</div>
+          <div class="text-sm text-slate-600">这句话语法存在问题</div>
+        </button>
+      </div>
+
+      <div v-if="feedback === 'wrong'" class="text-center text-rose-600 text-sm">
+        塌方！💥 正确答案：<span class="font-bold">{{ currentQ.correctSentence.slice(0, 30) }}...</span>
+      </div>
+      <div v-else-if="feedback === 'correct'" class="text-center text-emerald-600 text-sm font-bold">
+        💎 挖到一颗宝石！
+      </div>
+    </div>
+
+    <div v-else class="text-center py-6">
+      <div class="text-4xl mb-3">🏆</div>
+      <h3 class="text-2xl font-bold text-slate-800 mb-2">结束！</h3>
+      <div class="grid grid-cols-3 gap-4 my-6">
+        <div class="p-4 bg-emerald-50 rounded-xl">
+          <div class="text-2xl font-bold text-emerald-600">{{ score }}</div>
+          <div class="text-xs text-slate-500">总分</div>
+        </div>
+        <div class="p-4 bg-teal-50 rounded-xl">
+          <div class="text-2xl font-bold text-teal-600">💎 {{ gems }}</div>
+          <div class="text-xs text-slate-500">宝石数</div>
+        </div>
+        <div class="p-4 bg-cyan-50 rounded-xl">
+          <div class="text-2xl font-bold text-cyan-600">{{ elapsed }}s</div>
+          <div class="text-xs text-slate-500">用时</div>
+        </div>
+      </div>
       <button
-        v-if="revealed"
-        @click="next"
-        class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold"
+        @click="start"
+        class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-semibold shadow"
       >
-        {{ qIndex + 1 >= questions.length ? '查看结果' : '下一题 →' }}
+        再来一轮
       </button>
     </div>
   </div>

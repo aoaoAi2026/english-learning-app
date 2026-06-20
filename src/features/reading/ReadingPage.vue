@@ -1,454 +1,729 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { playText } from '@/composables/useAudio'
 import { calculateWPM, gradeReadingSpeed } from '@/utils/wpm'
-import { useAdaptiveEngine } from '@/composables/useAdaptiveEngine'
+import { useAchievementStore } from '@/stores/achievement'
+import { getAllWords } from '@/services/wordService'
+import { READING_ARTICLES, type ReadingArticle, type ReadingQuestion } from './articlesData'
+import type { WordEntry } from '@/types'
 
-interface ReadingArticle {
-  id: number
-  title: string
-  content: string[]
-  lexile: number
-  grade: string
-  words: string
-  difficulty: 'easy' | 'medium' | 'hard'
-  questions: { question: string; options: string[]; answer: string }[]
-  newWords: { word: string; definition: string }[]
-  estimatedMinutes: number
-}
+const achievement = useAchievementStore()
+const allWords = ref<WordEntry[]>([])
 
-const adaptive = useAdaptiveEngine()
-
-const articles = ref<ReadingArticle[]>([
-  {
-    id: 1,
-    title: 'My Family',
-    content: [
-      'My family has four people. My father is a doctor. My mother is a teacher. I have one brother. We love each other very much. Every Sunday, we go to the park together.',
-      'My father works in a big hospital. He helps sick people. My mother teaches English at school. My brother and I are students. We are happy every day.'
-    ],
-    lexile: 300,
-    grade: 'G3',
-    words: '约 120 词',
-    difficulty: 'easy',
-    questions: [
-      { question: 'How many people are in the family?', options: ['three', 'four', 'five', 'six'], answer: 'four' },
-      { question: 'What is the father?', options: ['a teacher', 'a doctor', 'a worker', 'a driver'], answer: 'a doctor' },
-      { question: 'When do they go to the park?', options: ['every Monday', 'every Friday', 'every Sunday', 'every day'], answer: 'every Sunday' }
-    ],
-    newWords: [
-      { word: 'family', definition: 'n. 家庭' },
-      { word: 'father', definition: 'n. 父亲' },
-      { word: 'mother', definition: 'n. 母亲' },
-      { word: 'brother', definition: 'n. 兄弟' },
-      { word: 'doctor', definition: 'n. 医生' },
-      { word: 'teacher', definition: 'n. 老师' },
-      { word: 'hospital', definition: 'n. 医院' },
-      { word: 'park', definition: 'n. 公园' }
-    ],
-    estimatedMinutes: 2
-  },
-  {
-    id: 2,
-    title: 'A Sunny Day',
-    content: [
-      'It is a sunny day today. The sky is blue and the sun is bright. Many children are playing in the park. Some are running, some are playing football. Others are sitting on the grass.',
-      'Lily and her friends are flying a kite. The kite is red and yellow. It flies high in the sky. They are very happy. The birds are singing in the trees. What a beautiful day!'
-    ],
-    lexile: 400,
-    grade: 'G4',
-    words: '约 130 词',
-    difficulty: 'easy',
-    questions: [
-      { question: 'How is the weather?', options: ['rainy', 'cloudy', 'sunny', 'windy'], answer: 'sunny' },
-      { question: 'What color is the kite?', options: ['red and yellow', 'blue and green', 'black and white', 'pink'], answer: 'red and yellow' },
-      { question: 'Where are the birds?', options: ['in the sky', 'in the trees', 'on the grass', 'in the house'], answer: 'in the trees' }
-    ],
-    newWords: [
-      { word: 'sunny', definition: 'adj. 晴朗的' },
-      { word: 'sky', definition: 'n. 天空' },
-      { word: 'bright', definition: 'adj. 明亮的' },
-      { word: 'children', definition: 'n. 孩子们' },
-      { word: 'playing', definition: 'v. 玩耍' },
-      { word: 'running', definition: 'v. 跑步' },
-      { word: 'football', definition: 'n. 足球' },
-      { word: 'beautiful', definition: 'adj. 美丽的' }
-    ],
-    estimatedMinutes: 2
-  },
-  {
-    id: 3,
-    title: 'My Favorite Animal',
-    content: [
-      'My favorite animal is the panda. Pandas live in China. They are black and white. They look very cute and friendly. Pandas like to eat bamboo. They eat a lot of bamboo every day.',
-      'I often watch pandas at the zoo. There are two pandas there. Their names are Tuantuan and Yuanyuan. They like to climb trees. Sometimes they sleep on the branches. I love pandas very much.'
-    ],
-    lexile: 450,
-    grade: 'G4-G5',
-    words: '约 140 词',
-    difficulty: 'easy',
-    questions: [
-      { question: 'Where do pandas live?', options: ['Japan', 'America', 'China', 'Australia'], answer: 'China' },
-      { question: 'What do pandas eat?', options: ['meat', 'bamboo', 'fish', 'fruit'], answer: 'bamboo' },
-      { question: 'What are the names of the two pandas?', options: ['Tuantuan and Yuanyuan', 'Bao and Bei', 'Ming and Hua', 'Li and Wang'], answer: 'Tuantuan and Yuanyuan' }
-    ],
-    newWords: [
-      { word: 'favorite', definition: 'adj. 最喜欢的' },
-      { word: 'animal', definition: 'n. 动物' },
-      { word: 'panda', definition: 'n. 熊猫' },
-      { word: 'bamboo', definition: 'n. 竹子' },
-      { word: 'zoo', definition: 'n. 动物园' },
-      { word: 'cute', definition: 'adj. 可爱的' },
-      { word: 'friendly', definition: 'adj. 友好的' },
-      { word: 'climb', definition: 'v. 攀爬' }
-    ],
-    estimatedMinutes: 3
-  },
-  {
-    id: 4,
-    title: 'The Story of Thomas Edison',
-    content: [
-      'Thomas Edison was a famous American inventor. He was born in 1847. When he was a young boy, he was very curious about everything. He always asked questions and wanted to find answers.',
-      'Edison went to school for only three months. His mother taught him at home. He read many books and learned a lot by himself. He loved doing experiments.',
-      'Edison invented more than 1,000 things in his life. His most famous inventions include the electric light bulb, the phonograph, and the motion picture camera. He worked very hard. He often said, "Genius is one percent inspiration and ninety-nine percent perspiration." He died in 1931, at the age of 84.'
-    ],
-    lexile: 850,
-    grade: 'G7-G9',
-    words: '约 200 词',
-    difficulty: 'medium',
-    questions: [
-      { question: 'When was Thomas Edison born?', options: ['1847', '1857', '1874', '1931'], answer: '1847' },
-      { question: 'How long did Edison go to school?', options: ['one year', 'three months', 'three years', 'never went to school'], answer: 'three months' },
-      { question: 'What is his most famous invention?', options: ['telephone', 'television', 'electric light bulb', 'computer'], answer: 'electric light bulb' }
-    ],
-    newWords: [
-      { word: 'inventor', definition: 'n. 发明家' },
-      { word: 'curious', definition: 'adj. 好奇的' },
-      { word: 'experiment', definition: 'n. 实验' },
-      { word: 'invention', definition: 'n. 发明' },
-      { word: 'electric', definition: 'adj. 电的' },
-      { word: 'bulb', definition: 'n. 灯泡' },
-      { word: 'genius', definition: 'n. 天才' },
-      { word: 'inspiration', definition: 'n. 灵感' },
-      { word: 'perspiration', definition: 'n. 汗水' }
-    ],
-    estimatedMinutes: 5
-  },
-  {
-    id: 5,
-    title: 'Protecting Our Environment',
-    content: [
-      'Our environment is very important to us. We need clean air to breathe, clean water to drink, and healthy land to grow food. However, in recent years, pollution has become a serious problem in many parts of the world.',
-      'There are many things we can do to protect the environment. First, we can reduce waste. We should try to use things for as long as possible and not throw things away after just one use. Second, we can reuse things like plastic bags, bottles, and containers. Third, we can recycle paper, plastic, glass, and metal. Recycling helps save resources and energy.',
-      'In our daily lives, we can also help by saving water and electricity. Turn off lights when we leave a room. Take shorter showers. Walk or ride bicycles instead of taking cars. Every small action makes a difference. If everyone works together, we can make our planet cleaner and better for the future.'
-    ],
-    lexile: 950,
-    grade: 'G8-G9',
-    words: '约 250 词',
-    difficulty: 'hard',
-    questions: [
-      { question: 'What has become a serious problem?', options: ['education', 'pollution', 'transportation', 'food'], answer: 'pollution' },
-      { question: 'What is the first thing we can do?', options: ['recycle', 'reduce waste', 'reuse', 'replant'], answer: 'reduce waste' },
-      { question: 'What does recycling help save?', options: ['money only', 'resources and energy', 'time', 'space'], answer: 'resources and energy' }
-    ],
-    newWords: [
-      { word: 'environment', definition: 'n. 环境' },
-      { word: 'pollution', definition: 'n. 污染' },
-      { word: 'reduce', definition: 'v. 减少' },
-      { word: 'reuse', definition: 'v. 重复使用' },
-      { word: 'recycle', definition: 'v. 回收' },
-      { word: 'resource', definition: 'n. 资源' },
-      { word: 'electricity', definition: 'n. 电' },
-      { word: 'planet', definition: 'n. 星球' }
-    ],
-    estimatedMinutes: 7
+onMounted(() => {
+  try {
+    allWords.value = getAllWords() || []
+  } catch {
+    allWords.value = []
   }
-])
-
-const currentArticleIndex = ref(0)
-const showReader = ref(false)
-const answerState = ref<Record<number, { selected: string; checked: boolean }>>({})
-const clickedWord = ref<{ word: string; definition: string } | null>(null)
-const readingStartTime = ref<number | null>(null)
-const recordedWPM = ref<{ id: number; wpm: number; score: number; grade: string } | null>(null)
-
-const wordDefinitions = computed(() => {
-  const map: Record<string, string> = {}
-  articles.value.forEach(a => a.newWords.forEach(nw => { map[nw.word.toLowerCase()] = nw.definition }))
-  return map
+  loadReadingWords()
 })
 
-const commonWords = new Set(['the', 'a', 'an', 'is', 'are', 'was', 'were', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'my', 'your', 'his', 'her', 'our', 'their', 'in', 'on', 'at', 'to', 'of', 'for', 'and', 'or', 'but', 'do', 'does', 'did', 'has', 'have', 'had', 'will', 'would', 'can', 'could', 'shall', 'should', 'may', 'might', 'must', 'very', 'big', 'small', 'good', 'bad', 'many', 'much', 'some', 'any', 'this', 'that', 'these', 'those', 'not', 'no', 'yes', 'so', 'as', 'if', 'then', 'than', 'with', 'from', 'by', 'be', 'been', 'being', 'go', 'goes', 'went', 'come', 'comes', 'came', 'see', 'saw', 'look', 'looks', 'like', 'likes', 'love', 'loves', 'want', 'wants', 'have', 'has', 'play', 'plays', 'eat', 'eats', 'say', 'says', 'tell', 'tells', 'make', 'makes', 'take', 'takes', 'give', 'gives', 'get', 'gets', 'let', 'lets', 'put', 'puts', 'keep', 'keeps', 'let', 'what', 'when', 'where', 'who', 'how', 'why', 'which'])
+// ====== 阅读生词本（本地持久化）======
+const READING_WORDS_KEY = 'english-learning-app:reading-words'
+const readingWordSet = ref<Set<string>>(new Set())
 
-const currentArticle = computed(() => articles.value[currentArticleIndex.value])
-
-const levelColor = computed(() => {
-  if (currentArticle.value.lexile < 400) return 'from-green-100 to-emerald-200'
-  if (currentArticle.value.lexile < 700) return 'from-emerald-100 to-teal-200'
-  if (currentArticle.value.lexile < 900) return 'from-teal-100 to-blue-200'
-  return 'from-blue-100 to-indigo-200'
-})
-
-function getDifficultyLabel(diff: 'easy' | 'medium' | 'hard') {
-  switch (diff) {
-    case 'easy': return { label: '简单', color: 'bg-green-100 text-green-700' }
-    case 'medium': return { label: '中等', color: 'bg-orange-100 text-orange-700' }
-    case 'hard': return { label: '困难', color: 'bg-red-100 text-red-700' }
+function loadReadingWords() {
+  try {
+    const raw = localStorage.getItem(READING_WORDS_KEY)
+    if (raw) {
+      const arr = JSON.parse(raw) as string[]
+      readingWordSet.value = new Set(arr)
+    }
+  } catch {
+    readingWordSet.value = new Set()
   }
 }
 
-function openReader(idx: number) {
-  currentArticleIndex.value = idx
-  answerState.value = {}
-  clickedWord.value = null
-  recordedWPM.value = null
-  readingStartTime.value = Date.now()
-  showReader.value = true
+function saveReadingWords() {
+  try {
+    localStorage.setItem(READING_WORDS_KEY, JSON.stringify(Array.from(readingWordSet.value)))
+  } catch {
+    // ignore
+  }
 }
 
-function closeReader() {
-  showReader.value = false
-}
-
-function handleWordClick(word: string) {
+function addToReadingWords(word: string) {
   const clean = word.toLowerCase().replace(/[^a-z]/g, '')
   if (clean.length < 2) return
-  if (commonWords.has(clean)) {
-    clickedWord.value = { word: clean, definition: '常用词，建议已掌握' }
+  if (!readingWordSet.value.has(clean)) {
+    readingWordSet.value = new Set(readingWordSet.value).add(clean)
+    saveReadingWords()
+  }
+}
+
+function clearReadingWords() {
+  readingWordSet.value = new Set()
+  saveReadingWords()
+}
+
+// ====== 视图切换：列表 / 阅读中 ======
+type View = 'list' | 'reader'
+const view = ref<View>('list')
+const currentArticle = ref<ReadingArticle | null>(null)
+const readingStartTime = ref<number | null>(null)
+const readingSeconds = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
+
+function openArticle(article: ReadingArticle) {
+  currentArticle.value = article
+  readingStartTime.value = Date.now()
+  readingSeconds.value = 0
+  selectedAnswers.value = {}
+  quizSubmitted.value = false
+  showTranslation.value = false
+  selectedWordEntry.value = null
+  wpmRecord.value = null
+  clickedCounts.value = 0
+  view.value = 'reader'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (timer) clearInterval(timer)
+  timer = setInterval(() => {
+    if (readingStartTime.value != null && !quizSubmitted.value) {
+      readingSeconds.value = Math.floor((Date.now() - readingStartTime.value) / 1000)
+    }
+  }, 1000)
+}
+
+function backToList() {
+  view.value = 'list'
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
+})
+
+function difficultyLabel(diff: 'easy' | 'medium' | 'hard') {
+  return diff === 'easy' ? '简单' : diff === 'medium' ? '中等' : '困难'
+}
+
+function difficultyColor(diff: 'easy' | 'medium' | 'hard') {
+  return diff === 'easy'
+    ? 'bg-green-100 text-green-700 border-green-200'
+    : diff === 'medium'
+      ? 'bg-amber-100 text-amber-700 border-amber-200'
+      : 'bg-rose-100 text-rose-700 border-rose-200'
+}
+
+function difficultyBadgeGradient(diff: 'easy' | 'medium' | 'hard') {
+  return diff === 'easy'
+    ? 'from-emerald-100 to-teal-200'
+    : diff === 'medium'
+      ? 'from-sky-100 to-indigo-200'
+      : 'from-violet-100 to-fuchsia-200'
+}
+
+// ====== 点击查词 ======
+const selectedWordEntry = ref<WordEntry | null>(null)
+const selectedWordRaw = ref('')
+const clickedCounts = ref(0)
+
+function handleWordClick(word: string) {
+  const clean = word.replace(/[^a-zA-Z]/g, '').toLowerCase()
+  if (clean.length < 2) return
+  clickedCounts.value += 1
+  selectedWordRaw.value = word
+
+  // 先尝试精确匹配
+  const exact = allWords.value.find((w) => w.word.toLowerCase() === clean)
+  if (exact) {
+    selectedWordEntry.value = exact
   } else {
-    const def = wordDefinitions.value[clean]
-    if (def) {
-      clickedWord.value = { word: clean, definition: def }
+    // 尝试前缀匹配（例如复数、动词变化）
+    const prefix = allWords.value.find(
+      (w) => clean.startsWith(w.word.toLowerCase()) || w.word.toLowerCase().startsWith(clean)
+    )
+    if (prefix) {
+      selectedWordEntry.value = prefix
     } else {
-      clickedWord.value = { word: clean, definition: '（点击查看发音）' }
+      selectedWordEntry.value = {
+        id: 'tmp',
+        word: clean,
+        phoneticUK: '',
+        phoneticUS: '',
+        audioUrlUK: '',
+        audioUrlUS: '',
+        partOfSpeech: '',
+        definitionCN: '（词汇库暂未收录，可联系老师查询）',
+        exampleSentences: [],
+        gradeLevel: 3,
+        topicCategory: '',
+        difficulty: 1,
+        learningStage: 'recognition'
+      }
     }
   }
-  playText(clean, 0.9, 'uk')
+  addToReadingWords(clean)
+  playText(clean, 0.95, 'uk')
 }
 
-function selectAnswer(qIdx: number, opt: string) {
-  answerState.value[qIdx] = { selected: opt, checked: false }
+function closeWordPopup() {
+  selectedWordEntry.value = null
 }
 
-function checkAnswers() {
-  let correct = 0
+function speakWord() {
+  if (selectedWordEntry.value) {
+    playText(selectedWordEntry.value.word, 0.9, 'uk')
+  }
+}
+
+function speakArticle() {
+  if (!currentArticle.value) return
+  const text = currentArticle.value.paragraphs.join(' ')
+  playText(text, 0.95, 'uk')
+}
+
+// ====== 中文翻译显示 ======
+const showTranslation = ref(false)
+
+// ====== 阅读理解题 ======
+const selectedAnswers = ref<Record<number, number>>({})
+const quizSubmitted = ref(false)
+const currentQuestionIdx = ref(0)
+
+function selectOption(qIdx: number, optionIdx: number) {
+  if (quizSubmitted.value) return
+  selectedAnswers.value = { ...selectedAnswers.value, [qIdx]: optionIdx }
+}
+
+function prevQuestion() {
+  if (currentQuestionIdx.value > 0) currentQuestionIdx.value -= 1
+}
+
+function nextQuestion() {
+  if (!currentArticle.value) return
+  if (currentQuestionIdx.value < currentArticle.value.questions.length - 1) {
+    currentQuestionIdx.value += 1
+  } else {
+    submitQuiz()
+  }
+}
+
+const answeredCount = computed(() => Object.keys(selectedAnswers.value).length)
+
+function submitQuiz() {
+  if (!currentArticle.value) return
+  quizSubmitted.value = true
+  // 停止计时并记录
+  const wordCount = currentArticle.value.wordCount
+  const seconds = readingSeconds.value
+  const wpm = calculateWPM(wordCount, seconds)
+  const correct = countCorrect.value
   const total = currentArticle.value.questions.length
-  Object.keys(answerState.value).forEach((key) => {
-    answerState.value[Number(key)].checked = true
-  })
-  currentArticle.value.questions.forEach((q, idx) => {
-    if (answerState.value[idx]?.selected === q.answer) {
-      correct++
-    }
-  })
-  const elapsedMs = readingStartTime.value ? Date.now() - readingStartTime.value : currentArticle.value.estimatedMinutes * 60 * 1000
-  const wordCount = currentArticle.value.content.join(' ').split(' ').length
-  const wpm = calculateWPM(wordCount, elapsedMs / 1000)
-  const score = Math.round((correct / total) * 100)
-  const speedGrade = gradeReadingSpeed(wpm)
-  recordedWPM.value = { id: currentArticle.value.id, wpm, score, grade: speedGrade }
-
-  adaptive.adjustReadingDifficulty(score / 100, currentArticle.value.lexile)
+  const grade = gradeReadingSpeed(wpm, gradeFromArticle(currentArticle.value))
+  wpmRecord.value = {
+    wpm,
+    seconds,
+    words: wordCount,
+    correct,
+    total,
+    grade,
+    accuracy: Math.round((correct / total) * 100)
+  }
+  // 记录到 achievement store
+  try {
+    achievement.recordReading(wordCount, wpm)
+  } catch {
+    // ignore
+  }
 }
 
-function playArticle() {
-  const fullText = currentArticle.value.content.join(' ')
-  playText(fullText, 0.9, 'uk')
+function gradeFromArticle(article: ReadingArticle): number {
+  const g = article.recommendedGrade.replace(/[^0-9]/g, '')
+  const n = parseInt(g, 10)
+  return isNaN(n) ? 5 : n
 }
+
+const countCorrect = computed(() => {
+  if (!currentArticle.value) return 0
+  let c = 0
+  currentArticle.value.questions.forEach((q, i) => {
+    if (selectedAnswers.value[i] === q.correctIndex) c++
+  })
+  return c
+})
+
+const quizProgress = computed(() => {
+  if (!currentArticle.value) return 0
+  return Math.round(((currentQuestionIdx.value + 1) / currentArticle.value.questions.length) * 100)
+})
+
+interface WpmRecord {
+  wpm: number
+  seconds: number
+  words: number
+  correct: number
+  total: number
+  grade: 'excellent' | 'good' | 'average' | 'slow'
+  accuracy: number
+}
+const wpmRecord = ref<WpmRecord | null>(null)
+
+function gradeLabel(g: 'excellent' | 'good' | 'average' | 'slow') {
+  return g === 'excellent' ? '极快' : g === 'good' ? '良好' : g === 'average' ? '中等' : '偏慢'
+}
+
+function gradeColor(g: 'excellent' | 'good' | 'average' | 'slow') {
+  return g === 'excellent'
+    ? 'text-emerald-600'
+    : g === 'good'
+      ? 'text-sky-600'
+      : g === 'average'
+        ? 'text-amber-600'
+        : 'text-rose-600'
+}
+
+function formatSeconds(s: number) {
+  const m = Math.floor(s / 60)
+  const sec = s % 60
+  return `${m}分${sec.toString().padStart(2, '0')}秒`
+}
+
+function questionTypeLabel(t: ReadingQuestion['type']) {
+  return t === 'main-idea'
+    ? '主旨大意'
+    : t === 'detail'
+      ? '细节理解'
+      : t === 'inference'
+        ? '推理判断'
+        : '词义猜测'
+}
+
+function posLabel(pos: string) {
+  if (!pos) return ''
+  const map: Record<string, string> = {
+    noun: 'n. 名词',
+    verb: 'v. 动词',
+    adjective: 'adj. 形容词',
+    adverb: 'adv. 副词',
+    pronoun: 'pron. 代词',
+    preposition: 'prep. 介词',
+    conjunction: 'conj. 连词',
+    article: 'art. 冠词',
+    interjection: 'int. 感叹词'
+  }
+  return map[pos] || pos
+}
+
+// ====== 文章列表视图用工具 ======
+const difficultyFilter = ref<'all' | 'easy' | 'medium' | 'hard'>('all')
+const filteredArticles = computed(() => {
+  if (difficultyFilter.value === 'all') return READING_ARTICLES
+  return READING_ARTICLES.filter((a) => a.difficulty === difficultyFilter.value)
+})
 </script>
 
 <template>
-  <div class="p-4 md:p-8 max-w-5xl mx-auto">
-    <header class="mb-6">
-      <h1 class="text-3xl font-bold text-slate-800 mb-2">📖 阅读训练</h1>
-      <p class="text-slate-500">分级阅读 · 点击单词查词 · 阅读理解题 · 阅读速度（WPM）记录</p>
-    </header>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4">
-      <h3 class="text-sm font-bold text-slate-700 mb-3">📚 文章列表（点击开始阅读）</h3>
-      <div v-if="!showReader" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div
-          v-for="(article, idx) in articles"
-          :key="article.id"
-          class="bg-white rounded-2xl shadow-sm hover:shadow-lg border border-slate-100 overflow-hidden transition-shadow cursor-pointer"
-          @click="openReader(idx)"
-        >
-          <div :class="['p-6 rounded-t-xl bg-gradient-to-br', idx % 4 === 0 ? 'from-emerald-100 to-teal-200' : idx % 4 === 1 ? 'from-blue-100 to-indigo-200' : idx % 4 === 2 ? 'from-purple-100 to-pink-200' : 'from-orange-100 to-amber-200']">
-            <h3 class="text-xl font-bold text-slate-800 mb-2">{{ article.title }}</h3>
-            <p class="text-xs text-slate-600 line-clamp-2">{{ article.content[0].slice(0, 80) }}...</p>
-          </div>
-          <div class="p-5">
-            <div class="grid grid-cols-3 gap-2 mb-3 text-center">
-              <div class="p-2 bg-slate-50 rounded-lg">
-                <p class="text-lg font-bold text-blue-600">{{ article.lexile }}L</p>
-                <p class="text-xs text-slate-500">蓝思值</p>
-              </div>
-              <div class="p-2 bg-slate-50 rounded-lg">
-                <span :class="['px-2 py-1 rounded text-xs font-bold', getDifficultyLabel(article.difficulty).color]">
-                  {{ getDifficultyLabel(article.difficulty).label }}
-                </span>
-                <p class="text-xs text-slate-500 mt-1">难度</p>
-              </div>
-              <div class="p-2 bg-slate-50 rounded-lg">
-                <p class="text-lg font-bold text-green-600">{{ article.grade }}</p>
-                <p class="text-xs text-slate-500">推荐年级</p>
-              </div>
-            </div>
-            <p class="text-xs text-slate-400 text-center mb-2">{{ article.words }} · {{ article.questions.length }} 道题 · 约 {{ article.estimatedMinutes }} 分钟</p>
-            <button class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-semibold">
-              📖 开始阅读
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="showReader" class="space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-2xl font-bold text-slate-800">{{ currentArticle.title }}</h2>
-          <div class="flex items-center gap-2">
-            <button
-              @click="playArticle"
-              class="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-sm"
-            >
-              🔊 朗读全文
-            </button>
-            <button
-              @click="closeReader"
-              class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm"
-            >
-              ✕ 关闭
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3 mb-4 text-xs text-slate-500 flex-wrap">
-          <span class="px-2 py-1 bg-blue-50 rounded-full">蓝思 {{ currentArticle.lexile }}L</span>
-          <span class="px-2 py-1 bg-green-50 rounded-full">{{ currentArticle.grade }}</span>
-          <span :class="['px-2 py-1 rounded-full', getDifficultyLabel(currentArticle.difficulty).color]">{{ getDifficultyLabel(currentArticle.difficulty).label }}</span>
-          <span class="px-2 py-1 bg-slate-50 rounded-full">{{ currentArticle.words }}</span>
-        </div>
-
-        <div :class="['prose prose-sm max-w-none mb-6 p-5 rounded-xl bg-gradient-to-br', levelColor]">
-          <p
-            v-for="(para, pIdx) in currentArticle.content"
-            :key="pIdx"
-            class="text-base text-slate-800 leading-relaxed mb-3"
-          >
-            <span
-              v-for="(word, wIdx) in para.split(' ')"
-              :key="wIdx"
-              @click="handleWordClick(word)"
-              class="cursor-pointer hover:text-blue-600 hover:bg-blue-50 rounded transition-colors inline-block px-0.5"
-            >{{ word }} </span>
+  <div class="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <!-- 顶部标题 -->
+    <header class="px-4 md:px-8 pt-8 pb-4 max-w-6xl mx-auto">
+      <div class="flex items-start justify-between flex-col md:flex-row gap-4">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight">
+            📖 分级阅读中心
+          </h1>
+          <p class="text-slate-500 mt-2 text-sm md:text-base">
+            精选文章 · 点击单词查词 · 阅读理解练习 · 阅读速度追踪
           </p>
         </div>
+        <div class="flex items-center gap-2 text-xs md:text-sm">
+          <div class="px-3 py-2 bg-white rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-slate-500">生词本</span>
+            <span class="ml-2 font-bold text-sky-600">{{ readingWordSet.size }}</span>
+          </div>
+          <button
+            v-if="readingWordSet.size > 0"
+            @click="clearReadingWords"
+            class="px-3 py-2 bg-white hover:bg-rose-50 text-rose-600 rounded-xl border border-rose-200 shadow-sm transition-colors"
+          >
+            清空
+          </button>
+        </div>
+      </div>
+    </header>
 
-        <div
-          v-if="clickedWord"
-          class="mb-6 p-4 bg-blue-50 border-2 border-blue-200 rounded-xl"
+    <!-- ======== 文章列表视图 ======== -->
+    <section v-if="view === 'list'" class="px-4 md:px-8 pb-16 max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="text-sm text-slate-600 mr-1">难度筛选：</span>
+        <button
+          v-for="opt in [
+            { v: 'all', label: '全部' },
+            { v: 'easy', label: '简单 G3-G5' },
+            { v: 'medium', label: '中等 G5-G7' },
+            { v: 'hard', label: '困难 G7-G9' }
+          ]"
+          :key="opt.v"
+          @click="difficultyFilter = opt.v as any"
+          :class="[
+            'px-3 py-1.5 rounded-full text-sm font-medium transition-colors border',
+            difficultyFilter === opt.v
+              ? 'bg-slate-800 text-white border-slate-800'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+          ]"
         >
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-xl font-bold text-blue-700">{{ clickedWord.word }}</p>
-              <p class="text-sm text-slate-600 mt-1">{{ clickedWord.definition }}</p>
-            </div>
-            <button
-              @click="clickedWord = null"
-              class="text-slate-400 hover:text-slate-600"
-            >✕</button>
-          </div>
-        </div>
+          {{ opt.label }}
+        </button>
+        <span class="ml-auto text-xs text-slate-400">共 {{ filteredArticles.length }} 篇</span>
+      </div>
 
-        <div class="border-t border-slate-100 pt-5">
-          <h3 class="text-base font-bold text-slate-700 mb-2">📝 生词表</h3>
-          <div class="flex flex-wrap gap-2 mb-4">
-            <div v-for="nw in currentArticle.newWords" :key="nw.word"
-              @click="handleWordClick(nw.word)"
-              class="px-3 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-colors">
-              <span class="text-sm font-bold text-slate-800">{{ nw.word }}</span>
-              <span class="text-xs text-slate-500 ml-1">{{ nw.definition }}</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <article
+          v-for="article in filteredArticles"
+          :key="article.id"
+          @click="openArticle(article)"
+          class="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-100 overflow-hidden transition-all cursor-pointer hover:-translate-y-1"
+        >
+          <div :class="['p-5 bg-gradient-to-br', difficultyBadgeGradient(article.difficulty)]">
+            <div class="flex items-start justify-between mb-3">
+              <span :class="['inline-block text-xs font-bold px-2 py-1 rounded-full border', difficultyColor(article.difficulty)]">
+                {{ difficultyLabel(article.difficulty) }}
+              </span>
+              <span class="text-xs text-slate-500">{{ article.category }}</span>
             </div>
+            <h3 class="text-lg md:text-xl font-bold text-slate-800 leading-snug group-hover:text-sky-700 transition-colors">
+              {{ article.title }}
+            </h3>
           </div>
-        </div>
-
-        <div class="border-t border-slate-100 pt-5">
-          <h3 class="text-base font-bold text-slate-700 mb-4">✍️ 阅读理解题</h3>
-          <div class="space-y-4">
-            <div
-              v-for="(q, qIdx) in currentArticle.questions"
-              :key="qIdx"
-              class="p-4 bg-slate-50 rounded-xl"
-            >
-              <p class="text-sm font-semibold text-slate-800 mb-3">{{ qIdx + 1 }}. {{ q.question }}</p>
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  v-for="opt in q.options"
-                  :key="opt"
-                  @click="selectAnswer(qIdx, opt)"
-                  class="p-2 text-sm rounded-lg border-2 transition-colors text-left"
-                  :class="{
-                    'border-green-400 bg-green-100 text-green-700 font-semibold': answerState[qIdx]?.checked && opt === q.answer,
-                    'border-red-400 bg-red-100 text-red-700': answerState[qIdx]?.checked && answerState[qIdx]?.selected === opt && opt !== q.answer,
-                    'border-blue-400 bg-blue-50 text-blue-700': !answerState[qIdx]?.checked && answerState[qIdx]?.selected === opt,
-                    'border-slate-200 hover:border-slate-300 text-slate-600': (!answerState[qIdx]?.checked && answerState[qIdx]?.selected !== opt) || !answerState[qIdx]
-                  }"
+          <div class="p-5">
+            <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4">
+              {{ article.paragraphs[0].slice(0, 80) }}...
+            </p>
+            <div class="grid grid-cols-3 gap-2 text-center mb-4">
+              <div class="p-2 bg-slate-50 rounded-lg">
+                <p class="text-sm font-bold text-sky-600">{{ article.lexile }}L</p>
+                <p class="text-xs text-slate-400 mt-0.5">蓝思值</p>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg">
+                <p class="text-sm font-bold text-emerald-600">{{ article.recommendedGrade }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">推荐</p>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg">
+                <p class="text-sm font-bold text-amber-600">{{ article.wordCount }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">词数</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>📝 {{ article.questions.length }} 道题</span>
+              <span>📚 生词率 {{ (article.newWordRate * 100).toFixed(0) }}%</span>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <div class="flex gap-1 flex-wrap">
+                <span
+                  v-for="w in article.keyNewWords.slice(0, 4)"
+                  :key="w"
+                  class="text-[10px] px-1.5 py-0.5 bg-sky-50 text-sky-700 rounded-md border border-sky-100"
                 >
+                  {{ w }}
+                </span>
+              </div>
+              <span class="text-sm font-semibold text-sky-600 group-hover:text-sky-700">
+                开始阅读 →
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======== 阅读 / 答题视图 ======== -->
+    <section v-else-if="view === 'reader' && currentArticle" class="px-4 md:px-8 pb-16 max-w-6xl mx-auto">
+      <!-- 顶部工具条 -->
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+        <button
+          @click="backToList"
+          class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 shadow-sm text-sm font-medium transition-colors"
+        >
+          ← 返回列表
+        </button>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-3 py-2 bg-white border border-slate-200 rounded-xl shadow-sm">
+            <span class="text-slate-500">用时</span>
+            <span class="ml-1.5 font-bold text-slate-700">{{ formatSeconds(readingSeconds) }}</span>
+          </span>
+          <span class="px-3 py-2 bg-white border border-slate-200 rounded-xl shadow-sm">
+            <span class="text-slate-500">查词</span>
+            <span class="ml-1.5 font-bold text-sky-600">{{ clickedCounts }}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- 左侧：文章 -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div :class="['p-6 bg-gradient-to-br', difficultyBadgeGradient(currentArticle.difficulty)]">
+              <div class="flex items-center gap-2 mb-3 flex-wrap">
+                <span :class="['text-xs font-bold px-2 py-1 rounded-full border', difficultyColor(currentArticle.difficulty)]">
+                  {{ difficultyLabel(currentArticle.difficulty) }}
+                </span>
+                <span class="text-xs px-2 py-1 bg-white/70 rounded-full text-slate-700">蓝思 {{ currentArticle.lexile }}L</span>
+                <span class="text-xs px-2 py-1 bg-white/70 rounded-full text-slate-700">{{ currentArticle.recommendedGrade }}</span>
+                <span class="text-xs px-2 py-1 bg-white/70 rounded-full text-slate-700">{{ currentArticle.wordCount }} 词</span>
+              </div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-tight">
+                {{ currentArticle.title }}
+              </h2>
+              <p class="text-sm text-slate-600 mt-2">{{ currentArticle.category }}</p>
+            </div>
+
+            <div class="p-6 border-b border-slate-100">
+              <div class="flex items-center gap-2 mb-5 flex-wrap text-xs">
+                <button
+                  @click="speakArticle"
+                  class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg border border-sky-200 font-medium transition-colors"
+                >
+                  🔊 朗读全文
+                </button>
+                <button
+                  @click="showTranslation = !showTranslation"
+                  :class="[
+                    'px-3 py-1.5 rounded-lg border font-medium transition-colors',
+                    showTranslation
+                      ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ]"
+                >
+                  {{ showTranslation ? '✓ 显示中文' : '显示中文' }}
+                </button>
+                <span class="ml-auto text-slate-400">💡 点击英文单词可查词</span>
+              </div>
+
+              <div class="space-y-4">
+                <div v-for="(para, pIdx) in currentArticle.paragraphs" :key="pIdx" class="text-base md:text-lg text-slate-800 leading-[1.9]">
+                  <span
+                    v-for="(word, wIdx) in para.split(' ')"
+                    :key="wIdx"
+                    @click="handleWordClick(word)"
+                    class="inline-block cursor-pointer hover:bg-sky-100 hover:text-sky-800 rounded px-0.5 transition-colors decoration-sky-300"
+                    :title="word.replace(/[^a-zA-Z]/g, '').length >= 2 ? '点击查词' : ''"
+                  >{{ word }}</span>
+                </div>
+
+                <div
+                  v-if="showTranslation"
+                  class="mt-6 p-4 bg-emerald-50/60 border border-emerald-100 rounded-xl text-sm text-emerald-900 leading-relaxed"
+                >
+                  <p class="font-bold text-emerald-700 mb-2 text-xs">📘 中文翻译</p>
+                  <p v-for="(t, i) in currentArticle.translation" :key="i" class="mb-2 last:mb-0">{{ t }}</p>
+                </div>
+              </div>
+
+              <!-- 词汇浮窗 -->
+              <div
+                v-if="selectedWordEntry"
+                class="mt-6 p-5 bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-2xl shadow-sm"
+              >
+                <div class="flex items-start justify-between mb-3">
+                  <div class="flex items-start gap-3">
+                    <div class="text-2xl md:text-3xl font-extrabold text-sky-800">{{ selectedWordEntry.word }}</div>
+                    <button
+                      @click="speakWord"
+                      class="px-2.5 py-1 bg-white hover:bg-sky-50 border border-sky-200 rounded-lg text-sm text-sky-700 font-medium transition-colors"
+                    >
+                      🔊 发音
+                    </button>
+                  </div>
+                  <button @click="closeWordPopup" class="text-slate-400 hover:text-slate-600 text-xl leading-none">×</button>
+                </div>
+                <div class="text-xs md:text-sm text-slate-600 space-y-2">
+                  <div v-if="selectedWordEntry.phoneticUK" class="flex gap-3 text-slate-500">
+                    <span>英 /{{ selectedWordEntry.phoneticUK }}/</span>
+                    <span v-if="selectedWordEntry.phoneticUS">美 /{{ selectedWordEntry.phoneticUS }}/</span>
+                  </div>
+                  <div v-if="selectedWordEntry.partOfSpeech" class="text-slate-500">
+                    {{ posLabel(selectedWordEntry.partOfSpeech) }}
+                  </div>
+                  <div class="text-slate-800 font-medium">
+                    {{ selectedWordEntry.definitionCN }}
+                  </div>
+                  <div
+                    v-if="selectedWordEntry.exampleSentences && selectedWordEntry.exampleSentences.length > 0"
+                    class="pt-2 mt-2 border-t border-sky-200/60"
+                  >
+                    <div class="italic text-slate-700">"{{ selectedWordEntry.exampleSentences[0].en }}"</div>
+                    <div class="text-slate-500 mt-1">{{ selectedWordEntry.exampleSentences[0].zh }}</div>
+                  </div>
+                </div>
+                <div class="mt-3 text-[11px] text-sky-600">已加入阅读生词本 ✓</div>
+              </div>
+            </div>
+
+            <div class="p-5 bg-slate-50/50">
+              <p class="text-sm font-bold text-slate-700 mb-3">📌 文章重点词汇</p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  v-for="w in currentArticle.keyNewWords"
+                  :key="w"
+                  @click="handleWordClick(w)"
+                  class="text-xs md:text-sm px-3 py-1.5 bg-white border border-slate-200 hover:border-sky-300 hover:bg-sky-50 rounded-lg cursor-pointer transition-colors text-slate-700 hover:text-sky-700"
+                >
+                  {{ w }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 阅读速度记录 -->
+          <div v-if="wpmRecord" class="bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border border-emerald-200 rounded-2xl shadow-sm p-6">
+            <h3 class="text-lg font-bold text-emerald-800 mb-4">🏆 阅读报告</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+              <div class="p-3 bg-white rounded-xl border border-slate-100">
+                <p class="text-3xl font-extrabold text-emerald-600">{{ wpmRecord.wpm }}</p>
+                <p class="text-xs text-slate-500 mt-1">WPM 词/分</p>
+              </div>
+              <div class="p-3 bg-white rounded-xl border border-slate-100">
+                <p class="text-3xl font-extrabold text-sky-600">{{ wpmRecord.accuracy }}%</p>
+                <p class="text-xs text-slate-500 mt-1">正确率</p>
+              </div>
+              <div class="p-3 bg-white rounded-xl border border-slate-100">
+                <p class="text-3xl font-extrabold text-amber-600">{{ wpmRecord.words }}</p>
+                <p class="text-xs text-slate-500 mt-1">总词数</p>
+              </div>
+              <div class="p-3 bg-white rounded-xl border border-slate-100">
+                <p :class="['text-2xl font-extrabold', gradeColor(wpmRecord.grade)]">{{ gradeLabel(wpmRecord.grade) }}</p>
+                <p class="text-xs text-slate-500 mt-1">速度等级</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mt-4 text-center">
+              已记录到学习数据（累计阅读词数 +{{ wpmRecord.words }}，最高 WPM 已更新）
+            </p>
+          </div>
+        </div>
+
+        <!-- 右侧：阅读理解题 -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-violet-50">
+              <h3 class="text-lg font-bold text-slate-800">📝 阅读理解</h3>
+              <p class="text-xs text-slate-500 mt-1">
+                共 {{ currentArticle.questions.length }} 题 · 已答 {{ answeredCount }} 题
+              </p>
+              <div class="mt-3 w-full bg-white rounded-full h-2 overflow-hidden border border-slate-200">
+                <div
+                  class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300"
+                  :style="{ width: quizProgress + '%' }"
+                />
+              </div>
+            </div>
+
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs text-slate-500">
+                  第 {{ currentQuestionIdx + 1 }} / {{ currentArticle.questions.length }} 题
+                </span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">
+                  {{ questionTypeLabel(currentArticle.questions[currentQuestionIdx].type) }}
+                </span>
+              </div>
+
+              <div class="mb-5">
+                <p class="text-base md:text-lg font-semibold text-slate-800 leading-relaxed">
+                  {{ currentArticle.questions[currentQuestionIdx].question }}
+                </p>
+              </div>
+
+              <div class="space-y-2.5">
+                <button
+                  v-for="(opt, oIdx) in currentArticle.questions[currentQuestionIdx].options"
+                  :key="oIdx"
+                  @click="selectOption(currentQuestionIdx, oIdx)"
+                  :disabled="quizSubmitted"
+                  :class="[
+                    'w-full text-left p-3.5 rounded-xl border-2 text-sm transition-all',
+                    quizSubmitted
+                      ? oIdx === currentArticle.questions[currentQuestionIdx].correctIndex
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-semibold'
+                        : selectedAnswers[currentQuestionIdx] === oIdx
+                          ? 'bg-rose-50 border-rose-400 text-rose-800'
+                          : 'bg-white border-slate-100 text-slate-500'
+                      : selectedAnswers[currentQuestionIdx] === oIdx
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-800 font-semibold'
+                        : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 text-slate-700'
+                  ]"
+                >
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-600 text-xs font-bold mr-2 shrink-0">
+                    {{ ['A', 'B', 'C', 'D', 'E'][oIdx] }}
+                  </span>
                   {{ opt }}
                 </button>
               </div>
+
+              <div
+                v-if="quizSubmitted && currentArticle.questions[currentQuestionIdx].explanation"
+                class="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm"
+              >
+                <p class="font-bold text-amber-800 text-xs mb-1.5">💡 解析</p>
+                <p class="text-amber-900 leading-relaxed">{{ currentArticle.questions[currentQuestionIdx].explanation }}</p>
+              </div>
+
+              <div class="flex items-center gap-2 mt-6">
+                <button
+                  @click="prevQuestion"
+                  :disabled="currentQuestionIdx === 0"
+                  class="px-4 py-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-sm font-medium transition-colors"
+                >
+                  ← 上一题
+                </button>
+                <button
+                  v-if="!quizSubmitted"
+                  @click="nextQuestion"
+                  class="flex-1 px-4 py-2 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm"
+                >
+                  {{ currentQuestionIdx < currentArticle.questions.length - 1 ? '下一题 →' : '提交答案 ✓' }}
+                </button>
+                <button
+                  v-else
+                  @click="openArticle(currentArticle)"
+                  class="flex-1 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-semibold transition-colors"
+                >
+                  🔄 重新作答
+                </button>
+              </div>
+
+              <!-- 题目导航小圆点 -->
+              <div class="flex items-center justify-center gap-1.5 mt-5 flex-wrap">
+                <button
+                  v-for="(q, i) in currentArticle.questions"
+                  :key="i"
+                  @click="currentQuestionIdx = i"
+                  :class="[
+                    'w-7 h-7 rounded-full text-xs font-bold transition-all',
+                    currentQuestionIdx === i
+                      ? 'bg-indigo-500 text-white shadow'
+                      : quizSubmitted
+                        ? selectedAnswers[i] === q.correctIndex
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
+                        : selectedAnswers[i] !== undefined
+                          ? 'bg-indigo-100 text-indigo-700'
+                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                  ]"
+                >{{ i + 1 }}</button>
+              </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 mt-5">
-            <button
-              @click="checkAnswers"
-              class="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-semibold"
-            >
-              📊 提交并查看结果
-            </button>
-          </div>
-
-          <div v-if="recordedWPM" class="mt-5 p-5 bg-gradient-to-br from-emerald-50 to-teal-100 rounded-xl">
-            <div class="grid grid-cols-2 gap-4 text-center">
-              <div>
-                <p class="text-3xl font-bold text-emerald-600">{{ recordedWPM.wpm }}</p>
-                <p class="text-xs text-slate-500">WPM (词/分钟)</p>
-                <p class="text-xs text-emerald-600 mt-1 font-semibold">
-                  {{ recordedWPM.grade === 'excellent' ? '⭐ 速度极快' : recordedWPM.grade === 'good' ? '✓ 速度良好' : recordedWPM.grade === 'average' ? '○ 速度中等' : '… 继续练习' }}
-                </p>
-              </div>
-              <div>
-                <p class="text-3xl font-bold text-teal-600">{{ recordedWPM.score }}%</p>
-                <p class="text-xs text-slate-500">理解正确率</p>
-                <p class="text-xs text-teal-600 mt-1 font-semibold">
-                  {{ recordedWPM.score >= 90 ? '完美理解！' : recordedWPM.score >= 70 ? '理解不错' : recordedWPM.score >= 50 ? '需要加强' : '再读一遍' }}
-                </p>
-              </div>
-            </div>
-            <p class="text-center text-xs text-slate-500 mt-3">继续加油！多读多练，阅读速度会越来越快 🌟</p>
+          <!-- 阅读小贴士 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+            <h3 class="text-sm font-bold text-slate-700 mb-3">💡 阅读小贴士</h3>
+            <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li>① 先通读全文，不要一遇到生词就停下来查。</li>
+              <li>② 遇到生词时，先根据上下文猜测意思。</li>
+              <li>③ 点击文章中的单词，可以即时查看释义。</li>
+              <li>④ 完成题目后，查看 WPM 以追踪你的阅读速度。</li>
+            </ul>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-      <h3 class="text-sm font-bold text-slate-700 mb-3">💡 阅读小贴士</h3>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
-        <div class="p-3 bg-blue-50 rounded-lg">
-          <p class="font-bold text-blue-700 mb-1">① 朗读出声</p>
-          <p>朗读能帮助记忆单词，提升口语流利度</p>
-        </div>
-        <div class="p-3 bg-emerald-50 rounded-lg">
-          <p class="font-bold text-emerald-700 mb-1">② 查生词</p>
-          <p>点击文章中的单词可以即时查阅释义</p>
-        </div>
-        <div class="p-3 bg-orange-50 rounded-lg">
-          <p class="font-bold text-orange-700 mb-1">③ 做题检验</p>
-          <p>读完文章后做题目，检查理解程度</p>
-        </div>
-      </div>
-    </div>
+    <footer class="text-center text-xs text-slate-400 pb-8">
+      <p>分级阅读中心 · 持续更新文章库 · 合理使用电子设备，保护视力</p>
+    </footer>
   </div>
 </template>
