@@ -16,6 +16,7 @@ import { CULTURE_WORDS } from './data/cultureWords'
 import { GRADE8_WORDS } from './data/grade8Words'
 import { GRADE9_WORDS } from './data/grade9Words'
 import { ADVANCED_WORDS } from './data/advancedWords'
+import { GRADE3_EXPANSION_WORDS } from './data/grade3ExpansionWords'
 import FlexSearch from 'flexsearch'
 
 const ALL_WORDS: WordEntry[] = [
@@ -33,7 +34,8 @@ const ALL_WORDS: WordEntry[] = [
   ...CULTURE_WORDS,
   ...GRADE8_WORDS,
   ...GRADE9_WORDS,
-  ...ADVANCED_WORDS
+  ...ADVANCED_WORDS,
+  ...GRADE3_EXPANSION_WORDS
 ]
 
 const GRADE3_WORDS: WordEntry[] = [
