@@ -16,6 +16,7 @@ import { CULTURE_WORDS } from './data/cultureWords'
 import { GRADE8_WORDS } from './data/grade8Words'
 import { GRADE9_WORDS } from './data/grade9Words'
 import { ADVANCED_WORDS } from './data/advancedWords'
+import FlexSearch from 'flexsearch'
 
 const ALL_WORDS: WordEntry[] = [
   ...FAMILY_WORDS,
@@ -41,6 +42,44 @@ const GRADE3_WORDS: WordEntry[] = [
   ...COLOR_NUMBER_WORDS
 ]
 
+type SearchIndex = {
+  add: (id: number, doc: string) => unknown
+  search: (q: string, opts?: { limit?: number }) => unknown
+}
+
+let searchIndex: SearchIndex | null = null
+
+function buildSearchIndex(): SearchIndex {
+  const index = new FlexSearch.Index({
+    tokenize: 'full',
+    preset: 'default',
+    cache: true
+  }) as unknown as SearchIndex
+  ALL_WORDS.forEach((w, idx) => {
+    const doc = [
+      w.word,
+      w.phoneticUK,
+      w.phoneticUS,
+      w.partOfSpeech,
+      w.definitionCN,
+      w.definitionEN || '',
+      w.topicCategory,
+      (w.collocations || []).join(' '),
+      (w.synonyms || []).join(' '),
+      (w.examTags || []).join(' ')
+    ].join(' ')
+    index.add(idx, doc)
+  })
+  return index
+}
+
+function getSearchIndex(): SearchIndex {
+  if (!searchIndex) {
+    searchIndex = buildSearchIndex()
+  }
+  return searchIndex
+}
+
 export function getAllWords(): WordEntry[] {
   return ALL_WORDS
 }
@@ -50,24 +89,71 @@ export function getGrade3Words(): WordEntry[] {
 }
 
 export function getWordsByGrade(grade: number): WordEntry[] {
-  return ALL_WORDS.filter(w => w.gradeLevel === grade)
+  return ALL_WORDS.filter((w) => w.gradeLevel === grade)
 }
 
 export function getWordsByTopic(topic: string): WordEntry[] {
-  return ALL_WORDS.filter(w => w.topicCategory === topic)
+  return ALL_WORDS.filter((w) => w.topicCategory === topic)
 }
 
 export function getWordById(id: string): WordEntry | undefined {
-  return ALL_WORDS.find(w => w.id === id)
+  return ALL_WORDS.find((w) => w.id === id)
 }
 
-export function searchWords(query: string): WordEntry[] {
-  const q = query.toLowerCase().trim()
+export function searchWords(query: string, limit = 50): WordEntry[] {
+  const q = (query || '').trim()
   if (!q) return []
-  return ALL_WORDS.filter(w =>
-    w.word.toLowerCase().includes(q) ||
-    w.definitionCN.includes(query)
-  )
+  try {
+    const index = getSearchIndex()
+    const matches = index.search(q, { limit: limit * 2 }) as unknown
+    const ids = new Set<number>()
+    if (Array.isArray(matches)) {
+      function walk(arr: unknown[]) {
+        for (const item of arr) {
+          if (Array.isArray(item)) walk(item)
+          else if (typeof item === 'number') ids.add(item)
+          else if (typeof item === 'string') {
+            const n = Number(item)
+            if (!isNaN(n)) ids.add(n)
+          }
+        }
+      }
+      walk(matches)
+    }
+    const lower = q.toLowerCase()
+    const fallback = ALL_WORDS.filter(
+      (w) => w.word.toLowerCase().includes(lower) || w.definitionCN.includes(q)
+    )
+    fallback.forEach((w) => ids.add(Number(ALL_WORDS.indexOf(w))))
+    const result: WordEntry[] = []
+    for (const n of ids) {
+      if (n >= 0 && n < ALL_WORDS.length) result.push(ALL_WORDS[n])
+      if (result.length >= limit) break
+    }
+    return result
+  } catch {
+    const lower = q.toLowerCase()
+    return ALL_WORDS.filter(
+      (w) => w.word.toLowerCase().includes(lower) || w.definitionCN.includes(q)
+    ).slice(0, limit)
+  }
+}
+
+export function filterWords(options: {
+  grade?: number
+  topic?: string
+  difficulty?: number
+  partOfSpeech?: string
+  examFrequency?: string
+}): WordEntry[] {
+  return ALL_WORDS.filter((w) => {
+    if (options.grade !== undefined && w.gradeLevel !== options.grade) return false
+    if (options.topic && w.topicCategory !== options.topic) return false
+    if (options.difficulty !== undefined && w.difficulty !== options.difficulty) return false
+    if (options.partOfSpeech && w.partOfSpeech !== options.partOfSpeech) return false
+    if (options.examFrequency && w.examFrequency !== options.examFrequency) return false
+    return true
+  })
 }
 
 export function speak(word: string, accent: 'uk' | 'us' = 'us', rate = 0.9): void {

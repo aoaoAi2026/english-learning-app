@@ -1,56 +1,52 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useVocabularyStore } from '@/stores/vocabulary'
+import { useAchievementStore } from '@/stores/achievement'
 import { useSettingsStore } from '@/stores/settings'
 
 const vocabStore = useVocabularyStore()
+const achievementStore = useAchievementStore()
 const settingsStore = useSettingsStore()
 
 const showSettings = ref(false)
-const streakDays = ref(14)
-const minutesToday = ref(32)
+const editingProfile = ref(false)
+const nicknameInput = ref('')
+const avatarInput = ref('')
 
-const totalWords = computed(() => vocabStore.words.length || 500)
-const masteredWords = computed(() => vocabStore.masteredCount || 180)
-const learningDays = ref(42)
+const AVATAR_OPTIONS = ['🦊', '🐼', '🐯', '🦁', '🐻', '🐨', '🐵', '🐸', '🦉', '🐺', '🐲', '🦄']
 
-const vocabularyHistory = ref([
-  { day: 1, count: 80 },
-  { day: 5, count: 120 },
-  { day: 10, count: 170 },
-  { day: 15, count: 220 },
-  { day: 20, count: 260 },
-  { day: 25, count: 310 },
-  { day: 30, count: 350 },
-  { day: 35, count: 400 },
-  { day: 40, count: 440 },
-  { day: 42, count: 500 }
-])
+const dailyQuote = computed(() => achievementStore.getDailyQuote())
+const recent7 = computed(() => achievementStore.recent7DaysMinutes())
+const maxMinutes = computed(() => Math.max(1, ...recent7.value.map((v) => v.minutes)))
+const weekReport = computed(() => achievementStore.weeklyReport())
 
-const maxCount = computed(() => Math.max(...vocabularyHistory.value.map(v => v.count)))
+const todayMinutes = computed(() => {
+  const d = new Date()
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return achievementStore.dailyStudyMinutes[key] || 0
+})
 
-const achievements = ref([
-  { id: 'a1', name: '初露锋芒', description: '掌握 100 个单词', icon: '🌟', unlocked: true, progress: 100, target: 100 },
-  { id: 'a2', name: '坚持一周', description: '连续学习 7 天', icon: '🔥', unlocked: true, progress: 7, target: 7 },
-  { id: 'a3', name: '发音小能手', description: '完成 10 次口语练习', icon: '🎤', unlocked: true, progress: 10, target: 10 },
-  { id: 'a4', name: '阅读先锋', description: '阅读 10 篇短文', icon: '📖', unlocked: true, progress: 10, target: 10 },
-  { id: 'a5', name: '小有所成', description: '掌握 300 个单词', icon: '🏆', unlocked: true, progress: 300, target: 300 },
-  { id: 'a6', name: '语法达人', description: '完成所有语法练习', icon: '📘', unlocked: false, progress: 60, target: 100 },
-  { id: 'a7', name: '词汇大师', description: '掌握 1000 个单词', icon: '👑', unlocked: false, progress: 500, target: 1000 },
-  { id: 'a8', name: '百日坚持', description: '连续学习 100 天', icon: '💯', unlocked: false, progress: 42, target: 100 }
-])
+function startEditProfile() {
+  nicknameInput.value = achievementStore.profile.nickname
+  avatarInput.value = achievementStore.profile.avatar
+  editingProfile.value = true
+}
 
-const weeklyStats = ref([
-  { day: '周一', minutes: 35 },
-  { day: '周二', minutes: 28 },
-  { day: '周三', minutes: 45 },
-  { day: '周四', minutes: 22 },
-  { day: '周五', minutes: 38 },
-  { day: '周六', minutes: 55 },
-  { day: '周日', minutes: 32 }
-])
+function saveProfile() {
+  achievementStore.updateProfile({
+    nickname: nicknameInput.value.trim() || '小学员',
+    avatar: avatarInput.value || '🦊'
+  })
+  editingProfile.value = false
+}
 
-const maxMinutes = computed(() => Math.max(...weeklyStats.value.map(v => v.minutes)))
+function cancelEditProfile() {
+  editingProfile.value = false
+}
+
+function toggleSettingPanel() {
+  showSettings.value = !showSettings.value
+}
 
 function themeName() {
   if (settingsStore.settings.theme === 'light') return '明亮'
@@ -62,9 +58,34 @@ function accentName() {
   return settingsStore.settings.accentType === 'uk' ? '英式 🇬🇧' : '美式 🇺🇸'
 }
 
-function toggleSettingPanel() {
-  showSettings.value = !showSettings.value
+function milestoneInfo(ms: { id: string; name: string; description: string; icon: string; target: number; unit?: string }) {
+  const info = achievementStore.getMilestoneProgress({
+    id: ms.id,
+    name: ms.name,
+    description: ms.description,
+    icon: ms.icon,
+    category: 'vocabulary',
+    target: ms.target,
+    unit: ms.unit
+  })
+  return info
 }
+
+function simulateStudy() {
+  achievementStore.recordStudy(15)
+}
+
+function simulatePronunciation() {
+  achievementStore.recordPronunciation(85 + Math.floor(Math.random() * 15))
+}
+
+function simulateReading() {
+  achievementStore.recordReading(300, 120 + Math.floor(Math.random() * 40))
+}
+
+onMounted(() => {
+  achievementStore.checkMilestones()
+})
 </script>
 
 <template>
@@ -76,12 +97,58 @@ function toggleSettingPanel() {
 
     <section class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-3xl p-6 text-white mb-6 shadow-lg">
       <div class="flex items-center gap-4 mb-4">
-        <div class="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-4xl">
-          🦊
-        </div>
+        <button
+          @click="startEditProfile"
+          class="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-5xl hover:bg-white/30 transition-colors"
+          title="点击编辑资料"
+        >
+          {{ achievementStore.profile.avatar }}
+        </button>
         <div class="flex-1">
-          <h2 class="text-2xl font-bold">小学员</h2>
-          <p class="text-white/80 text-sm">英语学习 LV.{{ Math.floor(masteredWords / 50) + 1 }}</p>
+          <button
+            v-if="!editingProfile"
+            @click="startEditProfile"
+            class="text-left hover:opacity-80 transition-opacity"
+          >
+            <h2 class="text-2xl font-bold">{{ achievementStore.profile.nickname }}</h2>
+            <p class="text-white/80 text-sm">
+              Lv.{{ achievementStore.level }} · {{ achievementStore.totalXP }} XP
+            </p>
+          </button>
+          <div v-else class="space-y-2">
+            <input
+              v-model="nicknameInput"
+              type="text"
+              maxlength="12"
+              placeholder="昵称"
+              class="px-3 py-1.5 rounded-lg text-slate-800 bg-white/90 focus:outline-none focus:ring-2 focus:ring-white"
+            />
+            <div class="flex items-center gap-1">
+              <button
+                v-for="a in AVATAR_OPTIONS"
+                :key="a"
+                @click="avatarInput = a"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-xl transition-all"
+                :class="avatarInput === a ? 'bg-white/40 ring-2 ring-white' : 'bg-white/10 hover:bg-white/20'"
+              >
+                {{ a }}
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button
+                @click="saveProfile"
+                class="px-3 py-1 bg-white/30 hover:bg-white/40 rounded-lg text-sm font-semibold"
+              >
+                保存
+              </button>
+              <button
+                @click="cancelEditProfile"
+                class="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-sm"
+              >
+                取消
+              </button>
+            </div>
+          </div>
         </div>
         <button
           @click="toggleSettingPanel"
@@ -91,18 +158,32 @@ function toggleSettingPanel() {
           ⚙️
         </button>
       </div>
-      <div class="grid grid-cols-3 gap-3 mt-6">
+
+      <div class="bg-white/15 backdrop-blur rounded-2xl p-3 mb-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-sm font-semibold">Lv.{{ achievementStore.level }}</span>
+          <span class="text-xs text-white/80">{{ achievementStore.totalXP }} / {{ achievementStore.nextLevelAt }} XP</span>
+        </div>
+        <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-gradient-to-r from-yellow-300 to-amber-500 rounded-full transition-all"
+            :style="{ width: `${Math.round(achievementStore.levelProgress * 100)}%` }"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
         <div class="bg-white/15 backdrop-blur rounded-2xl p-3 text-center">
-          <p class="text-3xl font-bold">{{ totalWords }}</p>
-          <p class="text-xs text-white/80 mt-1">已学单词</p>
+          <p class="text-3xl font-bold">{{ vocabStore.masteredCount }}</p>
+          <p class="text-xs text-white/80 mt-1">已掌握词</p>
         </div>
         <div class="bg-white/15 backdrop-blur rounded-2xl p-3 text-center">
-          <p class="text-3xl font-bold">{{ masteredWords }}</p>
-          <p class="text-xs text-white/80 mt-1">已掌握</p>
+          <p class="text-3xl font-bold">{{ achievementStore.streakDays }}</p>
+          <p class="text-xs text-white/80 mt-1">连续打卡</p>
         </div>
         <div class="bg-white/15 backdrop-blur rounded-2xl p-3 text-center">
-          <p class="text-3xl font-bold">{{ learningDays }}</p>
-          <p class="text-xs text-white/80 mt-1">学习天数</p>
+          <p class="text-3xl font-bold">{{ todayMinutes }}</p>
+          <p class="text-xs text-white/80 mt-1">今日分钟</p>
         </div>
       </div>
     </section>
@@ -138,7 +219,7 @@ function toggleSettingPanel() {
         >
           <div class="text-left">
             <p class="font-semibold text-slate-800">口音</p>
-            <p class="text-xs text-slate-500">当前：{{ accentName }}</p>
+            <p class="text-xs text-slate-500">当前：{{ accentName() }}</p>
           </div>
           <span class="text-slate-400">切换 →</span>
         </button>
@@ -146,81 +227,160 @@ function toggleSettingPanel() {
     </div>
 
     <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
-      <h3 class="text-lg font-bold text-slate-800 mb-4">📈 词汇量增长曲线</h3>
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">💬 每日一句</h3>
+          <p class="text-xs text-slate-500 mt-1">{{ dailyQuote.author }}</p>
+        </div>
+        <span class="text-3xl opacity-70">✨</span>
+      </div>
+      <p class="text-lg font-semibold text-indigo-700 italic leading-relaxed">{{ dailyQuote.text }}</p>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed">{{ dailyQuote.translation }}</p>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800">📅 近 7 天学习时间</h3>
+        <div class="flex gap-2 text-xs">
+          <button
+            @click="simulateStudy"
+            class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg"
+          >
+            +学习
+          </button>
+          <button
+            @click="simulatePronunciation"
+            class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg"
+          >
+            +跟读
+          </button>
+          <button
+            @click="simulateReading"
+            class="px-2 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-lg"
+          >
+            +阅读
+          </button>
+        </div>
+      </div>
       <div class="flex items-end gap-2 h-40 mb-2">
         <div
-          v-for="point in vocabularyHistory"
-          :key="point.day"
-          class="flex-1 bg-gradient-to-t from-blue-500 to-indigo-400 rounded-t-lg transition-all hover:from-blue-600 hover:to-indigo-500 relative group"
-          :style="{ height: `${(point.count / maxCount) * 100}%`, minHeight: '4px' }"
+          v-for="(d, idx) in recent7"
+          :key="d.day"
+          class="flex-1 rounded-t-lg relative group transition-all hover:opacity-90"
+          :class="idx === recent7.length - 1 ? 'bg-gradient-to-t from-emerald-500 to-green-300' : 'bg-gradient-to-t from-slate-400 to-slate-200'"
+          :style="{ height: `${Math.max(4, (d.minutes / maxMinutes) * 100)}%`, minHeight: '8px' }"
         >
-          <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs bg-slate-800 text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-            {{ point.count }}
+          <div class="absolute -top-7 left-1/2 -translate-x-1/2 text-xs bg-slate-800 text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            {{ d.minutes }} 分钟
           </div>
         </div>
       </div>
       <div class="flex justify-between text-xs text-slate-400">
-        <span>第1天</span>
-        <span>第{{ vocabularyHistory[Math.floor(vocabularyHistory.length / 2)].day }}天</span>
-        <span>第{{ vocabularyHistory[vocabularyHistory.length - 1].day }}天</span>
+        <span v-for="d in recent7" :key="d.day">{{ d.label }}</span>
       </div>
-      <p class="text-xs text-slate-500 mt-3 text-center">
-        📊 平均每天新增约 {{ Math.round(totalWords / learningDays) }} 个单词，继续加油！
-      </p>
     </section>
 
     <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
-      <h3 class="text-lg font-bold text-slate-800 mb-4">📅 本周学习时间</h3>
-      <div class="flex items-end gap-2 h-32 mb-2">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">📊 学习报告</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-indigo-50 rounded-2xl p-4">
+          <p class="text-xs text-indigo-700 font-semibold mb-2">本周学习</p>
+          <p class="text-3xl font-bold text-indigo-900">{{ weekReport.thisWeekMinutes }} <span class="text-sm font-normal text-indigo-600">分钟</span></p>
+          <p class="text-xs text-indigo-600 mt-1">
+            对比上周：
+            <span v-if="weekReport.thisWeekMinutes >= weekReport.lastWeekMinutes" class="font-semibold">
+              +{{ weekReport.thisWeekMinutes - weekReport.lastWeekMinutes }} 分钟 ↑
+            </span>
+            <span v-else class="font-semibold">
+              {{ weekReport.thisWeekMinutes - weekReport.lastWeekMinutes }} 分钟 ↓
+            </span>
+          </p>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-4">
+          <p class="text-xs text-emerald-700 font-semibold mb-2">本周阅读 / 词汇</p>
+          <p class="text-3xl font-bold text-emerald-900">{{ weekReport.thisWeekWords }} <span class="text-sm font-normal text-emerald-600">词</span></p>
+          <p class="text-xs text-emerald-600 mt-1">
+            累计阅读：{{ achievementStore.readingTotalWords }} 词
+            <span v-if="achievementStore.maxWpm > 0"> · 最高 {{ achievementStore.maxWpm }} WPM</span>
+          </p>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-4 md:col-span-2">
+          <p class="text-xs text-sky-700 font-semibold mb-2">发音记录</p>
+          <p class="text-lg font-bold text-sky-900">
+            累计跟读 {{ achievementStore.pronunciationTotalCount }} 次
+            <span v-if="achievementStore.pronunciationScoreHistory.length > 0" class="text-sm font-normal text-sky-600">
+              · 最高分 {{ Math.max(...achievementStore.pronunciationScoreHistory.map((s) => s.score)) }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">🏆 里程碑 · 词汇</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div
-          v-for="day in weeklyStats"
-          :key="day.day"
-          class="flex-1 flex flex-col items-center"
+          v-for="ms in achievementStore.milestones.filter((m) => m.category === 'vocabulary')"
+          :key="ms.id"
+          class="rounded-2xl p-4 text-center transition-all"
+          :class="milestoneInfo(ms).unlocked ? 'bg-gradient-to-br from-yellow-100 to-amber-100 border border-yellow-200' : 'bg-slate-50 border border-slate-200 opacity-70'"
         >
-          <div
-            class="w-full bg-gradient-to-t from-emerald-500 to-green-300 rounded-t-lg transition-all hover:from-emerald-600 hover:to-green-400"
-            :style="{ height: `${(day.minutes / maxMinutes) * 100}%`, minHeight: '6px' }"
-          />
+          <div class="text-3xl mb-2">{{ milestoneInfo(ms).unlocked ? ms.icon : '🔒' }}</div>
+          <p class="text-sm font-bold text-slate-800">{{ ms.name }}</p>
+          <p class="text-xs text-slate-500 mt-1">{{ ms.description }}</p>
+          <div class="mt-2">
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                class="h-full transition-all"
+                :class="milestoneInfo(ms).unlocked ? 'bg-yellow-500' : 'bg-slate-400'"
+                :style="{ width: `${Math.min(100, (milestoneInfo(ms).current / ms.target) * 100)}%` }"
+              />
+            </div>
+            <p class="text-xs text-slate-400 mt-1">{{ Math.min(milestoneInfo(ms).current, ms.target) }} / {{ ms.target }}</p>
+          </div>
         </div>
       </div>
-      <div class="flex justify-between text-xs text-slate-400 mb-1">
-        <span v-for="day in weeklyStats" :key="day.day">{{ day.day }}</span>
-      </div>
-      <div class="mt-4 flex items-center justify-around bg-emerald-50 rounded-xl p-3">
-        <div class="text-center">
-          <p class="text-2xl font-bold text-emerald-700">{{ streakDays }}</p>
-          <p class="text-xs text-slate-500">连续打卡（天）</p>
-        </div>
-        <div class="w-px h-10 bg-emerald-200" />
-        <div class="text-center">
-          <p class="text-2xl font-bold text-emerald-700">{{ minutesToday }}</p>
-          <p class="text-xs text-slate-500">今日学习（分钟）</p>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
+      <h3 class="text-lg font-bold text-slate-800 mb-4">🎤 里程碑 · 发音 & 阅读</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div
+          v-for="ms in achievementStore.milestones.filter((m) => m.category !== 'vocabulary')"
+          :key="ms.id"
+          class="rounded-2xl p-4 text-center transition-all"
+          :class="milestoneInfo(ms).unlocked ? 'bg-gradient-to-br from-sky-100 to-violet-100 border border-sky-200' : 'bg-slate-50 border border-slate-200 opacity-70'"
+        >
+          <div class="text-3xl mb-2">{{ milestoneInfo(ms).unlocked ? ms.icon : '🔒' }}</div>
+          <p class="text-sm font-bold text-slate-800">{{ ms.name }}</p>
+          <p class="text-xs text-slate-500 mt-1">{{ ms.description }}</p>
+          <div class="mt-2">
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                class="h-full transition-all"
+                :class="milestoneInfo(ms).unlocked ? 'bg-sky-500' : 'bg-slate-400'"
+                :style="{ width: `${Math.min(100, (milestoneInfo(ms).current / ms.target) * 100)}%` }"
+              />
+            </div>
+            <p class="text-xs text-slate-400 mt-1">{{ Math.min(milestoneInfo(ms).current, ms.target) }} / {{ ms.target }}</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-      <h3 class="text-lg font-bold text-slate-800 mb-4">🏅 徽章收藏</h3>
+      <h3 class="text-lg font-bold text-slate-800 mb-4">🎖️ 连续打卡徽章</h3>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div
-          v-for="ach in achievements"
-          :key="ach.id"
+          v-for="badge in achievementStore.allBadges"
+          :key="badge.id"
           class="rounded-2xl p-4 text-center transition-all"
-          :class="ach.unlocked ? 'bg-gradient-to-br from-yellow-100 to-amber-100 border border-yellow-200' : 'bg-slate-50 border border-slate-200 opacity-60'"
+          :class="achievementStore.badges.includes(badge.id) ? 'bg-gradient-to-br from-orange-100 to-red-100 border border-orange-200' : 'bg-slate-50 border border-slate-200 opacity-70'"
         >
-          <div class="text-3xl mb-2">{{ ach.unlocked ? ach.icon : '🔒' }}</div>
-          <p class="text-sm font-bold text-slate-800">{{ ach.name }}</p>
-          <p class="text-xs text-slate-500 mt-1">{{ ach.description }}</p>
-          <div class="mt-2">
-            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-              <div
-                class="h-full transition-all"
-                :class="ach.unlocked ? 'bg-yellow-500' : 'bg-slate-400'"
-                :style="{ width: `${Math.min(100, (ach.progress / ach.target) * 100)}%` }"
-              />
-            </div>
-            <p class="text-xs text-slate-400 mt-1">{{ ach.progress }} / {{ ach.target }}</p>
-          </div>
+          <div class="text-3xl mb-2">{{ achievementStore.badges.includes(badge.id) ? badge.icon : '🔒' }}</div>
+          <p class="text-sm font-bold text-slate-800">{{ badge.name }}</p>
+          <p class="text-xs text-slate-500 mt-1">{{ badge.description }}</p>
+          <p class="text-xs text-slate-400 mt-2">当前 {{ achievementStore.streakDays }} 天</p>
         </div>
       </div>
     </section>

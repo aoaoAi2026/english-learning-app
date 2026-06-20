@@ -157,9 +157,56 @@ export interface Achievement {
   type: 'milestone' | 'badge' | 'title'
   name: string
   description: string
+  icon?: string
+  category?: 'vocabulary' | 'pronunciation' | 'reading' | 'streak'
   unlockedAt?: number
   progress?: number
   target?: number
+}
+
+export interface Milestone {
+  id: string
+  name: string
+  description: string
+  icon: string
+  category: 'vocabulary' | 'pronunciation' | 'reading'
+  target: number
+  unit?: string
+}
+
+export interface AchievementBadge {
+  id: string
+  name: string
+  description: string
+  icon: string
+  category: 'vocabulary' | 'pronunciation' | 'reading' | 'streak'
+  condition:
+    | { type: 'streak'; days: number }
+    | { type: 'pronunciation-score'; min: number; consecutive?: number }
+    | { type: 'pronunciation-improve'; delta: number }
+    | { type: 'pronunciation-count'; count: number }
+    | { type: 'reading-words'; words: number }
+    | { type: 'reading-wpm'; wpm: number }
+}
+
+export interface StudyRecord {
+  date: string
+  minutes: number
+  newWords: number
+  pronunciationScore?: number
+  readingWords?: number
+  maxWpm?: number
+}
+
+export interface DailyQuote {
+  text: string
+  translation: string
+  author?: string
+}
+
+export interface UserProfile {
+  nickname: string
+  avatar: string
 }
 
 // Grade Level - 年级

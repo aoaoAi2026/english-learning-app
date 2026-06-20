@@ -55,15 +55,42 @@ function sm2Update(mastery: WordMastery, correct: boolean): { easeFactor: number
   }
 }
 
+const FAVORITES_KEY = 'english-learning-app:favorites'
+const PRESET_TAGS = ['易错词', '作文高级词', '听力常考词']
+
+function loadFavorites(): Record<string, string[]> {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // noop
+  }
+  return {}
+}
+
+function saveFavorites(data: Record<string, string[]>): void {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(data))
+  } catch {
+    // noop
+  }
+}
+
 export const useVocabularyStore = defineStore('vocabulary', () => {
   const words = ref<WordEntry[]>([])
   const mastery = ref<Record<string, WordMastery>>({})
   const currentWordId = ref<string | null>(null)
   const loading = ref(false)
+  const favorites = ref<Record<string, string[]>>(loadFavorites())
+  const favoriteTags = ref<string[]>([...PRESET_TAGS])
 
   const masteredCount = computed(() => {
     return Object.values(mastery.value).filter((m) => m.level >= MASTERY_LEVEL).length
   })
+
+  const learnedCount = computed(() => Object.keys(mastery.value).length)
+
+  const favoriteCount = computed(() => Object.keys(favorites.value).length)
 
   const wordsByTopic = computed(() => {
     const map: Record<string, WordEntry[]> = {}
@@ -83,6 +110,30 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     return map
   })
 
+  const masteredByGrade = computed(() => {
+    const map: Record<number, number> = {}
+    const masteryData = mastery.value
+    const allWords = words.value
+    for (const word of allWords) {
+      if (!map[word.gradeLevel]) map[word.gradeLevel] = 0
+    }
+    for (const word of allWords) {
+      const m = masteryData[word.id]
+      if (m && m.level >= MASTERY_LEVEL) {
+        map[word.gradeLevel] = (map[word.gradeLevel] || 0) + 1
+      }
+    }
+    return map
+  })
+
+  const totalByGrade = computed(() => {
+    const map: Record<number, number> = {}
+    for (const word of words.value) {
+      map[word.gradeLevel] = (map[word.gradeLevel] || 0) + 1
+    }
+    return map
+  })
+
   const dailyReviewWords = computed(() => {
     const now = Date.now()
     return words.value.filter((w) => {
@@ -93,6 +144,11 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
 
   const newWords = computed(() => {
     return words.value.filter((w) => !mastery.value[w.id])
+  })
+
+  const favoriteWords = computed(() => {
+    const ids = new Set(Object.keys(favorites.value))
+    return words.value.filter((w) => ids.has(w.id))
   })
 
   async function loadInitial() {
@@ -160,10 +216,84 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     await saveMastery(next)
   }
 
-  function getDailyWords(): WordEntry[] {
+  function getDailyWords(goal = 10): { review: WordEntry[]; fresh: WordEntry[] } {
     const review = dailyReviewWords.value
-    const fresh = newWords.value
-    return [...review, ...fresh]
+    const fresh = newWords.value.slice(0, Math.max(0, goal - review.length))
+    return { review, fresh }
+  }
+
+  function isFavorite(wordId: string): boolean {
+    return !!favorites.value[wordId]
+  }
+
+  function getFavoriteTags(wordId: string): string[] {
+    return favorites.value[wordId] || []
+  }
+
+  function toggleFavorite(wordId: string, tag = '收藏'): void {
+    const next = { ...favorites.value }
+    if (next[wordId]) {
+      delete next[wordId]
+    } else {
+      next[wordId] = [tag]
+      if (!favoriteTags.value.includes(tag)) {
+        favoriteTags.value = [...favoriteTags.value, tag]
+      }
+    }
+    favorites.value = next
+    saveFavorites(next)
+  }
+
+  function setFavoriteTags(wordId: string, tags: string[]): void {
+    const next = { ...favorites.value }
+    if (tags.length === 0) {
+      delete next[wordId]
+    } else {
+      next[wordId] = tags
+      const existing = new Set(favoriteTags.value)
+      tags.forEach((t) => existing.add(t))
+      favoriteTags.value = Array.from(existing)
+    }
+    favorites.value = next
+    saveFavorites(next)
+  }
+
+  function addFavoriteTag(tag: string): void {
+    if (!favoriteTags.value.includes(tag)) {
+      favoriteTags.value = [...favoriteTags.value, tag]
+    }
+  }
+
+  function removeFavoriteTag(tag: string): void {
+    favoriteTags.value = favoriteTags.value.filter((t) => t !== tag)
+    const next = { ...favorites.value }
+    for (const id of Object.keys(next)) {
+      const filtered = next[id].filter((t) => t !== tag)
+      if (filtered.length === 0) {
+        delete next[id]
+      } else {
+        next[id] = filtered
+      }
+    }
+    favorites.value = next
+    saveFavorites(next)
+  }
+
+  function getMastery(wordId: string): WordMastery | undefined {
+    return mastery.value[wordId]
+  }
+
+  function getMasteryLevel(wordId: string): number {
+    return mastery.value[wordId]?.level ?? 0
+  }
+
+  function isMasteredWord(wordId: string): boolean {
+    const m = mastery.value[wordId]
+    return m ? m.level >= MASTERY_LEVEL : false
+  }
+
+  function getWordById(wordId: string): WordEntry | undefined {
+    return words.value.find((w) => w.id === wordId)
   }
 
   loadInitial()
@@ -174,13 +304,30 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     currentWordId,
     loading,
     masteredCount,
+    learnedCount,
+    favoriteCount,
     wordsByTopic,
     wordsByGrade,
+    masteredByGrade,
+    totalByGrade,
     dailyReviewWords,
     newWords,
+    favoriteWords,
+    favorites,
+    favoriteTags,
     loadWords,
     selectWord,
     reviewWord,
-    getDailyWords
+    getDailyWords,
+    isFavorite,
+    getFavoriteTags,
+    toggleFavorite,
+    setFavoriteTags,
+    addFavoriteTag,
+    removeFavoriteTag,
+    getMastery,
+    getMasteryLevel,
+    isMasteredWord,
+    getWordById
   }
 })
