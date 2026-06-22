@@ -79,12 +79,12 @@ function evaluate(word: string, heard: string): SpeechResult {
   return { word, text: heard, score, distance }
 }
 
-function prepare() {
-  words.value = shuffle(getAllWords()).slice(0, roundsTotal)
+async function prepare() {
+  words.value = shuffle(await getAllWords()).slice(0, roundsTotal)
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   playerProgress.value = 0
   aiProgress.value = 0

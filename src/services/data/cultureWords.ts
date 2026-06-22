@@ -8,7 +8,7 @@ function ex(en: string, zh: string): ExampleSentence {
   return { en, zh, audioUrl: `speech:uk:${encodeURIComponent(en)}` }
 }
 
-export const CULTURE_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   { id: 'g7-culture-01', word: 'festival', phoneticUK: '/ˈfestɪvl/', phoneticUS: '/ˈfestɪvl/',
     audioUrlUK: audio('festival', 'uk'), audioUrlUS: audio('festival', 'us'),
     partOfSpeech: 'noun', definitionCN: '节日；庆祝活动',

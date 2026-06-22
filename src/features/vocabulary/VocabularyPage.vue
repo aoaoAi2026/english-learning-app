@@ -1,154 +1,101 @@
 <template>
-  <AppLayout>
-    <div class="vocabulary-page">
-      <!-- 顶部标题 + 统计 -->
+  <div class="vocabulary-page">
+    <div v-if="loading" class="loading-state">
+      <div class="spinner"></div>
+    </div>
+
+    <template v-else>
       <header class="page-header">
         <div class="header-main">
-          <h1>📖 词汇中心</h1>
+          <h1 class="page-title">词汇中心</h1>
           <p class="page-subtitle">
-            共 {{ vocabStore.words.length }} 个单词 · 已掌握
-            <span class="accent">{{ vocabStore.masteredCount }}</span>
-            · 已学 {{ vocabStore.learnedCount }} · 收藏 {{ vocabStore.favoriteCount }}
+            共 {{ vocabStore.words.length }} 个单词 · 已掌握 {{ vocabStore.masteredCount }}
           </p>
         </div>
       </header>
 
-      <!-- 词汇量统计卡片 -->
-      <section class="stats-card">
-        <div class="stats-header">
-          <span class="stats-title">📈 词汇量统计</span>
-          <span class="stats-sub">
-            已掌握 {{ vocabStore.masteredCount }} / 课标 {{ gradeStandardGoal }}
-            <span v-if="gradeStandardGoal > 0"> ({{ masteryPercent }}%)</span>
-          </span>
-        </div>
-        <div class="progress-row">
-          <div class="progress-bar">
+      <section class="stats-bar">
+        <div class="stats-left">
+          <span class="stat-label">学习进度</span>
+          <div class="progress-track">
             <div
               class="progress-fill"
-              :style="{ width: Math.min(100, masteryPercent) + '%' }"
+              :style="{ width: masteryPercent + '%' }"
             ></div>
           </div>
-          <button class="mini-btn" @click="showStats = !showStats">
-            {{ showStats ? '收起' : '展开' }}
-          </button>
+          <span class="stat-value">{{ masteryPercent }}%</span>
         </div>
-        <div v-if="showStats" class="grade-breakdown">
-          <div
-            v-for="g in [3, 4, 5, 6, 7, 8, 9]"
-            :key="g"
-            class="grade-item"
-          >
-            <div class="grade-label">{{ g }}年级</div>
-            <div class="grade-bar">
-              <div
-                class="grade-bar-fill"
-                :style="{ width: gradePercent(g) + '%' }"
-              ></div>
-            </div>
-            <div class="grade-count">
-              {{ vocabStore.masteredByGrade[g] || 0 }} /
-              {{ vocabStore.totalByGrade[g] || 0 }}
-            </div>
-          </div>
-        </div>
+        <button v-if="showStats" class="btn-ghost" @click="showStats = !showStats">收起详情</button>
+        <button v-else class="btn-ghost" @click="showStats = !showStats">年级详情</button>
       </section>
 
-      <!-- 搜索框 -->
-      <div class="search-wrapper">
+      <div v-if="showStats" class="grade-breakdown">
+        <div v-for="g in [1, 2, 3, 4, 5, 6, 7, 8, 9]" :key="g" class="grade-row">
+          <span class="grade-label">{{ g }}年级</span>
+          <div class="grade-track">
+            <div class="grade-fill" :style="{ width: gradePercent(g) + '%' }"></div>
+          </div>
+          <span class="grade-count">{{ vocabStore.masteredByGrade[g] || 0 }}/{{ vocabStore.totalByGrade[g] || 0 }}</span>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="🔍 搜索单词 / 中文释义 / 词性 / 话题..."
-          class="search-input"
+          placeholder="搜索单词、释义、词性..."
           @input="onSearchInput"
         />
-        <button v-if="searchQuery" class="search-clear" @click="clearSearch">
-          ✕
+        <button v-if="searchQuery" class="btn-clear" @click="clearSearch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
 
-      <!-- Tab -->
-      <nav class="tab-bar">
+      <nav class="tab-nav">
         <button
-          class="tab-item"
-          :class="{ active: activeTab === 'all' }"
-          @click="activeTab = 'all'"
+          v-for="tab in tabs"
+          :key="tab.key"
+          class="tab-btn"
+          :class="{ active: activeTab === tab.key }"
+          @click="activeTab = tab.key"
         >
-          全部词汇
-          <span class="tab-count">{{ displayCount('all') }}</span>
-        </button>
-        <button
-          class="tab-item"
-          :class="{ active: activeTab === 'daily' }"
-          @click="activeTab = 'daily'"
-        >
-          每日词汇
-          <span class="tab-count">{{ displayCount('daily') }}</span>
-        </button>
-        <button
-          class="tab-item"
-          :class="{ active: activeTab === 'learned' }"
-          @click="activeTab = 'learned'"
-        >
-          我的词本
-          <span class="tab-count">{{ displayCount('learned') }}</span>
-        </button>
-        <button
-          class="tab-item"
-          :class="{ active: activeTab === 'favorites' }"
-          @click="activeTab = 'favorites'"
-        >
-          收藏夹
-          <span class="tab-count">{{ displayCount('favorites') }}</span>
+          {{ tab.label }}
+          <span class="tab-count">{{ displayCount(tab.key) }}</span>
         </button>
       </nav>
 
-      <!-- 每日词汇 Tab -->
-      <section v-if="activeTab === 'daily'" class="daily-panel">
-        <div class="daily-header">
+      <!-- 每日词汇 -->
+      <section v-if="activeTab === 'daily'" class="content-section">
+        <div class="section-header">
           <div>
-            <h3 class="panel-title">📅 今日学习计划</h3>
-            <p class="panel-sub">
-              基于间隔复习算法自动推荐。复习 {{ dailyWords.review.length }}
-              个 · 新词 {{ dailyWords.fresh.length }} 个
+            <h2 class="section-title">今日学习</h2>
+            <p class="section-desc">
+              复习 {{ dailyWords.review.length }} 个 · 新词 {{ dailyWords.fresh.length }} 个
             </p>
           </div>
-          <div class="goal-picker">
+          <div class="goal-selector">
             <span class="goal-label">目标</span>
             <button
+              v-for="n in [5, 10, 20, 30]"
+              :key="n"
               class="goal-chip"
-              :class="{ active: settingsStore.settings.dailyWordGoal === 5 }"
-              @click="setGoal(5)"
+              :class="{ active: settingsStore.settings.dailyWordGoal === n }"
+              @click="setGoal(n)"
             >
-              5
-            </button>
-            <button
-              class="goal-chip"
-              :class="{ active: settingsStore.settings.dailyWordGoal === 10 }"
-              @click="setGoal(10)"
-            >
-              10
-            </button>
-            <button
-              class="goal-chip"
-              :class="{ active: settingsStore.settings.dailyWordGoal === 20 }"
-              @click="setGoal(20)"
-            >
-              20
-            </button>
-            <button
-              class="goal-chip"
-              :class="{ active: settingsStore.settings.dailyWordGoal === 30 }"
-              @click="setGoal(30)"
-            >
-              30
+              {{ n }}
             </button>
           </div>
         </div>
 
-        <div v-if="dailyWords.review.length > 0" class="daily-group">
-          <h4 class="daily-group-title">🔁 需要复习</h4>
+        <div v-if="dailyWords.review.length > 0" class="sub-section">
+          <h3 class="sub-title">需复习</h3>
           <div class="word-grid">
             <WordCard
               v-for="w in dailyWords.review"
@@ -160,8 +107,8 @@
           </div>
         </div>
 
-        <div v-if="dailyWords.fresh.length > 0" class="daily-group">
-          <h4 class="daily-group-title">✨ 推荐新词</h4>
+        <div v-if="dailyWords.fresh.length > 0" class="sub-section">
+          <h3 class="sub-title">推荐新词</h3>
           <div class="word-grid">
             <WordCard
               v-for="w in dailyWords.fresh"
@@ -174,31 +121,29 @@
         </div>
 
         <div v-if="dailyWords.review.length === 0 && dailyWords.fresh.length === 0" class="empty-state">
-          <p>🎉 今日任务已完成！去"全部词汇"发现更多吧。</p>
+          今日任务已完成，去发现更多单词吧
         </div>
       </section>
 
-      <!-- 收藏夹 Tab -->
-      <section v-else-if="activeTab === 'favorites'" class="favorites-panel">
-        <div class="daily-header">
+      <!-- 收藏夹 -->
+      <section v-else-if="activeTab === 'favorites'" class="content-section">
+        <div class="section-header">
           <div>
-            <h3 class="panel-title">⭐ 我的收藏</h3>
-            <p class="panel-sub">
-              共 {{ vocabStore.favoriteWords.length }} 个收藏 · 可按标签分组
-            </p>
+            <h2 class="section-title">收藏夹</h2>
+            <p class="section-desc">共 {{ vocabStore.favoriteWords.length }} 个收藏</p>
           </div>
-          <div class="new-tag-row">
+          <div class="tag-input-row">
             <input
               v-model="newTag"
               placeholder="新建标签"
               class="mini-input"
               @keyup.enter="addNewTag"
             />
-            <button class="mini-btn" @click="addNewTag">+ 添加</button>
+            <button class="btn-outline" @click="addNewTag">添加</button>
           </div>
         </div>
 
-        <div class="tag-chips">
+        <div class="tag-filter">
           <button
             class="tag-chip"
             :class="{ active: selectedTag === '' }"
@@ -214,7 +159,7 @@
             @click="selectedTag = t"
           >
             {{ t }} ({{ countByTag(t) }})
-            <span v-if="!isPresetTag(t)" class="remove-tag" @click.stop="removeTag(t)">×</span>
+            <span v-if="!isPresetTag(t)" class="tag-remove" @click.stop="removeTag(t)">×</span>
           </button>
         </div>
 
@@ -230,19 +175,16 @@
           />
         </div>
         <div v-else class="empty-state">
-          <p>暂无收藏。在单词卡片上点击 ⭐ 即可加入收藏夹。</p>
+          暂无收藏的单词
         </div>
       </section>
 
-      <!-- 我的词本 Tab -->
-      <section v-else-if="activeTab === 'learned'" class="learned-panel">
-        <div class="daily-header">
+      <!-- 我的词本 -->
+      <section v-else-if="activeTab === 'learned'" class="content-section">
+        <div class="section-header">
           <div>
-            <h3 class="panel-title">📘 我的词本</h3>
-            <p class="panel-sub">
-              共学过 {{ vocabStore.learnedCount }} 个单词 · 掌握
-              {{ vocabStore.masteredCount }} 个
-            </p>
+            <h2 class="section-title">我的词本</h2>
+            <p class="section-desc">共学过 {{ vocabStore.learnedCount }} 个单词</p>
           </div>
           <div class="filter-chips">
             <button
@@ -268,6 +210,7 @@
             </button>
           </div>
         </div>
+
         <div v-if="learnedDisplay.length > 0" class="word-grid">
           <WordCard
             v-for="w in learnedDisplay"
@@ -278,176 +221,106 @@
           />
         </div>
         <div v-else class="empty-state">
-          <p>还没有学习过单词，快去"每日词汇"开始吧！</p>
+          还没有学习过的单词，去每日词汇开始吧
         </div>
       </section>
 
-      <!-- 全部词汇 Tab -->
-      <section v-else class="all-panel">
-        <!-- 筛选器 -->
-        <div class="filter-section">
+      <!-- 全部词汇 -->
+      <section v-else class="content-section">
+        <div class="filter-panel">
           <div class="filter-row">
             <span class="filter-label">年级</span>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedGrade === 0 }"
-              @click="selectGrade(0)"
-            >
-              全部
-            </button>
-            <button
-              v-for="g in [3, 4, 5, 6, 7, 8, 9]"
-              :key="g"
-              class="filter-chip"
-              :class="{ active: selectedGrade === g }"
-              @click="selectGrade(g)"
-            >
-              {{ g }}年级
-            </button>
+            <button class="filter-chip" :class="{ active: selectedGrade === 0 }" @click="selectGrade(0)">全部</button>
+            <button v-for="g in [1, 2, 3, 4, 5, 6, 7, 8, 9]" :key="g" class="filter-chip" :class="{ active: selectedGrade === g }" @click="selectGrade(g)">{{ g }}年级</button>
           </div>
 
           <div class="filter-row">
             <span class="filter-label">难度</span>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedDifficulty === 0 }"
-              @click="selectedDifficulty = 0"
-            >
-              全部
-            </button>
-            <button
-              v-for="d in [1, 2, 3, 4, 5]"
-              :key="d"
-              class="filter-chip"
-              :class="{ active: selectedDifficulty === d }"
-              @click="selectedDifficulty = d"
-            >
-              {{ '★'.repeat(d) }}
+            <button class="filter-chip" :class="{ active: selectedDifficulty === 0 }" @click="selectedDifficulty = 0">全部</button>
+            <button v-for="d in [1, 2, 3, 4, 5]" :key="d" class="filter-chip" :class="{ active: selectedDifficulty === d }" @click="selectedDifficulty = d">
+              <span v-for="i in 5" :key="i" class="inline-star" :class="{ muted: i > d }">●</span>
             </button>
           </div>
 
           <div class="filter-row">
             <span class="filter-label">词性</span>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedPos === '' }"
-              @click="selectedPos = ''"
-            >
-              全部
-            </button>
-            <button
-              v-for="p in partsOfSpeech"
-              :key="p.key"
-              class="filter-chip"
-              :class="{ active: selectedPos === p.key }"
-              @click="selectedPos = p.key"
-            >
-              {{ p.label }}
-            </button>
-          </div>
-
-          <div class="filter-row topics-row">
-            <span class="filter-label">话题</span>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedTopic === '' }"
-              @click="selectedTopic = ''"
-            >
-              全部
-            </button>
-            <button
-              v-for="t in availableTopics"
-              :key="t"
-              class="filter-chip"
-              :class="{ active: selectedTopic === t }"
-              @click="selectedTopic = t"
-            >
-              {{ t }}
-            </button>
+            <button class="filter-chip" :class="{ active: selectedPos === '' }" @click="selectedPos = ''">全部</button>
+            <button v-for="p in partsOfSpeech" :key="p.key" class="filter-chip" :class="{ active: selectedPos === p.key }" @click="selectedPos = p.key">{{ p.label }}</button>
           </div>
 
           <div class="filter-row">
-            <span class="filter-label">考试频次</span>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedFreq === '' }"
-              @click="selectedFreq = ''"
-            >
-              全部
-            </button>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedFreq === 'high' }"
-              @click="selectedFreq = 'high'"
-            >
-              高频
-            </button>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedFreq === 'medium' }"
-              @click="selectedFreq = 'medium'"
-            >
-              中频
-            </button>
-            <button
-              class="filter-chip"
-              :class="{ active: selectedFreq === 'low' }"
-              @click="selectedFreq = 'low'"
-            >
-              低频
-            </button>
+            <span class="filter-label">话题</span>
+            <button class="filter-chip" :class="{ active: selectedTopic === '' }" @click="selectedTopic = ''">全部</button>
+            <button v-for="t in availableTopics" :key="t" class="filter-chip" :class="{ active: selectedTopic === t }" @click="selectedTopic = t">{{ t }}</button>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-label">频次</span>
+            <button class="filter-chip" :class="{ active: selectedFreq === '' }" @click="selectedFreq = ''">全部</button>
+            <button class="filter-chip" :class="{ active: selectedFreq === 'high' }" @click="selectedFreq = 'high'">高频</button>
+            <button class="filter-chip" :class="{ active: selectedFreq === 'medium' }" @click="selectedFreq = 'medium'">中频</button>
+            <button class="filter-chip" :class="{ active: selectedFreq === 'low' }" @click="selectedFreq = 'low'">低频</button>
           </div>
         </div>
 
         <!-- 搜索结果 -->
-        <div v-if="searchQuery && searchResults.length > 0" class="search-results">
-          <h4 class="panel-sub">搜索结果（{{ searchResults.length }}）</h4>
+        <template v-if="searchQuery && searchResults.length > 0">
+          <div class="result-header">
+            <span>搜索结果（{{ searchResults.length }}）</span>
+            <button class="btn-ghost" @click="earnStudyXP">打卡 (获{{ dailyGoal }}XP)</button>
+          </div>
           <div class="word-grid">
             <WordCard
-              v-for="w in searchResults"
+              v-for="w in paginatedSearchResults"
               :key="w.id"
               :word="w"
               @click="goTo(w.id)"
               @favorite="toggleFav(w.id)"
             />
           </div>
-        </div>
+          <div v-if="searchResults.length > PAGE_SIZE" class="pagination">
+            <button class="btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
+            <span class="page-info">第 {{ currentPage }} / {{ totalPages(searchResults.length) }} 页</span>
+            <button class="btn-outline" :disabled="currentPage >= totalPages(searchResults.length)" @click="currentPage++">下一页</button>
+          </div>
+        </template>
 
         <!-- 正常列表 -->
-        <div v-else-if="filteredWords.length > 0" class="list-results">
-          <div class="list-header">
-            <span class="panel-sub">共 {{ filteredWords.length }} 个单词</span>
-            <button class="mini-btn" @click="earnStudyXP">
-              + 学习打卡 (获得 {{ dailyGoal }} XP)
-            </button>
+        <template v-else-if="filteredWords.length > 0">
+          <div class="result-header">
+            <span>共 {{ filteredWords.length }} 个单词</span>
+            <button class="btn-ghost" @click="earnStudyXP">打卡 (获{{ dailyGoal }}XP)</button>
           </div>
           <div class="word-grid">
             <WordCard
-              v-for="w in filteredWords"
+              v-for="w in paginatedFilteredWords"
               :key="w.id"
               :word="w"
               @click="goTo(w.id)"
               @favorite="toggleFav(w.id)"
             />
           </div>
-        </div>
+          <div v-if="filteredWords.length > PAGE_SIZE" class="pagination">
+            <button class="btn-outline" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
+            <span class="page-info">第 {{ currentPage }} / {{ totalPages(filteredWords.length) }} 页</span>
+            <button class="btn-outline" :disabled="currentPage >= totalPages(filteredWords.length)" @click="currentPage++">下一页</button>
+          </div>
+        </template>
 
         <div v-else class="empty-state">
-          <p v-if="searchQuery">没有匹配的单词</p>
-          <p v-else>当前筛选条件下没有单词</p>
+          {{ searchQuery ? '没有匹配的单词' : '当前筛选条件下没有单词' }}
         </div>
       </section>
-    </div>
-  </AppLayout>
+    </template>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import AppLayout from '@/components/layout/AppLayout.vue'
 import WordCard from './WordCard.vue'
 import { useVocabularyStore, useAchievementStore, useSettingsStore } from '@/stores'
-import { searchWords as serviceSearchWords, getAllWords } from '@/services'
+import { searchWords as serviceSearchWords, getAllWordsSync } from '@/services'
 import type { WordEntry } from '@/types'
 
 const router = useRouter()
@@ -455,8 +328,8 @@ const vocabStore = useVocabularyStore()
 const achievementStore = useAchievementStore()
 const settingsStore = useSettingsStore()
 
-// 基础状态
-const grades = [3, 4, 5, 6, 7, 8, 9] as const
+const PAGE_SIZE = 24
+const grades = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 const selectedGrade = ref<number>(0)
 const selectedTopic = ref('')
 const selectedDifficulty = ref<number>(0)
@@ -466,15 +339,21 @@ const searchQuery = ref('')
 const activeTab = ref<'all' | 'daily' | 'learned' | 'favorites'>('all')
 const showStats = ref(false)
 const dailyGoal = ref(settingsStore.settings.dailyWordGoal || 10)
-
-// 收藏夹状态
+const loading = ref(false)
+const currentPage = ref(1)
 const selectedTag = ref('')
 const newTag = ref('')
-
-// 我的词本筛选
 const learnedFilter = ref<'all' | 'mastered' | 'learning'>('all')
+const searchResults = ref<WordEntry[]>([])
+let searchTimer: number | null = null
 
-// 词性映射
+const tabs = [
+  { key: 'all' as const, label: '全部词汇' },
+  { key: 'daily' as const, label: '每日' },
+  { key: 'learned' as const, label: '我的词本' },
+  { key: 'favorites' as const, label: '收藏夹' }
+]
+
 const partsOfSpeech = [
   { key: 'noun', label: 'n.' },
   { key: 'verb', label: 'v.' },
@@ -488,42 +367,104 @@ const partsOfSpeech = [
   { key: 'interjection', label: 'int.' }
 ]
 
-// 预设标签（不可删除）
 const PRESET_TAGS = ['易错词', '作文高级词', '听力常考词']
 function isPresetTag(t: string): boolean {
   return PRESET_TAGS.includes(t)
 }
 
-// 可用话题
+// 话题规范化映射：统一中英文不同写法 → 标准中文话题名
+const TOPIC_NORMALIZE: Record<string, string> = {
+  // 颜色词统一归类
+  '红色': '颜色', '蓝色': '颜色', '黄色': '颜色', '绿色': '颜色',
+  '橙色': '颜色', '粉色': '颜色', '紫色': '颜色', '白色': '颜色',
+  '黑色': '颜色', '棕色': '颜色',
+  'color': '颜色', 'colors': '颜色', 'colour': '颜色',
+  // 数字
+  '数字': '数字', 'number': '数字', 'numbers': '数字',
+  // 家庭
+  '家人': '家庭', 'family': '家庭', 'home': '家庭',
+  // 动物
+  '动物': '动物', 'animal': '动物', 'animals': '动物',
+  // 时间
+  '时间': '时间', 'time': '时间',
+  // 动作
+  '动作': '动作', 'action': '动作', 'actions': '动作',
+  // 食物
+  '食物': '食物', 'food': '食物', 'foods': '食物',
+  // 饮料
+  '饮料': '饮料', 'drink': '饮料', 'drinks': '饮料',
+  // 学校
+  '学校': '学校', 'school': '学校', 'schools': '学校',
+  // 身体
+  '身体': '身体', 'body': '身体',
+  // 衣物
+  '衣物': '衣物', 'clothing': '衣物', 'clothes': '衣物', 'cloth': '衣物',
+  // 其他常见英文topic
+  'place': '场所', 'emotion': '情感', 'emotions': '情感',
+  'weather': '天气', 'nature': '自然', 'health': '健康', 'science': '科学',
+  'travel': '旅行', 'sport': '运动', 'sports': '运动', 'job': '职业', 'jobs': '职业',
+  'transport': '交通', 'transportation': '交通',
+  'daily': '日常', 'daily_life': '日常',
+  'abstract': '抽象', 'abstract_noun': '抽象',
+  'economy': '经济', 'economy_related': '经济',
+  'history': '历史', 'tech': '科技', 'technology': '科技',
+  'academic': '学习', 'study': '学习',
+  'advanced_vocab': '高级词汇',
+  'festival': '节日', 'festivals': '节日'
+}
+
+function normalizeTopic(raw: string | null | undefined): string {
+  if (!raw) return ''
+  const key = raw.trim().toLowerCase()
+  if (TOPIC_NORMALIZE[raw] || TOPIC_NORMALIZE[key]) {
+    return TOPIC_NORMALIZE[raw] || TOPIC_NORMALIZE[key]
+  }
+  return raw
+}
+
+const TOPIC_ORDER = [
+  '家庭', '动物', '食物', '饮料', '学校', '时间', '动作', '身体',
+  '衣物', '颜色', '数字', '场所', '运动', '日常', '学习', '抽象',
+  '天气', '自然', '健康', '科学', '科技', '经济', '历史', '节日',
+  '高级词汇', '情感', '旅行', '职业', '交通'
+]
+
 const availableTopics = computed(() => {
   const s = new Set<string>()
-  const source = vocabStore.words.length > 0 ? vocabStore.words : getAllWords()
-  source.forEach((w) => w.topicCategory && s.add(w.topicCategory))
-  return Array.from(s).slice(0, 20)
+  const source = vocabStore.words.length > 0 ? vocabStore.words : getAllWordsSync()
+  source.forEach((w) => {
+    const t = normalizeTopic(w.topicCategory)
+    if (t) s.add(t)
+  })
+  return Array.from(s).sort((a, b) => {
+    const ia = TOPIC_ORDER.indexOf(a)
+    const ib = TOPIC_ORDER.indexOf(b)
+    if (ia === -1 && ib === -1) return a.localeCompare(b)
+    if (ia === -1) return 1
+    if (ib === -1) return -1
+    return ia - ib
+  })
 })
-
-// 搜索结果
-const searchResults = ref<WordEntry[]>([])
-let searchTimer: number | null = null
 
 function onSearchInput() {
   if (searchTimer) window.clearTimeout(searchTimer)
-  searchTimer = window.setTimeout(() => {
+  searchTimer = window.setTimeout(async () => {
     const q = searchQuery.value.trim()
     if (!q) {
       searchResults.value = []
       return
     }
-    searchResults.value = serviceSearchWords(q, 80)
-  }, 200)
+    searchResults.value = await serviceSearchWords(q, 200)
+    currentPage.value = 1
+  }, 300)
 }
 
 function clearSearch() {
   searchQuery.value = ''
   searchResults.value = []
+  currentPage.value = 1
 }
 
-// 年级/课标目标
 const gradeStandardGoal = computed(() => {
   const totalByGrade = vocabStore.totalByGrade
   let total = 0
@@ -543,22 +484,46 @@ function gradePercent(grade: number): number {
   return Math.min(100, Math.round((master / total) * 100))
 }
 
-// 年级选择（0 表示全部）
-function selectGrade(g: number) {
+async function selectGrade(g: number) {
   selectedGrade.value = g
+  currentPage.value = 1
+
   if (g === 0) {
-    vocabStore.words = getAllWords()
+    loading.value = true
+    try {
+      await vocabStore.loadAllWords()
+    } finally {
+      loading.value = false
+    }
   } else {
-    vocabStore.loadWords(g)
+    loading.value = true
+    try {
+      await vocabStore.loadWords(g)
+    } finally {
+      loading.value = false
+    }
   }
 }
 
-// 全部词汇筛选结果
 const filteredWords = computed<WordEntry[]>(() => {
-  const words = vocabStore.words.length > 0 ? vocabStore.words : getAllWords()
+  const words = vocabStore.words
+  if (words.length === 0) {
+    const syncWords = getAllWordsSync()
+    if (syncWords.length > 0) {
+      return syncWords.filter((w) => {
+        if (selectedGrade.value !== 0 && w.gradeLevel !== selectedGrade.value) return false
+        if (selectedTopic.value && normalizeTopic(w.topicCategory) !== selectedTopic.value) return false
+        if (selectedDifficulty.value !== 0 && w.difficulty !== selectedDifficulty.value) return false
+        if (selectedPos.value && w.partOfSpeech !== selectedPos.value) return false
+        if (selectedFreq.value && w.examFrequency !== selectedFreq.value) return false
+        return true
+      })
+    }
+    return []
+  }
   return words.filter((w) => {
     if (selectedGrade.value !== 0 && w.gradeLevel !== selectedGrade.value) return false
-    if (selectedTopic.value && w.topicCategory !== selectedTopic.value) return false
+    if (selectedTopic.value && normalizeTopic(w.topicCategory) !== selectedTopic.value) return false
     if (selectedDifficulty.value !== 0 && w.difficulty !== selectedDifficulty.value) return false
     if (selectedPos.value && w.partOfSpeech !== selectedPos.value) return false
     if (selectedFreq.value && w.examFrequency !== selectedFreq.value) return false
@@ -566,12 +531,25 @@ const filteredWords = computed<WordEntry[]>(() => {
   })
 })
 
-// 每日词汇
+const paginatedFilteredWords = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE
+  const end = start + PAGE_SIZE
+  return filteredWords.value.slice(start, end)
+})
+
+const paginatedSearchResults = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE
+  const end = start + PAGE_SIZE
+  return searchResults.value.slice(start, end)
+})
+
+function totalPages(total: number): number {
+  return Math.ceil(total / PAGE_SIZE)
+}
+
 const dailyWords = computed(() => {
-  // 考虑用户设置目标
   const goal = dailyGoal.value
-  // 从全部词计算，确保每天都有新鲜推荐
-  const all = vocabStore.words.length > 0 ? vocabStore.words : getAllWords()
+  const all = vocabStore.words.length > 0 ? vocabStore.words : getAllWordsSync()
   const now = Date.now()
   const review = all.filter((w) => {
     const m = vocabStore.mastery[w.id]
@@ -579,7 +557,6 @@ const dailyWords = computed(() => {
   })
   const freshPool = all.filter((w) => !vocabStore.mastery[w.id])
   const fresh = freshPool.slice(0, Math.max(0, goal - review.length))
-  // 如果没有复习和新词（已经学完新词且没到期），仍推荐一些新词
   if (review.length === 0 && fresh.length === 0) {
     const allFresh = all.slice(0, goal)
     return { review: [], fresh: allFresh }
@@ -587,7 +564,6 @@ const dailyWords = computed(() => {
   return { review, fresh }
 })
 
-// 收藏夹筛选
 const filteredFavorites = computed(() => {
   const favs = vocabStore.favoriteWords
   if (!selectedTag.value) return favs
@@ -599,9 +575,8 @@ function countByTag(tag: string): number {
   return Object.values(favs).filter((tags) => tags.includes(tag)).length
 }
 
-// 我的词本
 const learnedWords = computed(() => {
-  const all = vocabStore.words.length > 0 ? vocabStore.words : getAllWords()
+  const all = vocabStore.words.length > 0 ? vocabStore.words : getAllWordsSync()
   const ids = Object.keys(vocabStore.mastery)
   const set = new Set(ids)
   return all.filter((w) => set.has(w.id))
@@ -666,249 +641,361 @@ function goTo(id: string) {
   router.push(`/vocabulary/${id}`)
 }
 
-onMounted(() => {
-  if (vocabStore.words.length === 0) {
-    vocabStore.words = getAllWords()
+watch([selectedGrade, selectedTopic, selectedDifficulty, selectedPos, selectedFreq], () => {
+  currentPage.value = 1
+})
+
+void reloadData
+async function reloadData() {
+  loading.value = true
+  try {
+    await vocabStore.loadAllWords()
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    await vocabStore.init()
+    if (vocabStore.words.length === 0) {
+      await vocabStore.loadAllWords()
+    }
+  } catch (error) {
+    console.error('Error loading vocabulary:', error)
+  } finally {
+    loading.value = false
   }
 })
 
-// 监听学习目标变化
 watch(
   () => settingsStore.settings.dailyWordGoal,
   (val) => {
     dailyGoal.value = val || 10
   }
 )
+
+watch(activeTab, async (tab) => {
+  if (tab === 'all' && vocabStore.words.length === 0) {
+    loading.value = true
+    try {
+      await vocabStore.loadAllWords()
+    } finally {
+      loading.value = false
+    }
+  }
+})
 </script>
 
 <style scoped>
 .vocabulary-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px;
-  color: var(--text-primary);
+  padding: 24px 20px 60px;
+  color: var(--text);
 }
 
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 80px 20px;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--bg-tertiary);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 页面标题 */
 .page-header {
-  text-align: center;
-  padding: 16px 0 20px;
+  margin-bottom: 16px;
 }
 
-.page-header h1 {
+.page-title {
   font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 6px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 .page-subtitle {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-.accent {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* 统计卡片 */
-.stats-card {
-  background: var(--bg-primary);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px 20px;
-  margin-bottom: 16px;
-}
-
-.stats-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stats-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.stats-sub {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.progress-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.progress-bar {
-  flex: 1;
-  height: 10px;
-  background: var(--bg-secondary);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), #6366f1);
-  transition: width 0.3s ease;
-}
-
-.grade-breakdown {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.grade-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  background: var(--bg-secondary);
-  border-radius: 10px;
-}
-
-.grade-label {
-  font-size: 12px;
-  width: 46px;
-  flex-shrink: 0;
-  color: var(--text-secondary);
-}
-
-.grade-bar {
-  flex: 1;
-  height: 8px;
-  background: rgba(99, 102, 241, 0.1);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.grade-bar-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease;
-}
-
-.grade-count {
-  font-size: 12px;
-  color: var(--text-secondary);
-  flex-shrink: 0;
-  width: 56px;
-  text-align: right;
-}
-
-/* 搜索 */
-.search-wrapper {
-  position: relative;
-  margin-bottom: 16px;
-}
-
-.search-input {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 14px;
-}
-
-.search-input:focus {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.search-clear {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-/* Tab 栏 */
-.tab-bar {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 16px;
-  background: var(--bg-secondary);
-  border-radius: 12px;
-  padding: 4px;
-  overflow-x: auto;
-}
-
-.tab-item {
-  flex: 1;
-  padding: 10px 8px;
-  border-radius: 10px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  transition: all 0.2s;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.tab-item.active {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.tab-count {
-  background: var(--accent);
-  color: white;
-  padding: 1px 7px;
-  border-radius: 10px;
-  font-size: 11px;
-}
-
-/* 通用面板 header */
-.daily-panel,
-.all-panel,
-.favorites-panel,
-.learned-panel {
-  margin-top: 8px;
-}
-
-.daily-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px 16px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-
-.panel-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.panel-sub {
   font-size: 13px;
   color: var(--text-secondary);
   margin: 0;
 }
 
-.goal-picker {
+/* 统计栏 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+}
+
+.stats-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.progress-track {
+  flex: 1;
+  max-width: 280px;
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.stat-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 40px;
+}
+
+/* 按钮 */
+.btn-ghost {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  transition: all var(--anim-fast) ease;
+  font-weight: 500;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-secondary);
+  color: var(--text);
+}
+
+.btn-outline {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  transition: all var(--anim-fast) ease;
+  font-weight: 500;
+  background: var(--bg-primary);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-secondary);
+  color: var(--text);
+}
+
+.btn-outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 年级详情 */
+.grade-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.grade-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grade-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  min-width: 42px;
+}
+
+.grade-track {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.grade-fill {
+  height: 100%;
+  background: var(--secondary-light);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.grade-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 50px;
+  text-align: right;
+}
+
+/* 搜索栏 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+}
+
+.search-bar:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.search-bar svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.search-bar input {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  outline: none;
+  border: none;
+}
+
+.search-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+.btn-clear {
+  padding: 4px;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  transition: all var(--anim-fast) ease;
+  display: inline-flex;
+}
+
+.btn-clear:hover {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+/* Tab导航 */
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  transition: all var(--anim-fast) ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 90px;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  background: var(--bg-secondary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tab-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.tab-btn.active .tab-count {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* 内容区域 */
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+}
+
+/* 目标选择器 */
+.goal-selector {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -918,74 +1005,103 @@ watch(
 .goal-label {
   font-size: 12px;
   color: var(--text-secondary);
-  margin-right: 4px;
+  font-weight: 500;
 }
 
 .goal-chip {
-  padding: 6px 12px;
-  background: var(--bg-secondary);
-  border-radius: 8px;
-  font-size: 13px;
+  padding: 4px 10px;
+  font-size: 12px;
   color: var(--text-secondary);
-  transition: all 0.2s;
+  background: var(--bg-primary);
+  border-radius: var(--radius);
+  font-weight: 500;
+  transition: all var(--anim-fast) ease;
+  border: 1px solid var(--border);
+}
+
+.goal-chip:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-strong);
 }
 
 .goal-chip.active {
-  background: var(--accent);
-  color: white;
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
 }
 
-.daily-group {
-  margin-bottom: 18px;
+/* 分区 */
+.sub-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.daily-group-title {
-  font-size: 14px;
+.sub-title {
+  font-size: 13px;
   font-weight: 600;
-  margin: 0 0 10px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  margin: 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--border-strong);
 }
 
-/* 筛选器 */
-.filter-section {
+/* 过滤面板 */
+.filter-panel {
   background: var(--bg-primary);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .filter-row {
   display: flex;
-  gap: 6px;
   align-items: center;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.filter-row:last-child {
-  margin-bottom: 0;
 }
 
 .filter-label {
   font-size: 12px;
   color: var(--text-secondary);
-  width: 54px;
+  font-weight: 500;
+  min-width: 40px;
   flex-shrink: 0;
 }
 
 .filter-chip {
-  padding: 6px 12px;
-  background: var(--bg-secondary);
-  border-radius: 18px;
+  padding: 4px 10px;
   font-size: 12px;
   color: var(--text-secondary);
-  transition: all 0.2s;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  font-weight: 500;
+  transition: all var(--anim-fast) ease;
+  border: 1px solid transparent;
+}
+
+.filter-chip:hover {
+  background: var(--bg-tertiary);
+  color: var(--text);
 }
 
 .filter-chip.active {
-  background: var(--accent);
-  color: white;
+  background: var(--text);
+  color: var(--bg-primary);
+}
+
+.inline-star {
+  color: var(--warning);
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.inline-star.muted {
+  color: var(--bg-tertiary);
 }
 
 .filter-chips {
@@ -994,124 +1110,151 @@ watch(
   flex-wrap: wrap;
 }
 
-.topics-row {
-  overflow-x: auto;
-}
-
-/* 列表 */
-.list-header {
+/* 迷你输入 */
+.tag-input-row {
   display: flex;
-  justify-content: space-between;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 10px;
-  padding: 0 2px;
-}
-
-.mini-btn {
-  background: var(--accent);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  transition: all 0.2s;
-}
-
-.mini-btn:hover {
-  opacity: 0.9;
 }
 
 .mini-input {
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 12px;
-  width: 100px;
+  color: var(--text);
+  font-size: 13px;
+  width: 120px;
+  outline: none;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
 }
 
-.new-tag-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+.mini-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-.tag-chips {
+/* 标签过滤 */
+.tag-filter {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  padding-bottom: 2px;
 }
 
 .tag-chip {
-  padding: 6px 12px;
-  background: var(--bg-secondary);
-  border-radius: 18px;
+  padding: 4px 10px;
   font-size: 12px;
   color: var(--text-secondary);
+  background: var(--bg-primary);
+  border-radius: var(--radius);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  transition: all var(--anim-fast) ease;
+  border: 1px solid var(--border);
+}
+
+.tag-chip:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-strong);
 }
 
 .tag-chip.active {
-  background: var(--accent);
-  color: white;
+  background: var(--text);
+  color: var(--bg-primary);
+  border-color: var(--text);
 }
 
-.remove-tag {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
+.tag-remove {
+  font-size: 14px;
   line-height: 1;
+  opacity: 0.6;
 }
 
-/* 卡片网格 */
+.tag-remove:hover {
+  opacity: 1;
+}
+
+/* 单词网格 */
 .word-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
 }
 
-.search-results {
-  margin-bottom: 14px;
+/* 结果头 */
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: 0 2px;
 }
 
-.list-results {
-  margin-bottom: 14px;
-}
-
+/* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 40px 16px;
-  color: var(--text-secondary);
+  padding: 48px 20px;
+  color: var(--text-muted);
   background: var(--bg-primary);
-  border: 1px dashed var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: 13px;
 }
 
+/* 分页 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0 0;
+}
+
+.page-info {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* 响应式 */
 @media (max-width: 768px) {
+  .vocabulary-page {
+    padding: 16px 12px 40px;
+  }
+
   .word-grid {
     grid-template-columns: 1fr;
   }
-  .tab-item {
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .stats-bar {
+    flex-wrap: wrap;
+  }
+
+  .progress-track {
+    max-width: none;
+  }
+
+  .tab-btn {
     font-size: 12px;
-    padding: 8px 6px;
+    padding: 6px 10px;
+    min-width: 70px;
   }
-  .stats-header {
+
+  .section-header {
     flex-direction: column;
-    align-items: flex-start;
   }
+
   .grade-breakdown {
-    grid-template-columns: 1fr 1fr;
-  }
-  .daily-header {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 }
 </style>

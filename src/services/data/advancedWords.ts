@@ -26,7 +26,7 @@ function mk(
   }
 }
 
-export const ADVANCED_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   // —— 学术与抽象 ——
   mk('adv-ac-001','abbreviate','/əˈbriːvieɪt/','/əˈbriːvieɪt/','verb','缩写;缩短','to shorten',
     ['We abbreviate United States as US.','我们把United States缩写为US。'],

@@ -40,12 +40,12 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function buildPuzzles(): Puzzle[] {
-  const pool: WordEntry[] = getAllWords()
+async function buildPuzzles(): Promise<Puzzle[]> {
+  const pool: WordEntry[] = await getAllWords().then(w => w
     .filter(w => w.exampleSentences && w.exampleSentences.length > 0)
     .slice()
     .sort(() => Math.random() - 0.5)
-    .slice(0, TOTAL)
+    .slice(0, TOTAL))
 
   return pool.map((w, i) => {
     const sentence = w.exampleSentences[0].en
@@ -68,12 +68,12 @@ function buildPuzzles(): Puzzle[] {
   })
 }
 
-function prepare() {
-  puzzles.value = buildPuzzles()
+async function prepare() {
+  puzzles.value = await buildPuzzles()
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   selectedOrder.value = []
   showHint.value = false

@@ -8,7 +8,7 @@ function ex(en: string, zh: string): ExampleSentence {
   return { en, zh, audioUrl: `speech:uk:${encodeURIComponent(en)}` }
 }
 
-export const TECH_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   { id: 'g4-tech-01', word: 'computer', phoneticUK: '/kəmˈpjuːtə/', phoneticUS: '/kəmˈpjuːtər/',
     audioUrlUK: audio('computer', 'uk'), audioUrlUS: audio('computer', 'us'),
     partOfSpeech: 'noun', definitionCN: '电脑',

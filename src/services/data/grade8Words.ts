@@ -26,7 +26,7 @@ function mk(
   }
 }
 
-export const GRADE8_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   // —— 学业学习 ——
   mk('g8-academic-001','curriculum','/kəˈrɪkjələm/','/kəˈrɪkjələm/','noun','课程;教学大纲','the subjects studied in a school',
     ['Our school has a new science curriculum.','我们学校有新的科学课程。'],

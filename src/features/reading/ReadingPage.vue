@@ -10,9 +10,9 @@ import type { WordEntry } from '@/types'
 const achievement = useAchievementStore()
 const allWords = ref<WordEntry[]>([])
 
-onMounted(() => {
+onMounted(async () => {
   try {
-    allWords.value = getAllWords() || []
+    allWords.value = await getAllWords() || []
   } catch {
     allWords.value = []
   }

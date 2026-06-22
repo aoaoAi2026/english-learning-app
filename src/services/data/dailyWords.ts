@@ -8,7 +8,7 @@ function ex(en: string, zh: string): ExampleSentence {
   return { en, zh, audioUrl: `speech:uk:${encodeURIComponent(en)}` }
 }
 
-export const DAILY_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   { id: 'g3-daily-01', word: 'book', phoneticUK: '/bʊk/', phoneticUS: '/bʊk/',
     audioUrlUK: audio('book', 'uk'), audioUrlUS: audio('book', 'us'),
     partOfSpeech: 'noun', definitionCN: '书；书本',

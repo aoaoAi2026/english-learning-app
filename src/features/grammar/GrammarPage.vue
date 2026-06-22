@@ -275,8 +275,8 @@ function difficultyStars(difficulty: number) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-    <div class="max-w-6xl mx-auto px-4 py-6 md:py-10">
+  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-4 md:p-6">
+    <div class="max-w-6xl mx-auto">
       <!-- 标题 -->
       <header class="mb-6 text-center md:text-left">
         <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
@@ -288,66 +288,64 @@ function difficultyStars(difficulty: number) {
       </header>
 
       <!-- 学习总览统计 -->
-      <section class="mb-6 grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-center">
           <div class="text-2xl font-bold text-slate-800">{{ overallStats.totalPoints }}</div>
           <div class="text-xs text-slate-500 mt-1">语法点总数</div>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-center">
           <div class="text-2xl font-bold text-slate-600">{{ overallStats.learningCount }}</div>
           <div class="text-xs text-slate-500 mt-1">学习中</div>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-center">
           <div class="text-2xl font-bold text-amber-600">{{ overallStats.masteredCount }}</div>
           <div class="text-xs text-slate-500 mt-1">已掌握</div>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-center">
           <div class="text-2xl font-bold text-green-600">{{ overallStats.totalCorrect }}</div>
           <div class="text-xs text-slate-500 mt-1">累计答对</div>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center col-span-2 md:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 text-center">
           <div class="text-2xl font-bold text-blue-600">{{ achievement.totalXP }}</div>
           <div class="text-xs text-slate-500 mt-1">当前 XP</div>
         </div>
-      </section>
+      </div>
 
-      <!-- ============ 顶部 Tab 切换 ============ -->
-      <section class="mb-6">
-        <div class="flex flex-wrap gap-2 md:gap-3 bg-white rounded-2xl shadow-sm border border-slate-100 p-2">
-          <button
-            @click="activeTab = 'tree'"
-            class="flex-1 md:flex-none min-w-[120px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all"
-            :class="activeTab === 'tree'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'"
-          >
-            🌳 语法知识树
-          </button>
-          <button
-            @click="activeTab = 'challenge'"
-            class="flex-1 md:flex-none min-w-[120px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all"
-            :class="activeTab === 'challenge'
-              ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'"
-          >
-            🎯 闯关练习
-          </button>
-          <button
-            @click="activeTab = 'confusable'"
-            class="flex-1 md:flex-none min-w-[120px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all"
-            :class="activeTab === 'confusable'
-              ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'"
-          >
-            🔍 易混对比
-          </button>
-        </div>
-      </section>
+      <!-- Tab 切换 -->
+      <div class="flex gap-2 bg-white rounded-xl shadow-sm border border-slate-100 p-2 mb-6">
+        <button
+          @click="activeTab = 'tree'"
+          class="flex-1 min-w-[100px] px-4 py-2 rounded-lg font-semibold text-sm transition-all"
+          :class="activeTab === 'tree'
+            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
+            : 'text-slate-600 hover:bg-slate-100'"
+        >
+          🌳 语法知识树
+        </button>
+        <button
+          @click="activeTab = 'challenge'"
+          class="flex-1 min-w-[100px] px-4 py-2 rounded-lg font-semibold text-sm transition-all"
+          :class="activeTab === 'challenge'
+            ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow'
+            : 'text-slate-600 hover:bg-slate-100'"
+        >
+          🎯 闯关练习
+        </button>
+        <button
+          @click="activeTab = 'confusable'"
+          class="flex-1 min-w-[100px] px-4 py-2 rounded-lg font-semibold text-sm transition-all"
+          :class="activeTab === 'confusable'
+            ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow'
+            : 'text-slate-600 hover:bg-slate-100'"
+        >
+          🔍 易混对比
+        </button>
+      </div>
 
       <!-- ============ Tab 1: 语法知识树（默认视图） ============ -->
       <section v-if="activeTab === 'tree' && viewMode === 'overview'" class="space-y-4">
         <!-- 筛选条 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 md:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-3 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
           <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
             <span>🔖 分类</span>
           </div>
@@ -381,12 +379,12 @@ function difficultyStars(difficulty: number) {
             </button>
           </div>
           <div class="flex-1"></div>
-          <div class="relative">
+          <div class="relative w-full md:w-64">
             <input
               v-model="searchKeyword"
               type="text"
               placeholder="🔍 搜索语法点..."
-              class="w-full md:w-64 px-4 py-2 rounded-xl border border-slate-200 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </div>
         </div>
@@ -396,7 +394,7 @@ function difficultyStars(difficulty: number) {
           <div
             v-for="node in filteredTree"
             :key="`${node.categoryKey}-${node.subcategoryKey}`"
-            class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
+            class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
           >
             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
               <div class="flex items-center gap-3">
@@ -421,7 +419,7 @@ function difficultyStars(difficulty: number) {
               >
                 <div class="flex items-start justify-between mb-2">
                   <div
-                    class="flex items-center gap-1 text-xs"
+                    class="flex items-center gap-1.5 text-xs"
                     :class="masteryLabel(getProgress(point.id)).color"
                   >
                     <span>{{ masteryLabel(getProgress(point.id)).icon }}</span>
@@ -431,7 +429,7 @@ function difficultyStars(difficulty: number) {
                     {{ difficultyStars(point.difficulty) }}
                   </div>
                 </div>
-                <div class="text-sm font-bold text-slate-800 mb-1 group-hover:text-blue-700 line-clamp-2">
+                <div class="text-sm font-bold text-slate-800 mb-2 group-hover:text-blue-700 line-clamp-2">
                   {{ point.title }}
                 </div>
                 <div class="flex items-center justify-between mt-2">
@@ -444,9 +442,9 @@ function difficultyStars(difficulty: number) {
             </div>
           </div>
 
-          <div v-if="filteredTree.length === 0" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center text-slate-400">
-            <div class="text-4xl mb-2">🔎</div>
-            <div class="text-sm">没有匹配的语法点，换个关键词试试？</div>
+          <div v-if="filteredTree.length === 0" class="bg-white rounded-xl shadow-sm border border-slate-100 p-12 text-center text-slate-400">
+            <div class="text-4xl mb-3">🔎</div>
+            <div class="text-base">没有匹配的语法点，换个关键词试试？</div>
           </div>
         </div>
       </section>
@@ -454,8 +452,8 @@ function difficultyStars(difficulty: number) {
       <!-- ============ 语法点详情视图（从知识树 / 闯关进入） ============ -->
       <section v-if="viewMode === 'detail' && selectedPoint" class="space-y-4">
         <!-- 返回 & 顶部信息 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-5">
-          <div class="flex flex-wrap items-center gap-3 mb-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
             <button
               @click="goBack"
               class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold"
@@ -463,19 +461,19 @@ function difficultyStars(difficulty: number) {
               ← 返回
             </button>
             <span
-              class="px-2 py-0.5 text-xs rounded-full font-semibold"
+              class="px-2.5 py-1 text-xs rounded-full font-semibold"
               :class="selectedPoint.category === 'morphology' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'"
             >
               {{ selectedPoint.category === 'morphology' ? '📝 词法' : '📐 句法' }}
             </span>
-            <span class="px-2 py-0.5 text-xs bg-slate-100 text-slate-600 rounded-full font-semibold">
+            <span class="px-2.5 py-1 text-xs bg-slate-100 text-slate-600 rounded-full font-semibold">
               G{{ selectedPoint.gradeLevel }}
             </span>
-            <span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded-full font-semibold">
+            <span class="px-3 py-1 text-sm bg-amber-100 text-amber-700 rounded-full font-semibold">
               难度 {{ difficultyStars(selectedPoint.difficulty) }}
             </span>
             <span
-              class="px-2 py-0.5 text-xs rounded-full font-semibold"
+              class="px-3 py-1 text-sm rounded-full font-semibold"
               :class="masteryLabel(selectedProgress).color === 'text-amber-600' ? 'bg-amber-100 text-amber-700'
                       : masteryLabel(selectedProgress).color === 'text-blue-600' ? 'bg-blue-100 text-blue-700'
                       : 'bg-slate-100 text-slate-500'"
@@ -483,66 +481,68 @@ function difficultyStars(difficulty: number) {
               {{ masteryLabel(selectedProgress).icon }} {{ masteryLabel(selectedProgress).text }}
             </span>
           </div>
-          <h2 class="text-xl md:text-2xl font-bold text-slate-800">{{ selectedPoint.title }}</h2>
+          <h2 class="text-2xl md:text-3xl font-bold text-slate-800">{{ selectedPoint.title }}</h2>
         </div>
 
         <!-- 规则卡片 + 公式 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-            <h3 class="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
+            <h3 class="text-lg font-bold text-slate-700 mb-3 flex items-center gap-2">
               <span>📋</span> 规则说明
             </h3>
-            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{{ selectedPoint.rule }}</p>
+            <p class="text-base text-slate-600 leading-relaxed whitespace-pre-wrap">{{ selectedPoint.rule }}</p>
           </div>
-          <div v-if="selectedPoint.formula" class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-sm border border-blue-100 p-5">
-            <h3 class="text-base font-bold text-blue-800 mb-2 flex items-center gap-2">
-              <span>🧮</span> 公式表达
+          <div
+            class="rounded-2xl shadow-sm p-5"
+            :class="selectedPoint.formula ? 'bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100' : 'bg-white border border-slate-100'"
+          >
+            <h3 class="text-lg font-bold mb-3 flex items-center gap-2" :class="selectedPoint.formula ? 'text-blue-800' : 'text-slate-700'">
+              <span>{{ selectedPoint.formula ? '🧮' : '⚠️' }}</span> {{ selectedPoint.formula ? '公式表达' : '常见错误' }}
             </h3>
-            <div class="p-3 bg-white rounded-xl border border-blue-100 font-mono text-sm text-blue-900">
-              {{ selectedPoint.formula }}
-            </div>
-          </div>
-          <div v-else class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-            <h3 class="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
-              <span>⚠️</span> 常见错误
-            </h3>
-            <div class="space-y-2">
-              <div
-                v-for="(mistake, idx) in selectedPoint.commonMistakes.slice(0, 3)"
-                :key="idx"
-                class="p-2.5 bg-slate-50 rounded-lg text-sm"
-              >
-                <div class="text-red-500 line-through mb-1">❌ {{ mistake.wrong }}</div>
-                <div class="text-green-700 mb-1">✅ {{ mistake.correct }}</div>
-                <div class="text-xs text-slate-500">{{ mistake.reason }}</div>
+            <template v-if="selectedPoint.formula">
+              <div class="p-4 bg-white rounded-xl border border-blue-100 font-mono text-base text-blue-900">
+                {{ selectedPoint.formula }}
               </div>
-              <div v-if="selectedPoint.commonMistakes.length === 0" class="text-sm text-slate-400">
-                暂无常见错误记录
+            </template>
+            <template v-else>
+              <div class="space-y-3">
+                <div
+                  v-for="(mistake, idx) in selectedPoint.commonMistakes.slice(0, 3)"
+                  :key="idx"
+                  class="p-3 bg-slate-50 rounded-lg text-base"
+                >
+                  <div class="text-red-500 line-through mb-1">❌ {{ mistake.wrong }}</div>
+                  <div class="text-green-700 mb-1">✅ {{ mistake.correct }}</div>
+                  <div class="text-sm text-slate-500">{{ mistake.reason }}</div>
+                </div>
+                <div v-if="selectedPoint.commonMistakes.length === 0" class="text-base text-slate-400">
+                  暂无常见错误记录
+                </div>
               </div>
-            </div>
+            </template>
           </div>
         </div>
 
         <!-- 丰富例句（中英对照 + 可发音） -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-          <h3 class="text-base font-bold text-slate-700 mb-3 flex items-center gap-2">
+          <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
             <span>💬</span> 中英对照例句
-            <span class="text-xs text-slate-400 ml-auto">共 {{ selectedPoint.examples.length }} 句，点击 🔊 朗读</span>
+            <span class="text-sm text-slate-400 ml-auto">共 {{ selectedPoint.examples.length }} 句，点击 🔊 朗读</span>
           </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div
               v-for="(ex, idx) in selectedPoint.examples"
               :key="idx"
-              class="p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-blue-50 transition-colors group"
+              class="p-4 rounded-xl border border-slate-100 bg-slate-50 hover:bg-blue-50 transition-colors group"
             >
               <div class="flex items-start justify-between gap-2">
                 <div class="flex-1">
-                  <div class="text-sm font-bold text-slate-800 mb-1">{{ ex.en }}</div>
-                  <div class="text-xs text-slate-500">{{ ex.zh }}</div>
+                  <div class="text-base font-bold text-slate-800 mb-1">{{ ex.en }}</div>
+                  <div class="text-sm text-slate-500">{{ ex.zh }}</div>
                 </div>
                 <button
                   @click="speak(ex.en)"
-                  class="text-slate-400 hover:text-blue-500 text-lg"
+                  class="text-slate-400 hover:text-blue-500 text-xl"
                   title="朗读英文"
                 >
                   🔊
@@ -554,39 +554,39 @@ function difficultyStars(difficulty: number) {
 
         <!-- 闯关关卡 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-          <h3 class="text-base font-bold text-slate-700 mb-4 flex items-center gap-2">
+          <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
             <span>🎯</span> 闯关练习
-            <span class="text-xs text-slate-400 ml-auto">每关 5 题 · 答对 3 题通关</span>
+            <span class="text-sm text-slate-400 ml-auto">每关 5 题 · 答对 3 题通关</span>
           </h3>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button
               v-for="level in challengeLevelsForPoint"
               :key="level.level"
               @click="startChallenge(level)"
-              class="p-4 rounded-2xl border-2 text-left transition-all hover:shadow-md"
+              class="p-5 rounded-2xl border-2 text-left transition-all hover:shadow-md"
               :class="{
                 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100': level.level === 'basic',
                 'border-blue-300 bg-blue-50 hover:bg-blue-100': level.level === 'advanced',
                 'border-amber-300 bg-amber-50 hover:bg-amber-100': level.level === 'challenge'
               }"
             >
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center justify-between mb-3">
                 <span
-                  class="text-2xl"
+                  class="text-3xl"
                 >
                   {{ level.level === 'basic' ? '🌱' : level.level === 'advanced' ? '🌿' : '🏆' }}
                 </span>
                 <span
                   v-if="challengeLevelPassed(level.level)"
-                  class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full"
+                  class="text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full"
                 >
                   ✅ 已通关
                 </span>
               </div>
-              <div class="font-bold text-slate-800">{{ level.title }}</div>
-              <div class="text-xs text-slate-500 mt-1">5 题 · 答对 ≥ 3 道过关</div>
-              <div class="text-xs text-blue-600 font-semibold mt-2">奖励 +{{ level.xpReward }} XP</div>
+              <div class="text-lg font-bold text-slate-800">{{ level.title }}</div>
+              <div class="text-sm text-slate-500 mt-1">5 题 · 答对 ≥ 3 道过关</div>
+              <div class="text-sm text-blue-600 font-semibold mt-2">奖励 +{{ level.xpReward }} XP</div>
             </button>
           </div>
         </div>
@@ -594,20 +594,20 @@ function difficultyStars(difficulty: number) {
         <!-- 闯关进行中 -->
         <div v-if="challengeRuntime" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-slate-800">
+            <h3 class="text-lg font-bold text-slate-800">
               {{ challengeRuntime.level.title }}
-              <span v-if="!challengeRuntime.showResult" class="text-xs text-slate-400 font-normal ml-2">
+              <span v-if="!challengeRuntime.showResult" class="text-sm text-slate-400 font-normal ml-2">
                 题目 {{ challengeRuntime.currentIndex + 1 }} / {{ challengeRuntime.level.exercises.length }}
               </span>
             </h3>
-            <button @click="closeChallenge" class="text-slate-500 hover:text-red-500 text-sm font-semibold">
+            <button @click="closeChallenge" class="text-slate-500 hover:text-red-500 text-base font-semibold">
               关闭 ✕
             </button>
           </div>
 
           <!-- 进度条 -->
           <div v-if="!challengeRuntime.showResult" class="mb-4">
-            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
               <div
                 class="h-full bg-gradient-to-r from-blue-400 to-indigo-500 transition-all"
                 :style="{ width: `${((challengeRuntime.currentIndex + (challengeRuntime.submitted[challengeRuntime.level.exercises[challengeRuntime.currentIndex].id] ? 1 : 0)) / challengeRuntime.level.exercises.length) * 100}%` }"
@@ -616,29 +616,29 @@ function difficultyStars(difficulty: number) {
           </div>
 
           <!-- 结果页 -->
-          <div v-if="challengeRuntime.showResult" class="text-center py-6">
-            <div class="text-5xl mb-3">
+          <div v-if="challengeRuntime.showResult" class="text-center py-8">
+            <div class="text-6xl mb-4">
               {{ challengeRuntime.passed ? '🎉' : '💪' }}
             </div>
-            <div class="text-xl font-bold mb-2" :class="challengeRuntime.passed ? 'text-emerald-600' : 'text-orange-600'">
+            <div class="text-2xl font-bold mb-3" :class="challengeRuntime.passed ? 'text-emerald-600' : 'text-orange-600'">
               {{ challengeRuntime.passed ? '恭喜通关！' : '再试一次吧' }}
             </div>
-            <div class="text-sm text-slate-500 mb-4">
+            <div class="text-base text-slate-500 mb-4">
               答对 {{ challengeRuntime.correctCount }} / {{ challengeRuntime.level.exercises.length }} 题
               <span v-if="challengeRuntime.passed" class="text-blue-600 font-semibold">
                 · 获得 +{{ challengeRuntime.level.xpReward }} XP
               </span>
             </div>
-            <div class="flex gap-2 justify-center">
+            <div class="flex gap-3 justify-center">
               <button
                 @click="resetChallenge"
-                class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-xl font-semibold"
+                class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white text-base rounded-xl font-semibold"
               >
                 🔁 再来一次
               </button>
               <button
                 @click="closeChallenge"
-                class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm rounded-xl font-semibold"
+                class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-base rounded-xl font-semibold"
               >
                 返回关卡
               </button>
@@ -751,10 +751,10 @@ function difficultyStars(difficulty: number) {
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           <!-- 展平的语法点卡片列表 -->
-          <template v-for="node in tree" :key="`wrap-${node.categoryKey}-${node.subcategoryKey}`">
+          <template v-for="(node, nodeIndex) in tree" :key="`wrap-${node.categoryKey}-${node.subcategoryKey}`">
             <button
               v-for="point in node.points"
-              :key="point.id"
+              :key="`${nodeIndex}-${point.id}`"
               @click="openPoint(point.id)"
               class="text-left bg-white rounded-2xl shadow-sm border border-slate-100 hover:border-blue-300 hover:shadow-md transition-all p-4 group"
             >
@@ -766,14 +766,14 @@ function difficultyStars(difficulty: number) {
                   <span>{{ masteryLabel(getProgress(point.id)).icon }}</span>
                   <span>{{ masteryLabel(getProgress(point.id)).text }}</span>
                 </div>
-                <span class="text-xs text-amber-500 font-semibold">{{ difficultyStars(point.difficulty) }}</span>
+                <span class="text-xs text-amber-500 font-semibold whitespace-nowrap">{{ difficultyStars(point.difficulty) }}</span>
               </div>
               <div class="text-base font-bold text-slate-800 mb-2 line-clamp-2 group-hover:text-blue-700">
                 {{ point.title }}
               </div>
               <div class="flex items-center justify-between text-xs text-slate-500">
-                <span>{{ node.categoryTitle }} · {{ node.subcategoryTitle }}</span>
-                <span class="text-blue-600 font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="truncate">{{ node.categoryTitle }} · {{ node.subcategoryTitle }}</span>
+                <span class="text-blue-600 font-semibold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                   进入 →
                 </span>
               </div>

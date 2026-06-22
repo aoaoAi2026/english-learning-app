@@ -1,47 +1,98 @@
 <template>
   <div class="word-card" :class="{ favorite: isFav }" @click="handleClick">
-    <div class="word-top">
-      <div class="word-title-row">
-        <h3 class="word-text">{{ word.word }}</h3>
-        <button
-          class="fav-btn"
-          :class="{ active: isFav }"
-          @click.stop="handleFavorite"
-          :title="isFav ? '取消收藏' : '加入收藏'"
-        >
-          {{ isFav ? '⭐' : '☆' }}
-        </button>
-      </div>
-      <div class="word-meta">
-        <span class="word-pos">{{ getPosName(word.partOfSpeech) }}</span>
-        <span class="word-diff" title="难度">{{ '★'.repeat(word.difficulty) }}</span>
-        <span v-if="word.examFrequency" class="word-freq">{{ getFreqName(word.examFrequency) }}</span>
-        <span class="word-grade">{{ word.gradeLevel }}年级</span>
-        <span class="word-topic">{{ word.topicCategory }}</span>
-      </div>
+    <div class="word-header">
+      <h3 class="word-title">
+        <span v-if="wordEmoji" class="word-emoji">{{ wordEmoji }}</span>
+        {{ word.word }}
+      </h3>
+      <button
+        class="fav-btn"
+        :class="{ active: isFav }"
+        @click.stop="handleFavorite"
+        title="收藏"
+      >
+        <svg v-if="isFav" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+          />
+        </svg>
+        <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div class="word-meta">
+      <span class="meta-tag pos">{{ getPosName(word.partOfSpeech) }}</span>
+      <span class="meta-diff" :title="'难度 ' + word.difficulty">
+        <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= word.difficulty }"></span>
+      </span>
+      <span class="meta-tag grade">{{ word.gradeLevel }}年级</span>
+      <span v-if="normalizeTopicLabel(word.topicCategory)" class="meta-tag topic">{{ normalizeTopicLabel(word.topicCategory) }}</span>
     </div>
 
     <div class="phonetic-row">
-      <button class="phonetic-btn" @click.stop="playUK" title="播放英音">
-        🇬🇧 {{ word.phoneticUK }}
+      <button class="phonetic-btn" @click.stop="playUK">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span class="phonetic-label">UK</span>
+        <span class="phonetic-text">{{ word.phoneticUK }}</span>
       </button>
-      <button class="phonetic-btn" @click.stop="playUS" title="播放美音">
-        🇺🇸 {{ word.phoneticUS }}
+      <button class="phonetic-btn" @click.stop="playUS">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span class="phonetic-label">US</span>
+        <span class="phonetic-text">{{ word.phoneticUS }}</span>
       </button>
     </div>
 
-    <p class="word-definition">{{ word.definitionCN }}</p>
+    <div v-if="wordAnalysis" class="word-roots">
+      <div class="roots-grid">
+        <template v-if="wordAnalysis.prefix">
+          <div class="root-item prefix">
+            <span class="root-label">前缀</span>
+            <span class="root-value">{{ wordAnalysis.prefix.symbol }}</span>
+            <span class="root-meaning">{{ wordAnalysis.prefix.meaning }}</span>
+          </div>
+        </template>
+        <template v-if="wordAnalysis.root">
+          <div class="root-item root">
+            <span class="root-label">词根</span>
+            <span class="root-value">{{ wordAnalysis.root.symbol }}</span>
+            <span class="root-meaning">{{ wordAnalysis.root.meaning }}</span>
+          </div>
+        </template>
+        <template v-if="wordAnalysis.suffix">
+          <div class="root-item suffix">
+            <span class="root-label">后缀</span>
+            <span class="root-value">{{ wordAnalysis.suffix.symbol }}</span>
+            <span class="root-meaning">{{ wordAnalysis.suffix.meaning }}</span>
+          </div>
+        </template>
+      </div>
+    </div>
 
-    <div v-if="firstExample" class="word-example">
-      <p class="example-en">"{{ firstExample.en }}"</p>
-      <p class="example-zh">{{ firstExample.zh }}</p>
+    <div class="word-definition">{{ word.definitionCN }}</div>
+
+    <div v-if="firstExample" class="word-example" @click.stop="playExample" title="点击朗读例句">
+      <div class="example-header">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="example-play-icon">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span class="example-text">{{ firstExample.en }}</span>
+      </div>
+      <span class="example-cn">{{ firstExample.zh }}</span>
     </div>
 
     <div v-if="showTags && wordTags.length > 0" class="word-tags">
       <button
         v-for="t in allTags"
         :key="t"
-        class="tag-pill"
+        class="tag-btn"
         :class="{ active: wordTags.includes(t) }"
         @click.stop="$emit('toggle-tag', t)"
       >
@@ -50,34 +101,31 @@
     </div>
 
     <div class="word-footer">
-      <div class="mastery-row">
-        <span class="mastery-label">掌握度</span>
-        <div class="mastery-stars">
-          <span
-            v-for="i in 5"
-            :key="i"
-            class="mastery-star"
-            :class="{ filled: i <= masteryLevel }"
-            :title="'L' + i"
-          >
-            {{ i <= masteryLevel ? '●' : '○' }}
-          </span>
+      <div class="mastery-info">
+        <span class="mastery-label">掌握</span>
+        <div class="mastery-dots">
+          <span v-for="i in 5" :key="i" class="dot" :class="{ filled: i <= masteryLevel }"></span>
         </div>
-        <span class="mastery-level" v-if="masteryLevel > 0">L{{ masteryLevel }}</span>
+        <span v-if="masteryLevel > 0" class="mastery-lv">L{{ masteryLevel }}</span>
       </div>
       <RouterLink :to="`/vocabulary/${word.id}`" class="detail-link" @click.stop>
-        学习详情 →
+        详情
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
       </RouterLink>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { WordEntry } from '@/types'
+import type { WordEntry, WordAnalysis } from '@/types'
 import { useVocabularyStore, useSettingsStore } from '@/stores'
-import { playWord } from '@/composables'
+import { playWord, playSentence } from '@/composables'
+import { analyzeWord } from '@/utils/rootAffixAnalyzer'
+import { getWordEmoji } from '@/utils/emojiMapper'
 
 const props = withDefaults(
   defineProps<{
@@ -96,11 +144,18 @@ const emit = defineEmits<{
 const vocabStore = useVocabularyStore()
 const settingsStore = useSettingsStore()
 
+const wordAnalysis = ref<WordAnalysis | null>(null)
+
 const isFav = computed(() => vocabStore.isFavorite(props.word.id))
 const wordTags = computed(() => vocabStore.getFavoriteTags(props.word.id))
 const allTags = computed(() => vocabStore.favoriteTags)
 const masteryLevel = computed(() => vocabStore.getMasteryLevel(props.word.id))
 const firstExample = computed(() => props.word.exampleSentences?.[0])
+const wordEmoji = computed(() => getWordEmoji(props.word.word))
+
+onMounted(async () => {
+  wordAnalysis.value = await analyzeWord(props.word.word)
+})
 
 function getPosName(pos: string): string {
   const map: Record<string, string> = {
@@ -118,13 +173,28 @@ function getPosName(pos: string): string {
   return map[pos] || pos
 }
 
-function getFreqName(freq: string): string {
-  const map: Record<string, string> = {
-    high: '高频',
-    medium: '中频',
-    low: '低频'
-  }
-  return map[freq] || freq
+const TOPIC_LABEL: Record<string, string> = {
+  '红色': '颜色', '蓝色': '颜色', '黄色': '颜色', '绿色': '颜色',
+  '橙色': '颜色', '粉色': '颜色', '紫色': '颜色', '白色': '颜色',
+  '黑色': '颜色', '棕色': '颜色',
+  '家人': '家庭', 'family': '家庭',
+  '动物': '动物', 'animal': '动物',
+  '数字': '数字', 'number': '数字',
+  '时间': '时间', 'time': '时间',
+  '动作': '动作', 'action': '动作',
+  '食物': '食物', 'food': '食物',
+  '饮料': '饮料', 'drink': '饮料',
+  '学校': '学校', 'school': '学校',
+  '身体': '身体', 'body': '身体',
+  '衣物': '衣物', 'clothing': '衣物', 'clothes': '衣物',
+  'color': '颜色', 'colors': '颜色',
+  'place': '场所', 'emotion': '情感', 'emotions': '情感',
+  'weather': '天气', 'nature': '自然',
+}
+
+function normalizeTopicLabel(raw: string | null | undefined): string {
+  if (!raw) return ''
+  return TOPIC_LABEL[raw] || TOPIC_LABEL[raw.trim().toLowerCase()] || raw
 }
 
 function playUK() {
@@ -133,6 +203,12 @@ function playUK() {
 
 function playUS() {
   playWord(props.word, 'us', settingsStore.settings.speechRate)
+}
+
+function playExample() {
+  if (firstExample.value) {
+    playSentence(firstExample.value.en, 0.9)
+  }
 }
 
 function handleClick() {
@@ -147,107 +223,118 @@ function handleFavorite() {
 <style scoped>
 .word-card {
   background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  transition: all 0.2s;
+  transition: border-color var(--anim-fast) ease,
+    box-shadow var(--anim-fast) ease, transform var(--anim-fast) ease;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .word-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.12);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
 }
 
 .word-card.favorite {
-  border-color: rgba(251, 191, 36, 0.4);
-  background: linear-gradient(
-    135deg,
-    var(--bg-primary),
-    rgba(251, 191, 36, 0.03)
-  );
+  border-color: var(--warning);
+  background: rgba(217, 119, 6, 0.03);
 }
 
-.word-top {
+/* 顶部标题和收藏 */
+.word-header {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.word-title-row {
+.word-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
-.word-text {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--accent);
-  margin: 0;
+.word-emoji {
+  font-size: 24px;
+  line-height: 1;
 }
 
 .fav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  color: var(--text-secondary);
-}
-
-.fav-btn.active {
-  background: rgba(251, 191, 36, 0.15);
-  color: #f59e0b;
+  color: var(--text-muted);
+  transition: all var(--anim-fast) ease;
+  flex-shrink: 0;
 }
 
 .fav-btn:hover {
-  transform: scale(1.1);
+  background: var(--bg-secondary);
+  color: var(--warning);
 }
 
+.fav-btn.active {
+  color: var(--warning);
+}
+
+/* 元信息 */
 .word-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  font-size: 11px;
-  color: var(--text-secondary);
 }
 
-.word-pos {
-  background: var(--bg-secondary);
+.meta-tag {
+  font-size: 12px;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius);
+  font-weight: 500;
   color: var(--text-secondary);
+  background: var(--bg-secondary);
 }
 
-.word-diff {
-  color: #f59e0b;
-  letter-spacing: 1px;
+.meta-tag.grade {
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--primary);
 }
 
-.word-freq {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  padding: 2px 6px;
-  border-radius: 8px;
+.meta-tag.topic {
+  background: rgba(22, 163, 74, 0.08);
+  color: var(--success);
 }
 
-.word-grade,
-.word-topic {
-  color: var(--text-secondary);
-  opacity: 0.8;
+.meta-diff {
+  display: inline-flex;
+  gap: 2px;
 }
 
+.meta-diff .star {
+  width: 8px;
+  height: 8px;
+  background: var(--bg-tertiary);
+  border-radius: 1px;
+}
+
+.meta-diff .star.filled {
+  background: var(--warning);
+}
+
+/* 音标按钮 */
 .phonetic-row {
   display: flex;
   gap: 8px;
@@ -257,110 +344,242 @@ function handleFavorite() {
 .phonetic-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 6px 10px;
   background: var(--bg-secondary);
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
   color: var(--text-secondary);
-  transition: background 0.2s;
+  transition: all var(--anim-fast) ease;
 }
 
 .phonetic-btn:hover {
-  background: var(--border);
-  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  color: var(--text);
 }
 
+.phonetic-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.phonetic-text {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  color: var(--text);
+}
+
+/* 词根词缀 */
+.word-roots {
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.roots-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.root-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.root-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  min-width: 28px;
+  font-weight: 500;
+}
+
+.root-value {
+  font-weight: 600;
+  color: var(--text);
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+}
+
+.root-item.prefix .root-value {
+  background: rgba(217, 119, 6, 0.08);
+  color: var(--warning);
+  border-color: rgba(217, 119, 6, 0.15);
+}
+
+.root-item.root .root-value {
+  background: rgba(22, 163, 74, 0.08);
+  color: var(--success);
+  border-color: rgba(22, 163, 74, 0.15);
+}
+
+.root-item.suffix .root-value {
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.15);
+}
+
+.root-meaning {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* 释义 */
 .word-definition {
   font-size: 14px;
-  color: var(--text-primary);
-  line-height: 1.55;
-  margin: 0;
+  color: var(--text);
+  line-height: 1.6;
 }
 
+/* 例句 */
 .word-example {
-  padding: 8px 12px;
+  padding: 10px 12px;
   background: var(--bg-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  border-left: 3px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: all var(--anim-fast) ease;
 }
 
-.example-en {
+.word-example:hover {
+  background: var(--bg-tertiary);
+  border-left-color: var(--primary);
+}
+
+.example-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.example-play-icon {
+  flex-shrink: 0;
+  color: var(--primary);
+  opacity: 0.7;
+}
+
+.word-example:hover .example-play-icon {
+  opacity: 1;
+}
+
+.example-text {
   font-size: 13px;
-  color: var(--text-primary);
+  color: var(--text);
   font-style: italic;
-  margin: 0 0 3px;
 }
 
-.example-zh {
+.example-cn {
   font-size: 12px;
   color: var(--text-secondary);
-  margin: 0;
+  margin-left: 18px;
 }
 
+/* 标签 */
 .word-tags {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.tag-pill {
-  font-size: 11px;
-  padding: 3px 10px;
-  border-radius: 10px;
+.tag-btn {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
   background: var(--bg-secondary);
   color: var(--text-secondary);
-  transition: all 0.2s;
+  transition: all var(--anim-fast) ease;
+  border: 1px solid transparent;
 }
 
-.tag-pill.active {
-  background: var(--accent);
-  color: white;
+.tag-btn:hover {
+  background: var(--bg-tertiary);
 }
 
+.tag-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* 底部信息 */
 .word-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--border);
-  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
 
-.mastery-row {
+.mastery-info {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.mastery-label {
   font-size: 11px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
-.mastery-stars {
+.mastery-dots {
   display: inline-flex;
-  gap: 2px;
-  font-size: 12px;
+  gap: 3px;
 }
 
-.mastery-star.filled {
-  color: #10b981;
+.mastery-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  transition: background var(--anim-fast) ease;
 }
 
-.mastery-star {
-  color: var(--border);
+.mastery-dots .dot.filled {
+  background: var(--success);
 }
 
-.mastery-level {
-  color: #10b981;
+.mastery-lv {
+  font-size: 11px;
+  color: var(--success);
   font-weight: 600;
 }
 
 .detail-link {
-  font-size: 13px;
-  color: var(--accent);
+  font-size: 12px;
+  color: var(--text-secondary);
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  transition: all var(--anim-fast) ease;
 }
 
 .detail-link:hover {
-  color: var(--accent-hover);
+  background: var(--bg-secondary);
+  color: var(--primary);
+}
+
+/* 响应式 */
+@media (max-width: 640px) {
+  .word-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .word-title {
+    font-size: 18px;
+  }
 }
 </style>

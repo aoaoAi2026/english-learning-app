@@ -19,7 +19,7 @@ const themeClass = computed(() => {
 })
 
 function applyTheme() {
-  document.body.classList.remove('light', 'dark')
+  document.body.classList.remove('light', 'dark', 'sunset', 'night', 'rainbow')
   document.body.classList.add(themeClass.value)
 }
 

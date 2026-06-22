@@ -1,5 +1,5 @@
-import { prefixes, suffixes, roots, rootsAffixesByKind } from './data/rootsAffixesData'
-import type { RootAffixEntry, RootAffixKind } from '@/types'
+import { prefixes, suffixes, roots } from './data/rootsAffixesData'
+import type { RootAffixEntry } from '@/types'
 
 export function getAllPrefixes(): RootAffixEntry[] {
   return prefixes
@@ -13,8 +13,17 @@ export function getAllRoots(): RootAffixEntry[] {
   return roots
 }
 
-export function getByKind(kind: RootAffixKind): RootAffixEntry[] {
-  return rootsAffixesByKind(kind)
+export function getByKind(kind: 'prefix' | 'suffix' | 'root'): RootAffixEntry[] {
+  switch (kind) {
+    case 'prefix':
+      return prefixes
+    case 'suffix':
+      return suffixes
+    case 'root':
+      return roots
+    default:
+      return []
+  }
 }
 
 export function getAllRootAffixes(): RootAffixEntry[] {

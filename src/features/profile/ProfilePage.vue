@@ -89,13 +89,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-4 md:p-8 max-w-5xl mx-auto">
-    <header class="mb-6">
-      <h1 class="text-3xl font-bold text-slate-800 mb-2">👤 个人中心</h1>
-      <p class="text-slate-500">查看学习数据，调整个性化设置</p>
+  <div class="profile-page">
+    <header class="page-header">
+      <div class="header-decoration-left">👤</div>
+      <div class="header-main">
+        <h1>👤 个人中心</h1>
+        <p class="page-subtitle">查看学习数据，调整个性化设置 🎨</p>
+      </div>
+      <div class="header-decoration-right">🌟</div>
     </header>
 
-    <section class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-3xl p-6 text-white mb-6 shadow-lg">
+    <section class="profile-header-card">
       <div class="flex items-center gap-4 mb-4">
         <button
           @click="startEditProfile"
@@ -386,3 +390,294 @@ onMounted(() => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.profile-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  position: relative;
+  min-height: 100vh;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.header-decoration-left,
+.header-decoration-right {
+  position: absolute;
+  font-size: 32px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.header-decoration-left {
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.header-decoration-right {
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  animation-delay: 0.5s;
+}
+
+.page-header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 8px;
+  text-shadow: 2px 2px 8px rgba(255, 107, 157, 0.2);
+}
+
+.page-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* 个人资料头部卡片 */
+.profile-header-card {
+  background: linear-gradient(135deg, #FF6B9D 0%, #7C3AED 50%, #3B82F6 100%);
+  border-radius: 28px;
+  padding: 28px;
+  color: white;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(255, 107, 157, 0.3);
+}
+
+.profile-header-card::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 180px;
+  height: 180px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  animation: float 8s ease-in-out infinite;
+}
+
+/* 头像按钮 */
+.profile-header-card button:first-of-type {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  transition: all 0.3s;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-header-card button:first-of-type:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+/* 用户名 */
+.profile-header-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* 等级进度条 */
+.profile-header-card .bg-white\/15 {
+  background: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.profile-header-card .bg-white\/20 {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 12px;
+}
+
+.profile-header-card .bg-gradient-to-r {
+  background: linear-gradient(90deg, #FCD34D 0%, #F59E0B 100%) !important;
+  border-radius: 12px;
+}
+
+/* 统计卡片 */
+.profile-header-card .grid-cols-3 > div {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.profile-header-card .grid-cols-3 > div:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.profile-header-card .grid-cols-3 p:first-child {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* 设置按钮 */
+.profile-header-card button:last-of-type {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.3s;
+}
+
+.profile-header-card button:last-of-type:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(15deg);
+}
+
+/* 设置面板 */
+.bg-white.rounded-2xl {
+  border-radius: 24px !important;
+  padding: 24px !important;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 2px solid rgba(255, 107, 157, 0.1);
+}
+
+.bg-white.rounded-2xl h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.bg-slate-50 {
+  background: rgba(255, 107, 157, 0.05) !important;
+  border-radius: 16px;
+  padding: 16px !important;
+  transition: all 0.3s;
+}
+
+.bg-slate-50:hover {
+  background: rgba(255, 107, 157, 0.1) !important;
+  transform: translateX(4px);
+}
+
+/* 每日一句卡片 */
+section.bg-white.rounded-2xl:nth-of-type(n+3) {
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 2px solid rgba(255, 107, 157, 0.1);
+}
+
+section.bg-white.rounded-2xl h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* 学习时间图表 */
+.h-40 {
+  height: 160px;
+}
+
+.bg-gradient-to-t {
+  border-radius: 12px 12px 0 0;
+}
+
+/* 学习报告卡片 */
+.bg-indigo-50,
+.bg-emerald-50,
+.bg-sky-50 {
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.3s;
+}
+
+.bg-indigo-50:hover,
+.bg-emerald-50:hover,
+.bg-sky-50:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 里程碑卡片 */
+.rounded-2xl.p-4 {
+  border-radius: 16px;
+  padding: 16px;
+  transition: all 0.3s;
+}
+
+.rounded-2xl.p-4:hover {
+  transform: translateY(-2px);
+}
+
+.bg-gradient-to-br {
+  border-radius: 16px;
+}
+
+/* 徽章卡片 */
+.bg-gradient-to-br.from-orange-100 {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FEE2E2 100%);
+  border: 2px solid rgba(251, 146, 60, 0.3);
+}
+
+/* 头像选择 */
+.avatarInput-options button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 20px;
+  transition: all 0.2s;
+}
+
+.avatarInput-options button:hover {
+  transform: scale(1.1);
+}
+
+/* 动画 */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 12px;
+  }
+
+  .profile-header-card {
+    padding: 20px;
+  }
+
+  .profile-header-card button:first-of-type {
+    width: 72px;
+    height: 72px;
+    font-size: 36px;
+  }
+
+  .profile-header-card h2 {
+    font-size: 20px;
+  }
+
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>

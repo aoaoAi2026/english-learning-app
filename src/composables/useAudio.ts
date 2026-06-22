@@ -14,6 +14,16 @@ const isSupported =
 
 const isSpeaking = ref(false)
 
+// ==========================================================
+// 检测当前是否运行在 Capacitor 原生环境
+// ==========================================================
+function isCapacitorNative(): boolean {
+  return typeof window !== 'undefined' && (window as any).Capacitor !== undefined
+}
+
+// ==========================================================
+// 浏览器 speechSynthesis 实现
+// ==========================================================
 function pickVoice(lang: string): SpeechSynthesisVoice | null {
   if (!isSupported) return null
   const voices = window.speechSynthesis.getVoices()
@@ -29,6 +39,7 @@ function buildUtterance(text: string, rate: number, accent: Accent): SpeechSynth
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.rate = rate
   utterance.pitch = 1.0
+  utterance.volume = 1.0
   utterance.lang = ACCENT_MAP[accent]
   const voice = pickVoice(utterance.lang)
   if (voice) {
@@ -46,44 +57,129 @@ function buildUtterance(text: string, rate: number, accent: Accent): SpeechSynth
   return utterance
 }
 
-export function playText(text: string, rate: number = 1.0, accent: Accent = 'us'): void {
+function playTextByBrowser(text: string, rate: number, accent: Accent): void {
   if (!isSupported) return
   if (!text) return
-
   window.speechSynthesis.cancel()
   const utterance = buildUtterance(text, rate, accent)
   window.speechSynthesis.speak(utterance)
 }
 
-export function stopAudio(): void {
-  if (!isSupported) return
-  window.speechSynthesis.cancel()
-  isSpeaking.value = false
+// ==========================================================
+// Capacitor TTS 插件实现（用于 APK）
+// ==========================================================
+async function playTextByNative(text: string, rate: number, accent: Accent): Promise<boolean> {
+  try {
+    const { TextToSpeech } = await import('@capacitor-community/text-to-speech')
+
+    // 先停止正在播放的内容
+    try { await TextToSpeech.stop() } catch (_) { /* ignore */ }
+
+    isSpeaking.value = true
+    await TextToSpeech.speak({
+      text,
+      lang: ACCENT_MAP[accent],
+      rate,
+      pitch: 1.0,
+      volume: 1.0
+    })
+    isSpeaking.value = false
+    return true
+  } catch (e) {
+    isSpeaking.value = false
+    return false
+  }
 }
 
-export function playWord(word: WordEntry, type: Accent = 'us', rate: number = 1.0): void {
-  const audioUrl = type === 'uk' ? word.audioUrlUK : word.audioUrlUS
+// ==========================================================
+// 统一对外 API：优先原生 TTS，回退浏览器 speechSynthesis
+// ==========================================================
+export function playText(text: string, rate: number = 1.0, accent: Accent = 'us'): void {
+  if (!text) return
 
-  if (audioUrl) {
-    stopAudio()
-    const audio = new Audio(audioUrl)
-    audio.playbackRate = rate
-    isSpeaking.value = true
-    audio.onended = () => {
-      isSpeaking.value = false
-    }
-    audio.onerror = () => {
-      isSpeaking.value = false
-      playText(word.word, rate, type)
-    }
-    void audio.play().catch(() => {
-      isSpeaking.value = false
-      playText(word.word, rate, type)
+  // 在 Capacitor 原生环境优先用 TTS 插件
+  if (isCapacitorNative()) {
+    playTextByNative(text, rate, accent).then((ok) => {
+      if (!ok) playTextByBrowser(text, rate, accent)
     })
     return
   }
 
-  playText(word.word, rate, type)
+  // 浏览器环境
+  playTextByBrowser(text, rate, accent)
+}
+
+export function stopAudio(): void {
+  // 停止原生 TTS
+  if (isCapacitorNative()) {
+    import('@capacitor-community/text-to-speech').then(({ TextToSpeech }) => {
+      TextToSpeech.stop().catch(() => { /* ignore */ })
+    }).catch(() => { /* ignore */ })
+  }
+
+  // 停止浏览器 TTS
+  if (isSupported) {
+    window.speechSynthesis.cancel()
+  }
+
+  isSpeaking.value = false
+}
+
+// ==========================================================
+// 单词发音：优先有道 API（HTML5 Audio），失败回退语音合成
+// ==========================================================
+export function playWord(word: WordEntry, type: Accent = 'us', rate: number = 1.0): void {
+  stopAudio()
+
+  const youdaoType = type === 'uk' ? 1 : 2
+  const youdaoUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(word.word)}&type=${youdaoType}`
+
+  const audio = new Audio(youdaoUrl)
+  audio.playbackRate = rate
+  audio.crossOrigin = 'anonymous'
+  isSpeaking.value = true
+
+  // 设置超时保护：3 秒内音频没有加载成功就回退
+  const fallbackTimer = window.setTimeout(() => {
+    isSpeaking.value = false
+    playText(word.word, rate, type)
+  }, 3000)
+
+  audio.onended = () => {
+    window.clearTimeout(fallbackTimer)
+    isSpeaking.value = false
+  }
+  audio.onerror = () => {
+    window.clearTimeout(fallbackTimer)
+    isSpeaking.value = false
+    // 音频加载失败，立即回退到语音合成
+    playText(word.word, rate, type)
+  }
+  audio.onloadeddata = () => {
+    window.clearTimeout(fallbackTimer)
+  }
+
+  try {
+    const playPromise = audio.play()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        window.clearTimeout(fallbackTimer)
+        isSpeaking.value = false
+        playText(word.word, rate, type)
+      })
+    }
+  } catch {
+    window.clearTimeout(fallbackTimer)
+    isSpeaking.value = false
+    playText(word.word, rate, type)
+  }
+}
+
+// ==========================================================
+// 例句朗读：用统一语音合成 API（在 APK 里会走 TTS 插件）
+// ==========================================================
+export function playSentence(sentence: string, rate: number = 0.9, accent: Accent = 'us'): void {
+  playText(sentence, rate, accent)
 }
 
 export function useAudio() {
@@ -92,6 +188,7 @@ export function useAudio() {
     isSupported,
     playText,
     stopAudio,
-    playWord
+    playWord,
+    playSentence
   }
 }

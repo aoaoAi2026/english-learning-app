@@ -28,13 +28,13 @@ const TOTAL = 10
 const currentWord = computed(() => (words.value[index.value] ?? null))
 const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
 
-function prepare() {
-  const all = getAllWords().filter(w => w.word.length >= 3 && w.word.length <= 10)
+async function prepare() {
+  const all = (await getAllWords()).filter(w => w.word.length >= 3 && w.word.length <= 10)
   words.value = shuffle(all).slice(0, TOTAL)
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   input.value = ''
   lives.value = 3

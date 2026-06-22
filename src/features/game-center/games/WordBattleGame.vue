@@ -43,10 +43,11 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function buildRounds(): Round[] {
-  const pool = getAllWords().slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
+async function buildRounds(): Promise<Round[]> {
+  const allWords = await getAllWords()
+  const pool = allWords.slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
   return pool.map((w) => {
-    const distractors = getAllWords()
+    const distractors = allWords
       .filter(x => x.id !== w.id)
       .slice()
       .sort(() => Math.random() - 0.5)
@@ -62,8 +63,8 @@ function buildRounds(): Round[] {
   })
 }
 
-function prepare() {
-  rounds.value = buildRounds()
+async function prepare() {
+  rounds.value = await buildRounds()
 }
 
 function start() {

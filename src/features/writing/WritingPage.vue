@@ -56,13 +56,13 @@ function pickRandom<T>(arr: T[], n: number): T[] {
   return out
 }
 
-function generateNewSentenceExercise() {
+async function generateNewSentenceExercise() {
   sentenceFeedback.value = null
   userSentenceInput.value = ''
   showArrangeAnswer.value = false
   clozeReveal.value = false
 
-  const pool = availableWords.value.length > 0 ? availableWords.value : getAllWords()
+  const pool = availableWords.value.length > 0 ? availableWords.value : await getAllWords()
   const count = 6 + Math.floor(Math.random() * 3) // 6-8
   const picks = pickRandom(pool, count)
   currentTargetWords.value = picks
@@ -186,7 +186,7 @@ function checkFreeSentence() {
   // Difficulty: check usage of target words
   const lower = text.toLowerCase()
   let usedTargets = 0
-  const validWords = new Set(getAllWords().map((w) => w.word.toLowerCase()))
+  const validWords = new Set(availableWords.value.map((w) => w.word.toLowerCase()))
   let misspelled = 0
   const textTokens = text
     .replace(/[.,!?;:"]/g, '')
@@ -512,7 +512,7 @@ function checkEssay() {
   const chinglish: { original: string; suggestion: string }[] = []
 
   // Spelling
-  const validSet = new Set(getAllWords().map((w) => w.word.toLowerCase()))
+  const validSet = new Set(availableWords.value.map((w) => w.word.toLowerCase()))
   const cleanTokens = text
     .replace(/[.,!?;:"'()]/g, '')
     .split(/\s+/)
@@ -610,9 +610,9 @@ function insertSampleEssay() {
 // -------------------------
 // Mount
 // -------------------------
-onMounted(() => {
-  availableWords.value = getAllWords()
-  generateNewSentenceExercise()
+onMounted(async () => {
+  availableWords.value = await getAllWords()
+  await generateNewSentenceExercise()
 })
 
 // Expose computed for template

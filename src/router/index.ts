@@ -67,6 +67,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/features/phonetics/PhoneticsPage.vue')
   },
   {
+    path: '/learning-tree',
+    name: 'learning-tree',
+    component: () => import('@/features/learning-tree/LearningTreePage.vue')
+  },
+  {
+    path: '/magic-house',
+    name: 'magic-house',
+    component: () => import('@/features/magic-house/MagicHousePage.vue')
+  },
+  {
     path: '/roots',
     name: 'roots',
     component: () => import('@/features/roots/RootsPage.vue')

@@ -8,7 +8,7 @@ function ex(en: string, zh: string): ExampleSentence {
   return { en, zh, audioUrl: `speech:uk:${encodeURIComponent(en)}` }
 }
 
-export const COLOR_NUMBER_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   { id: 'g3-cn-01', word: 'red', phoneticUK: '/red/', phoneticUS: '/red/',
     audioUrlUK: audio('red', 'uk'), audioUrlUS: audio('red', 'us'),
     partOfSpeech: 'adjective', definitionCN: '红色的',

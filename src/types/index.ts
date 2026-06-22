@@ -11,6 +11,7 @@ export interface WordEntry {
   definitionEN?: string
   exampleSentences: ExampleSentence[]
   imageUrl?: string
+  emoji?: string
   gradeLevel: number
   topicCategory: string
   difficulty: 1 | 2 | 3 | 4 | 5
@@ -172,7 +173,7 @@ export interface ReadingRecord {
 
 // User Settings - 用户设置
 export interface UserSettings {
-  theme: 'light' | 'dark' | 'auto'
+  theme: 'light' | 'dark' | 'sunset' | 'night' | 'rainbow' | 'auto'
   fontSize: 'small' | 'medium' | 'large'
   accentType: 'uk' | 'us'
   speechRate: number
@@ -345,5 +346,16 @@ export interface RootAffixEntry {
   meaning: string
   origin: string
   examples: RootAffixExample[]
+  relatedWords: string[]
+}
+
+// Word Analysis - 单词分析结果（词根词缀分解）
+export interface WordAnalysis {
+  word: string
+  prefix?: RootAffixEntry
+  root?: RootAffixEntry
+  suffix?: RootAffixEntry
+  breakdown: string
+  meaning: string
   relatedWords: string[]
 }

@@ -11,10 +11,11 @@
 · 家长：获得亲子英语互动指南，零基础也能参与辅导
 · 教师：获取备课素材、课堂活动方案、分层练习与学情数据
 1.3 产品形态
-形态 说明 使用场景
-网页版 纯静态站点，可部署到GitHub Pages或服务器 电脑浏览器访问，PWA可离线
-APK版 Android WebView包装 手机安装，完全离线使用
-PWA 网页版支持添加到主屏幕 类App体验，无需安装
+| 形态 | 说明 | 使用场景 |
+|------|------|----------|
+| 网页版 | 纯静态站点，可部署到GitHub Pages或服务器 | 电脑浏览器访问，PWA可离线 |
+| APK版 | Android WebView包装 | 手机安装，完全离线使用 |
+| PWA | 网页版支持添加到主屏幕 | 类App体验，无需安装 |
 1.4 核心设计理念
 1.沉浸式习得：模拟真实语言环境，在情境中学、在用中学，让语言"长"在生活里
 2.五步语言习得法：感知→理解→模仿→运用→创造，从输入到输出完整闭环
@@ -27,28 +28,30 @@ PWA 网页版支持添加到主屏幕 类App体验，无需安装
 二、完整知识体系
 2.1 词汇体系（总计约4700词）
 2.1.1 年级词汇分布
-年级 词汇量 累计 话题数量 核心能力
-三年级 200词 200词 12个话题 日常物品、家庭成员、颜色数字
-四年级 300词 500词 15个话题 学校生活、食物饮料、天气季节
-五年级 400词 900词 18个话题 兴趣爱好、节日庆典、职业描述
-六年级 500词 1400词 20个话题 旅行交通、健康运动、情感表达
-七年级 800词 2200词 25个话题 科技媒体、环境保护、社会交往
-八年级 1000词 3200词 28个话题 历史文化、经济法律、全球议题
-九年级 1500词 4700词 30个话题 学术词汇、抽象概念、中考冲刺
+| 年级 | 词汇量 | 累计 | 话题数量 | 核心能力 |
+|------|--------|------|----------|----------|
+| 三年级 | 200词 | 200词 | 12个话题 | 日常物品、家庭成员、颜色数字 |
+| 四年级 | 300词 | 500词 | 15个话题 | 学校生活、食物饮料、天气季节 |
+| 五年级 | 400词 | 900词 | 18个话题 | 兴趣爱好、节日庆典、职业描述 |
+| 六年级 | 500词 | 1400词 | 20个话题 | 旅行交通、健康运动、情感表达 |
+| 七年级 | 800词 | 2200词 | 25个话题 | 科技媒体、环境保护、社会交往 |
+| 八年级 | 1000词 | 3200词 | 28个话题 | 历史文化、经济法律、全球议题 |
+| 九年级 | 1500词 | 4700词 | 30个话题 | 学术词汇、抽象概念、中考冲刺 |
 2.1.2 话题分类体系（30个话题）
-话题类别 具体话题
-个人与家庭 个人信息、家庭成员、外貌性格、情感表达
-日常生活 日常起居、饮食饮料、服装购物、家务劳动
-学校生活 学科课程、校园设施、师生关系、学习用品
-兴趣爱好 体育运动、音乐艺术、阅读写作、游戏娱乐
-自然世界 动物植物、天气气候、地理地貌、环境保护
-社会交往 问候介绍、邀请约会、建议请求、感谢道歉
-健康安全 身体部位、疾病就医、安全规则、心理调适
-交通旅行 交通工具、方向指路、旅行计划、住宿餐饮
-科技媒体 电脑网络、手机应用、社交媒体、科技发展
-文化历史 节日庆典、风俗习惯、名人传记、历史文化
-职业经济 职业名称、工作场所、金钱管理、消费权益
-全球议题 国际合作、和平发展、多元文化、可持续发展
+| 话题类别 | 具体话题 |
+|----------|----------|
+| 个人与家庭 | 个人信息、家庭成员、外貌性格、情感表达 |
+| 日常生活 | 日常起居、饮食饮料、服装购物、家务劳动 |
+| 学校生活 | 学科课程、校园设施、师生关系、学习用品 |
+| 兴趣爱好 | 体育运动、音乐艺术、阅读写作、游戏娱乐 |
+| 自然世界 | 动物植物、天气气候、地理地貌、环境保护 |
+| 社会交往 | 问候介绍、邀请约会、建议请求、感谢道歉 |
+| 健康安全 | 身体部位、疾病就医、安全规则、心理调适 |
+| 交通旅行 | 交通工具、方向指路、旅行计划、住宿餐饮 |
+| 科技媒体 | 电脑网络、手机应用、社交媒体、科技发展 |
+| 文化历史 | 节日庆典、风俗习惯、名人传记、历史文化 |
+| 职业经济 | 职业名称、工作场所、金钱管理、消费权益 |
+| 全球议题 | 国际合作、和平发展、多元文化、可持续发展 |
 2.1.3 词汇分级标签体系
 每个单词标注以下属性：
 · 难度等级：1-5级（1=最基础高频词，5=学术/抽象词）
@@ -179,124 +182,131 @@ PWA 网页版支持添加到主屏幕 类App体验，无需安装
 
 2.3 语音体系
 2.3.1 自然拼读体系（小学3-5年级，共30条规则）
-阶段 内容 规则数 例词
-Level 1 26个字母基本发音 26个 a-apple, b-book, c-cat
-Level 2 短元音 CVC结构 5组 cat, bed, pig, dog, sun
-Level 3 长元音 Magic E 5组 cake, bike, nose, tube, these
-Level 4 辅音组合 8组 sh, ch, th, wh, ph, bl, cr, st
-Level 5 元音组合 8组 ai, ea, oa, oo, ou, ow, oi, aw
-Level 6 特殊规则 5组 igh, dge, tch, ck, wr
+| 阶段 | 内容 | 规则数 | 例词 |
+|------|------|--------|------|
+| Level 1 | 26个字母基本发音 | 26个 | a-apple, b-book, c-cat |
+| Level 2 | 短元音 CVC结构 | 5组 | cat, bed, pig, dog, sun |
+| Level 3 | 长元音 Magic E | 5组 | cake, bike, nose, tube, these |
+| Level 4 | 辅音组合 | 8组 | sh, ch, th, wh, ph, bl, cr, st |
+| Level 5 | 元音组合 | 8组 | ai, ea, oa, oo, ou, ow, oi, aw |
+| Level 6 | 特殊规则 | 5组 | igh, dge, tch, ck, wr |
 2.3.2 国际音标体系（小学6年级-初中）
-类别 音标 数量
-单元音（前） /iː/ /ɪ/ /e/ /æ/ 4个
-单元音（中） /ɜː/ /ə/ /ʌ/ 3个
-单元音（后） /uː/ /ʊ/ /ɔː/ /ɒ/ /ɑː/ 5个
-双元音 /eɪ/ /aɪ/ /ɔɪ/ /əʊ/ /aʊ/ /ɪə/ /eə/ /ʊə/ 8个
-清辅音 /p/ /t/ /k/ /f/ /θ/ /s/ /ʃ/ /tʃ/ /tr/ /ts/ /h/ 11个
-浊辅音 /b/ /d/ /g/ /v/ /ð/ /z/ /ʒ/ /dʒ/ /dr/ /dz/ /r/ 11个
-鼻音/半元音/边音 /m/ /n/ /ŋ/ /w/ /j/ /l/ 6个
+| 类别 | 音标 | 数量 |
+|------|------|------|
+| 单元音（前） | /iː/ /ɪ/ /e/ /æ/ | 4个 |
+| 单元音（中） | /ɜː/ /ə/ /ʌ/ | 3个 |
+| 单元音（后） | /uː/ /ʊ/ /ɔː/ /ɒ/ /ɑː/ | 5个 |
+| 双元音 | /eɪ/ /aɪ/ /ɔɪ/ /əʊ/ /aʊ/ /ɪə/ /eə/ /ʊə/ | 8个 |
+| 清辅音 | /p/ /t/ /k/ /f/ /θ/ /s/ /ʃ/ /tʃ/ /tr/ /ts/ /h/ | 11个 |
+| 浊辅音 | /b/ /d/ /g/ /v/ /ð/ /z/ /ʒ/ /dʒ/ /dr/ /dz/ /r/ | 11个 |
+| 鼻音/半元音/边音 | /m/ /n/ /ŋ/ /w/ /j/ /l/ | 6个 |
 2.3.3 中国学生语音难点专项训练
-难点 涉及音标 专项训练方法
-长短元音混淆 /iː/ vs /ɪ/, /uː/ vs /ʊ/, /ɔː/ vs /ɒ/ 最小对立词对比（sheep/ship, pool/pull, sport/spot）
-/θ/ /ð/ 舌齿音 /θ/ /ð/ 口型动画+舌位示意+例词反复对比（thin/this, thank/that）
-/v/ vs /w/ /v/ /w/ 上齿接触下唇 vs 双唇圆拢对比（very/well, vest/west）
-/r/ 卷舌音 /r/ 舌尖不触上颚，自然卷起（red, right, around）
-/l/ 清晰/模糊 /l/ 词首清晰l（light）vs 词尾模糊l（pull, table, milk）
-鼻音结尾 /m/ /n/ /ŋ/ 三组对比（sum/sun/sung, rim/rin/ring）
-双元音滑动不足 /eɪ/ /aɪ/ /əʊ/ 滑动轨迹可视化+慢速到常速梯度练习
-辅音群 /str/ /spr/ /spl/ 逐音拆分+合并加速（street, spring, splash）
-失去爆破 /p/ /t/ /k/ + 辅音 不完全爆破规则+例句示范（a big cat, good time, stop talking）
-连读 辅音+元音, r音连读 规则讲解+逐句标注+跟读模仿（look at, there is, go out）
+| 难点 | 涉及音标 | 专项训练方法 |
+|------|----------|--------------|
+| 长短元音混淆 | /iː/ vs /ɪ/, /uː/ vs /ʊ/, /ɔː/ vs /ɒ/ | 最小对立词对比（sheep/ship, pool/pull, sport/spot） |
+| /θ/ /ð/ 舌齿音 | /θ/ /ð/ | 口型动画+舌位示意+例词反复对比（thin/this, thank/that） |
+| /v/ vs /w/ | /v/ /w/ | 上齿接触下唇 vs 双唇圆拢对比（very/well, vest/west） |
+| /r/ 卷舌音 | /r/ | 舌尖不触上颚，自然卷起（red, right, around） |
+| /l/ 清晰/模糊 | /l/ | 词首清晰l（light）vs 词尾模糊l（pull, table, milk） |
+| 鼻音结尾 | /m/ /n/ /ŋ/ | 三组对比（sum/sun/sung, rim/rin/ring） |
+| 双元音滑动不足 | /eɪ/ /aɪ/ /əʊ/ | 滑动轨迹可视化+慢速到常速梯度练习 |
+| 辅音群 | /str/ /spr/ /spl/ | 逐音拆分+合并加速（street, spring, splash） |
+| 失去爆破 | /p/ /t/ /k/ + 辅音 | 不完全爆破规则+例句示范（a big cat, good time, stop talking） |
+| 连读 | 辅音+元音, r音连读 | 规则讲解+逐句标注+跟读模仿（look at, there is, go out） |
 2.4 词根词缀体系（初中7-9年级）
 2.4.1 前缀（20个）
-前缀 含义 例词 年级
-un- 不，相反 unhappy, unable, uncomfortable 七上
-re- 再，重新 return, review, rebuild 七上
-dis- 不，相反 disagree, dislike, disappear 七上
-im-/in-/ir-/il- 不，进入 impossible, incorrect, irregular, illegal 七下
-pre- 在……之前 preview, predict, prepare 七下
-mis- 错误 mistake, misunderstand, mislead 七下
-en-/em- 使…… enable, encourage, empower 八上
-inter- 在……之间 internet, international, interview 八上
-tele- 远距离 telephone, television, telescope 八上
-trans- 跨越，转变 transport, translate, transform 八下
-sub- 在……下面 subway, submarine, subtitle 八下
-super- 超级，在上 supermarket, superstar, supervise 八下
-multi- 多个 multimedia, multiply, multinational 八下
-over- 过度，在上 overthink, overweight, overlook 九上
-under- 不足，在下 underestimate, underground, underline 九上
-semi- 一半 semicircle, semifinal, semiconductor 九上
-anti- 反对 anti-war, antisocial, antibiotic 九上
-auto- 自己，自动 automatic, automobile, autobiography 九下
-bi- 两个 bicycle, bilingual, bimonthly 九下
-co-/con-/com- 共同 cooperate, connect, combine 九下
+| 前缀 | 含义 | 例词 | 年级 |
+|------|------|------|------|
+| un- | 不，相反 | unhappy, unable, uncomfortable | 七上 |
+| re- | 再，重新 | return, review, rebuild | 七上 |
+| dis- | 不，相反 | disagree, dislike, disappear | 七上 |
+| im-/in-/ir-/il- | 不，进入 | impossible, incorrect, irregular, illegal | 七下 |
+| pre- | 在……之前 | preview, predict, prepare | 七下 |
+| mis- | 错误 | mistake, misunderstand, mislead | 七下 |
+| en-/em- | 使…… | enable, encourage, empower | 八上 |
+| inter- | 在……之间 | internet, international, interview | 八上 |
+| tele- | 远距离 | telephone, television, telescope | 八上 |
+| trans- | 跨越，转变 | transport, translate, transform | 八下 |
+| sub- | 在……下面 | subway, submarine, subtitle | 八下 |
+| super- | 超级，在上 | supermarket, superstar, supervise | 八下 |
+| multi- | 多个 | multimedia, multiply, multinational | 八下 |
+| over- | 过度，在上 | overthink, overweight, overlook | 九上 |
+| under- | 不足，在下 | underestimate, underground, underline | 九上 |
+| semi- | 一半 | semicircle, semifinal, semiconductor | 九上 |
+| anti- | 反对 | anti-war, antisocial, antibiotic | 九上 |
+| auto- | 自己，自动 | automatic, automobile, autobiography | 九下 |
+| bi- | 两个 | bicycle, bilingual, bimonthly | 九下 |
+| co-/con-/com- | 共同 | cooperate, connect, combine | 九下 |
 2.4.2 后缀（15个）
-后缀 词性 含义 例词
--er/-or 名词 做……的人/物 teacher, actor, computer
--tion/-sion 名词 动作/状态 education, decision, invention
--ness 名词 性质/状态 happiness, kindness, darkness
--ment 名词 动作/结果 development, agreement, movement
--ist 名词 ……家/主义者 scientist, artist, tourist
--ful 形容词 充满……的 beautiful, helpful, colorful
--less 形容词 没有……的 careless, homeless, endless
--able/-ible 形容词 可……的 comfortable, possible, reasonable
--ous 形容词 有……性质的 dangerous, famous, nervous
--ive 形容词 有……倾向的 active, creative, expensive
--al 形容词 ……的 personal, national, traditional
--ly 副词 ……地 quickly, carefully, happily
--ize/-ise 动词 使……化 realize, organize, modernize
--en 动词 使成为 strengthen, shorten, widen
--ship 名词 身份/关系/状态 friendship, leadership, relationship
+| 后缀 | 词性 | 含义 | 例词 |
+|------|------|------|------|
+| -er/-or | 名词 | 做……的人/物 | teacher, actor, computer |
+| -tion/-sion | 名词 | 动作/状态 | education, decision, invention |
+| -ness | 名词 | 性质/状态 | happiness, kindness, darkness |
+| -ment | 名词 | 动作/结果 | development, agreement, movement |
+| -ist | 名词 | ……家/主义者 | scientist, artist, tourist |
+| -ful | 形容词 | 充满……的 | beautiful, helpful, colorful |
+| -less | 形容词 | 没有……的 | careless, homeless, endless |
+| -able/-ible | 形容词 | 可……的 | comfortable, possible, reasonable |
+| -ous | 形容词 | 有……性质的 | dangerous, famous, nervous |
+| -ive | 形容词 | 有……倾向的 | active, creative, expensive |
+| -al | 形容词 | ……的 | personal, national, traditional |
+| -ly | 副词 | ……地 | quickly, carefully, happily |
+| -ize/-ise | 动词 | 使……化 | realize, organize, modernize |
+| -en | 动词 | 使成为 | strengthen, shorten, widen |
+| -ship | 名词 | 身份/关系/状态 | friendship, leadership, relationship |
 2.4.3 词根（30个）
-词根 含义 例词族
-dict 说 dictate, predict, dictionary, contradict
-spect 看 inspect, respect, spectacle, perspective
-port 搬运 transport, import, export, portable
-struct 建造 construct, structure, instruct, destruction
-scrib/script 写 describe, prescribe, manuscript, description
-audio/audit 听 audience, auditorium, audio, audition
-vis/vid 看见 visible, vision, video, evidence
-ped 脚 pedestrian, pedal, pedestal, expedition
-manu/man 手 manual, manuscript, manipulate, manufacture
-graph/gram 写/画 photograph, telegram, biography, grammar
-phon 声音 telephone, microphone, symphony, phonics
-bio 生命 biology, biography, antibiotic, biochemistry
-geo 土地 geography, geology, geometry, geophysics
-aqua/aqui 水 aquarium, aquatic, aqueduct, aquifer
-chron 时间 chronic, chronicle, chronological, synchronize
-therm 热 thermal, thermometer, thermostat, hypothermia
-cred 相信 credit, incredible, credentials, credibility
-fact/fect 做/制造 factory, manufacture, effect, perfect
-ject 投掷 project, inject, reject, subject
-rupt 打破 interrupt, erupt, bankrupt, corrupt
-tract 拉/拖 tractor, attract, contract, extract
-ven/vent 来 invent, prevent, adventure, convenient
-vert/vers 转 convert, reverse, version, advertisement
-form 形状 transform, reform, uniform, formula
-duc/duct 引导 produce, introduce, conduct, educate
-mit/miss 发送 transmit, mission, permit, dismiss
-pos/posit 放置 position, compose, deposit, opposite
-tain/ten 持有 contain, maintain, obtain, retain
-cap/capt 拿/抓 capture, capacity, capable, capsule
-sens/sent 感觉 sense, sensitive, consent, sentiment
+| 词根 | 含义 | 例词族 |
+|------|------|--------|
+| dict | 说 | dictate, predict, dictionary, contradict |
+| spect | 看 | inspect, respect, spectacle, perspective |
+| port | 搬运 | transport, import, export, portable |
+| struct | 建造 | construct, structure, instruct, destruction |
+| scrib/script | 写 | describe, prescribe, manuscript, description |
+| audio/audit | 听 | audience, auditorium, audio, audition |
+| vis/vid | 看见 | visible, vision, video, evidence |
+| ped | 脚 | pedestrian, pedal, pedestal, expedition |
+| manu/man | 手 | manual, manuscript, manipulate, manufacture |
+| graph/gram | 写/画 | photograph, telegram, biography, grammar |
+| phon | 声音 | telephone, microphone, symphony, phonics |
+| bio | 生命 | biology, biography, antibiotic, biochemistry |
+| geo | 土地 | geography, geology, geometry, geophysics |
+| aqua/aqui | 水 | aquarium, aquatic, aqueduct, aquifer |
+| chron | 时间 | chronic, chronicle, chronological, synchronize |
+| therm | 热 | thermal, thermometer, thermostat, hypothermia |
+| cred | 相信 | credit, incredible, credentials, credibility |
+| fact/fect | 做/制造 | factory, manufacture, effect, perfect |
+| ject | 投掷 | project, inject, reject, subject |
+| rupt | 打破 | interrupt, erupt, bankrupt, corrupt |
+| tract | 拉/拖 | tractor, attract, contract, extract |
+| ven/vent | 来 | invent, prevent, adventure, convenient |
+| vert/vers | 转 | convert, reverse, version, advertisement |
+| form | 形状 | transform, reform, uniform, formula |
+| duc/duct | 引导 | produce, introduce, conduct, educate |
+| mit/miss | 发送 | transmit, mission, permit, dismiss |
+| pos/posit | 放置 | position, compose, deposit, opposite |
+| tain/ten | 持有 | contain, maintain, obtain, retain |
+| cap/capt | 拿/抓 | capture, capacity, capable, capsule |
+| sens/sent | 感觉 | sense, sensitive, consent, sentiment |
 三、技术架构
 3.1 技术栈
-层次 技术 版本 说明
-前端框架 Vue 3 3.4+ Composition API + <script setup>
-语言 TypeScript 5.x 类型安全
-构建工具 Vite 5.x 快速构建
-路由 Vue Router 4.x Hash模式
-状态管理 Pinia 2.x 按模块拆分Store
-语音识别 Web Speech API — Chrome/Safari/Edge支持，离线时降级为波形对比
-语音合成 Web Speech API — TTS朗读单词/句子，可调语速与口音（英音/美音）
-音频播放 Howler.js 2.x 跨平台音频控制，支持倍速（0.5x-2.0x），无缝循环
-音频可视化 Web Audio API — 录音波形绘制，AnalyserNode实时频谱分析，跟读对比显示
-图表 ECharts 5.x 学习报告雷达图、词汇量增长曲线、阅读速度趋势
-Markdown marked 12.x 自定义渲染器支持Vue组件嵌入
-本地搜索 FlexSearch 0.7+ 全文搜索，支持中英文混合搜索
-数据存储 localStorage + IndexedDB — idb封装
-PWA vite-plugin-pwa 0.19+ Service Worker离线，Workbox缓存策略
-APK Android WebView — 极简壳，支持Web Speech API透传
+| 层次 | 技术 | 版本 | 说明 |
+|------|------|------|------|
+| 前端框架 | Vue 3 | 3.4+ | Composition API + <script setup> |
+| 语言 | TypeScript | 5.x | 类型安全 |
+| 构建工具 | Vite | 5.x | 快速构建 |
+| 路由 | Vue Router | 4.x | Hash模式 |
+| 状态管理 | Pinia | 2.x | 按模块拆分Store |
+| 语音识别 | Web Speech API | — | Chrome/Safari/Edge支持，离线时降级为波形对比 |
+| 语音合成 | Web Speech API | — | TTS朗读单词/句子，可调语速与口音（英音/美音） |
+| 音频播放 | Howler.js | 2.x | 跨平台音频控制，支持倍速（0.5x-2.0x），无缝循环 |
+| 音频可视化 | Web Audio API | — | 录音波形绘制，AnalyserNode实时频谱分析，跟读对比显示 |
+| 图表 | ECharts | 5.x | 学习报告雷达图、词汇量增长曲线、阅读速度趋势 |
+| Markdown | marked | 12.x | 自定义渲染器支持Vue组件嵌入 |
+| 本地搜索 | FlexSearch | 0.7+ | 全文搜索，支持中英文混合搜索 |
+| 数据存储 | localStorage + IndexedDB | — | idb封装 |
+| PWA | vite-plugin-pwa | 0.19+ | Service Worker离线，Workbox缓存策略 |
+| APK | Android WebView | — | 极简壳，支持Web Speech API透传 |
 3.2 语音评测技术方案
 3.2.1 在线模式（Web Speech API可用时）
 · 语音识别：SpeechRecognition 实时转写用户发音，interimResults: true 支持流式反馈
@@ -314,17 +324,77 @@ APK Android WebView — 极简壳，支持Web Speech API透传
 · 提供"慢速-中速-常速"三档示范音，每档可独立播放
 · 录音可回放、可保存（IndexedDB，默认保留最近30条）、可导出WAV
 3.3 存储方案
-数据类型 存储方式 说明
-用户设置 localStorage 主题、字体、发音偏好（英音/美音）、默认语速
-学习进度 IndexedDB 各模块掌握度、打卡记录、学习时长统计
-词汇本 IndexedDB 已学单词、熟练度星级、错误次数、发音评分历史（最近10次）
-练习记录 IndexedDB 答题历史、语音评测记录、用时统计
-错题本 IndexedDB 错题分类+错误层级+间隔复习排程+同类题推荐
-成就数据 IndexedDB 徽章、等级、经验值、里程碑记录
-语音数据 IndexedDB 可选保存的跟读录音（存储上限100MB，超出自动清理最早记录）
-阅读记录 IndexedDB 已读篇目、阅读速度(WPM)、理解正确率、生词点击记录
+| 数据类型 | 存储方式 | 说明 |
+|----------|----------|------|
+| 用户设置 | localStorage | 主题、字体、发音偏好（英音/美音）、默认语速 |
+| 学习进度 | IndexedDB | 各模块掌握度、打卡记录、学习时长统计 |
+| 词汇本 | IndexedDB | 已学单词、熟练度星级、错误次数、发音评分历史（最近10次） |
+| 练习记录 | IndexedDB | 答题历史、语音评测记录、用时统计 |
+| 错题本 | IndexedDB | 错题分类+错误层级+间隔复习排程+同类题推荐 |
+| 成就数据 | IndexedDB | 徽章、等级、经验值、里程碑记录 |
+| 语音数据 | IndexedDB | 可选保存的跟读录音（存储上限100MB，超出自动清理最早记录） |
+| 阅读记录 | IndexedDB | 已读篇目、阅读速度(WPM)、理解正确率、生词点击记录 |
 3.4 架构原则
 单文件≤300行，纯函数逻辑分离，内容与逻辑分离，功能模块独立，离线优先。详细规范同数学项目。
+3.5 单词数据文件命名与加载规范
+3.5.1 模块化文件结构（总计约105个文件）
+所有单词数据文件位于 src/services/data/ 目录下，按年级拆分为多个 part 文件，确保每个文件行数可控，便于多人协作与增量扩展：
+| 年级 | 命名模式 | 文件数量 | 每文件约单词数 | 示例 |
+|------|---------|----------|--------------|------|
+| 三年级 | grade3Words-part{n}.ts | 10个 | 约20词 | grade3Words-part1.ts |
+| 四年级 | grade4Words-part{n}.ts | 10个 | 约30词 | grade4Words-part5.ts |
+| 五年级 | grade5Words-part{n}.ts | 10个 | 约40词 | grade5Words-part8.ts |
+| 六年级 | grade6Words-part{n}.ts | 10个 | 约50词 | grade6Words-part3.ts |
+| 七年级 | grade7Words-part{n}.ts | 15个 | 约50词 | grade7Words-part10.ts |
+| 八年级 | grade8Words-part{n}.ts | 15个 | 约65词 | grade8Words-part12.ts |
+| 九年级 | grade9Words-part{n}.ts | 15个 | 约100词 | grade9Words-part15.ts |
+3.5.2 文件内容格式
+每个 part 文件需包含：
+1. 顶部 helper 函数：a() —— 语音URL生成器
+2. 顶部 helper 函数：mk() —— 单词工厂函数（接受 id/word/phoneticUK/phoneticUS/partOfSpeech/definitionCN/definitionEN/exampleSentences/gradeLevel/topicCategory/difficulty/examFrequency/learningStage/memoryTip/phoneticDifficulty/collocations 等参数）
+3. 固定导出名：WORDS: WordEntry[]  —— 所有单词数据必须通过此名称导出，供 wordService.ts 自动发现
+文件模板示例：
+  import type { WordEntry, ExampleSentence } from '@/types'
+  function a(accent: 'uk' | 'us', w: string): string { return `speech:${accent}:${w}` }
+  function ex(en: string, zh: string): ExampleSentence { return { en, zh, audioUrl: `speech:uk:${encodeURIComponent(en)}` } }
+  function mk(
+    id: string, word: string, phoneticUK: string, phoneticUS: string,
+    pos: string, defCN: string, defEN: string,
+    sentences: [string, string][], grade: number, topic: string, diff: 1|2|3|4|5,
+    stage: 'recognition'|'understanding'|'application'|'extension',
+    tip: string, phoneticDiff: string[] = [], examFreq: 'high'|'medium'|'low' = 'medium',
+    collocations: string[] = []
+  ): WordEntry { return { /* ...WordEntry 字段 */ } }
+  export const WORDS: WordEntry[] = [
+    mk('g9-academic-001', 'technology', '/tekˈnɒlədʒi/', '/tekˈnɑːlədʒi/', 'noun', '技术；科技', 'application of scientific knowledge', [['Technology changes our lives.', '科技改变我们的生活。'], ['New technology helps students learn.', '新技术帮助学生学习。']], 9, 'technology', 3, 'application', 'tech-no-lo-gy 四音节', ['t', 'kn', 'dʒ'], 'high', ['information technology', 'technology company']),
+    /* 继续添加... */
+  ]
+3.5.3 ID 命名约定
+格式：g{年级}-{话题}-{序号}
+例如：g3-family-001, g7-environment-031, g9-academic-007
+话题分类标签推荐使用英文（如 family, school, food, technology, environment, culture 等），便于程序化筛选。
+3.5.4 自动加载机制（wordService.ts）
+wordService.ts 使用 Vite 原生的 import.meta.glob 自动发现并加载所有 part 文件，无需手动 import：
+  // 1. 动态发现所有符合命名规则的 part 文件
+  const modules = import.meta.glob<DataModule>('./data/grade*Words-part*.ts', { eager: true })
+  // 2. 同时兼容 legacy 话题文件（familyWords.ts, dailyWords.ts 等）
+  const legacyModules = import.meta.glob<DataModule>([
+    './data/familyWords.ts', './data/dailyWords.ts', /* ...其他话题文件... */
+  ], { eager: true })
+  // 3. 自动合并所有 WORDS 数组
+  const ALL_WORDS: WordEntry[] = [...collectWords(modules), ...collectWords(legacyModules)]
+  // 其中 collectWords() 遍历模块并读取 WORDS 字段（类型为 WordEntry[]）
+优点：
+· 新增/删除单词数据文件时，无需修改 wordService.ts
+· 按文件名排序加载，加载顺序稳定可预测
+· Vite 打包时做静态分析，tree-shake 有效，无运行时性能损失
+· wordService.ts 行数精简，符合"单文件≤500行"的架构约束
+3.5.5 扩展或新增单词时的工作流程
+1. 确定单词对应的年级和话题分类
+2. 在对应的 grade{n}Words-part{n}.ts 文件末尾追加 mk(...) 调用
+3. 如果目标文件已有约50-80词，新建下一个 part 文件（例如 grade3Words-part11.ts）
+4. 保存文件后，Vite 会自动发现并纳入 ALL_WORDS（无需额外配置）
+5. 若为新的话题分类，在 wordService.ts 的 getWordsByTopic() 调用处自动生效（基于 WordEntry.topicCategory 字段筛选，不依赖文件名）
 四、核心数据结构
 4.1 单词数据模型
 export interface WordEntry {
@@ -515,28 +585,31 @@ english-app/
 · 音标学习：48音标逐个击破，音标拼读器输入音标序列自动合成发音
 · 词根词缀：思维导图展示词族，20前缀+15后缀+30词根，点击展开派生词列表
 七、游戏中心（9款游戏）
-游戏 训练能力 玩法说明 适用年级
-单词闪卡 词汇记忆 快速闪卡，判断认识/不认识，基于间隔复习自适应调整频率 3-9年级
-拼写蜜蜂 拼写能力 听音拼写，错误扣"蜂巢"生命值，连续正确触发combo加分 3-9年级
-单词连连看 词义匹配 英文单词-图片/中文释义配对消除，限时挑战 3-6年级
-语法矿工 语法判断 判断句子正误，正确挖到宝石（不同宝石对应不同语法点），错误矿道塌方 5-9年级
-听力捕手 听力理解 听短文抓取关键信息填入信息网，完整度越高得分越高 4-9年级
-情景对话王 口语表达 给出情景，选择/语音输入合适应答，AI评分+最佳答案对比 5-9年级
-句子拼图 语序/语法 将打乱单词拖拽排列成正确句子，计时挑战，支持3人本地轮流 4-9年级
-单词大作战 词汇量PK 本地双人对战，看谁更快说出正确单词（音/形/义三维挑战） 5-9年级
-发音大冒险 发音准确性 跟读单词/句子，评分越高角色前进越快，连续高分触发加速冲刺 3-9年级
+| 游戏 | 训练能力 | 玩法说明 | 适用年级 |
+|------|----------|----------|----------|
+| 单词闪卡 | 词汇记忆 | 快速闪卡，判断认识/不认识，基于间隔复习自适应调整频率 | 3-9年级 |
+| 拼写蜜蜂 | 拼写能力 | 听音拼写，错误扣"蜂巢"生命值，连续正确触发combo加分 | 3-9年级 |
+| 单词连连看 | 词义匹配 | 英文单词-图片/中文释义配对消除，限时挑战 | 3-6年级 |
+| 语法矿工 | 语法判断 | 判断句子正误，正确挖到宝石（不同宝石对应不同语法点），错误矿道塌方 | 5-9年级 |
+| 听力捕手 | 听力理解 | 听短文抓取关键信息填入信息网，完整度越高得分越高 | 4-9年级 |
+| 情景对话王 | 口语表达 | 给出情景，选择/语音输入合适应答，AI评分+最佳答案对比 | 5-9年级 |
+| 句子拼图 | 语序/语法 | 将打乱单词拖拽排列成正确句子，计时挑战，支持3人本地轮流 | 4-9年级 |
+| 单词大作战 | 词汇量PK | 本地双人对战，看谁更快说出正确单词（音/形/义三维挑战） | 5-9年级 |
+| 发音大冒险 | 发音准确性 | 跟读单词/句子，评分越高角色前进越快，连续高分触发加速冲刺 | 3-9年级 |
 八、五步语言习得法
-步骤 名称 核心问题 对应卡片 学生行为 语音技术应用
-1 感知 "我听到/看到了什么？" 情境故事卡 听/看真实语用场景，初步感知语言现象 自动播放情境音频/视频
-2 理解 "它是什么意思？" 概念解释卡 通过图片/动画/中文解释理解含义与规则 点击任意例句播放发音
-3 模仿 "我能读/说对吗？" 跟读模仿卡 听标准音→跟读→录音对比→改进 5维度语音评测+逐词反馈
-4 运用 "换场景我还会用吗？" 挑战练习卡 填空/造句/回答问题，在控制环境中运用 语音输入作答+即时评分
-5 创造 "我能自己说出来吗？" 自由表达卡 角色扮演/话题陈述/写作，自由创造语言 完整语音评测报告
+| 步骤 | 名称 | 核心问题 | 对应卡片 | 学生行为 | 语音技术应用 |
+|------|------|----------|----------|----------|--------------|
+| 1 | 感知 | "我听到/看到了什么？" | 情境故事卡 | 听/看真实语用场景，初步感知语言现象 | 自动播放情境音频/视频 |
+| 2 | 理解 | "它是什么意思？" | 概念解释卡 | 通过图片/动画/中文解释理解含义与规则 | 点击任意例句播放发音 |
+| 3 | 模仿 | "我能读/说对吗？" | 跟读模仿卡 | 听标准音→跟读→录音对比→改进 | 5维度语音评测+逐词反馈 |
+| 4 | 运用 | "换场景我还会用吗？" | 挑战练习卡 | 填空/造句/回答问题，在控制环境中运用 | 语音输入作答+即时评分 |
+| 5 | 创造 | "我能自己说出来吗？" | 自由表达卡 | 角色扮演/话题陈述/写作，自由创造语言 | 完整语音评测报告 |
 8.1 年级适配策略
-年级 步骤侧重 步骤1-2 步骤3 步骤4 步骤5
-3-4年级 感知模仿为主 大量情境输入 单词/短句跟读 简单替换练习 简短角色扮演
-5-6年级 模仿运用并重 多样化情境 句子/段落朗读 情景问答/造句 角色扮演+话题陈述
-7-9年级 运用创造为主 真实语料输入 篇章朗读+配音 综合运用+语法填空 即兴演讲+写作+辩论
+| 年级 | 步骤侧重 | 步骤1-2 | 步骤3 | 步骤4 | 步骤5 |
+|------|----------|---------|------|------|------|
+| 3-4年级 | 感知模仿为主 | 大量情境输入 | 单词/短句跟读 | 简单替换练习 | 简短角色扮演 |
+| 5-6年级 | 模仿运用并重 | 多样化情境 | 句子/段落朗读 | 情景问答/造句 | 角色扮演+话题陈述 |
+| 7-9年级 | 运用创造为主 | 真实语料输入 | 篇章朗读+配音 | 综合运用+语法填空 | 即兴演讲+写作+辩论 |
 九、自适应学习引擎
 9.1 词汇间隔复习（SM-2增强版）
 · 基于SuperMemo SM-2算法，动态调整每个单词的复习间隔
@@ -544,31 +617,34 @@ english-app/
 · 关联复习：复习一个单词时，自动调出同义词/反义词/同根词/同一话题词，打包复习
 · 遗忘预警：预测即将遗忘的单词（掌握概率<70%），提前推送复习
 9.2 语法错误分类与靶向练习
-错误层级 类型 示例 干预策略
-L1 形态 词形变化错误 He go to school / She runned fast 推送不规则动词表+三单专项
-L2 结构 结构缺失/多余 He is go / I enjoy to read 回退语法卡片，重学规则+对比练习
-L3 语序 词序错误 I like very much it / She often is late 句子拼图游戏强化语序
-L4 语用 语境不当 该用完成时用了过去时 情境对比+时间轴可视化+语境判断练习
+| 错误层级 | 类型 | 示例 | 干预策略 |
+|----------|------|------|----------|
+| L1 | 形态 | 词形变化错误 He go to school / She runned fast | 推送不规则动词表+三单专项 |
+| L2 | 结构 | 结构缺失/多余 He is go / I enjoy to read | 回退语法卡片，重学规则+对比练习 |
+| L3 | 语序 | 词序错误 I like very much it / She often is late | 句子拼图游戏强化语序 |
+| L4 | 语用 | 语境不当 该用完成时用了过去时 | 情境对比+时间轴可视化+语境判断练习 |
 9.3 听力难度自适应（三维度模型）
-维度 初始值 调整规则
-语速 1.0x 连续3篇正确率≥80%→+0.1x；连续2篇<60%→-0.1x
-生词率 ≤5% 正确率≥80%→扩大至5-10%；<60%→缩小至≤3%
-音频时长 30秒（小学）/60秒（初中） 正确率≥80%→+15秒；<60%→-15秒
+| 维度 | 初始值 | 调整规则 |
+|------|---------|----------|
+| 语速 | 1.0x | 连续3篇正确率≥80%→+0.1x；连续2篇<60%→-0.1x |
+| 生词率 | ≤5% | 正确率≥80%→扩大至5-10%；<60%→缩小至≤3% |
+| 音频时长 | 30秒（小学）/60秒（初中） | 正确率≥80%→+15秒；<60%→-15秒 |
 9.4 阅读难度自适应（蓝思值匹配）
 · 初始蓝思值基于年级估算（三年级=200L，六年级=800L，九年级=1100L）
 · 每篇阅读后根据理解正确率调整：≥80%→+50L；60-79%→维持；<60%→-50L
 · 阅读速度低于同龄平均→推送更短篇目+限时阅读训练
 十、激励与成就系统
 10.1 词汇量里程碑
-里程碑 称号 奖励
-100词 单词小萌新 解锁"单词闪卡"游戏
-300词 词汇小达人 宠物进化为"幼崽"
-500词 词汇小专家 解锁新主题皮肤
-1000词 词汇大师 解锁"单词大作战"双人模式
-1500词 词海畅游者 毕业证书+全部游戏解锁
-2000词 中考预备役 "词汇王者"徽章
-3000词 中考冲刺者 解锁全部高级功能
-4700词 中考词霸 学习伙伴"莎士比亚"精灵
+| 里程碑 | 称号 | 奖励 |
+|---------|------|------|
+| 100词 | 单词小萌新 | 解锁"单词闪卡"游戏 |
+| 300词 | 词汇小达人 | 宠物进化为"幼崽" |
+| 500词 | 词汇小专家 | 解锁新主题皮肤 |
+| 1000词 | 词汇大师 | 解锁"单词大作战"双人模式 |
+| 1500词 | 词海畅游者 | 毕业证书+全部游戏解锁 |
+| 2000词 | 中考预备役 | "词汇王者"徽章 |
+| 3000词 | 中考冲刺者 | 解锁全部高级功能 |
+| 4700词 | 中考词霸 | 学习伙伴"莎士比亚"精灵 |
 10.2 发音进步奖
 · 单次跟读评分≥90 → "完美发音"即时徽章
 · 连续10次评分≥85 → "发音达人"成就
@@ -606,14 +682,15 @@ L4 语用 语境不当 该用完成时用了过去时 情境对比+时间轴可�
 第四阶段：V3.0（远期）
 AI自由对话（本地轻量LLM）+教师控制台+学习圈+多语种扩展
 十三、内容创作优先级
-优先级 内容范围 预估工作量
-P0 三年级词汇（3话题60词）+3年级语法（2个点）+配套音频+跟读素材50句 30词条+20条例句+音频录制
-P0 语音评测核心功能+自然拼读Level 1-2 26字母发音+5组短元音素材
-P1 3-6年级词汇（15话题约900词）+核心语法（15个点）+分级阅读30篇 约900词条+200条例句
-P1 听力素材（50场景对话+音频）+自然拼读Level 3-6 50段对话录制+18组拼读规则
-P2 7-9年级词汇（约3300词）+完整语法树（88个点全部）+阅读材料50篇 约3300词条+50篇阅读
-P2 口语情景素材（20+场景）+词根词缀思维导图（65个） 20场景对话录制+65张导图
-P3 48音标逐项素材+20篇家长学院文章+配音秀素材库 48音标示范音+20篇文章
+| 优先级 | 内容范围 | 预估工作量 |
+|---------|----------|------------|
+| P0 | 三年级词汇（3话题60词）+3年级语法（2个点）+配套音频+跟读素材50句 | 30词条+20条例句+音频录制 |
+| P0 | 语音评测核心功能+自然拼读Level 1-2 | 26字母发音+5组短元音素材 |
+| P1 | 3-6年级词汇（15话题约900词）+核心语法（15个点）+分级阅读30篇 | 约900词条+200条例句 |
+| P1 | 听力素材（50场景对话+音频）+自然拼读Level 3-6 | 50段对话录制+18组拼读规则 |
+| P2 | 7-9年级词汇（约3300词）+完整语法树（88个点全部）+阅读材料50篇 | 约3300词条+50篇阅读 |
+| P2 | 口语情景素材（20+场景）+词根词缀思维导图（65个） | 20场景对话录制+65张导图 |
+| P3 | 48音标逐项素材+20篇家长学院文章+配音秀素材库 | 48音标示范音+20篇文章 |
 十四、构建与部署
 同数学项目：Vite + PWA + Android WebView，一键构建脚本生成Web和APK双版本。Vite配置中增加音频文件较大的处理策略（>100KB的音频文件单独分包，利用CDN或本地按需加载）。
 十五、总结

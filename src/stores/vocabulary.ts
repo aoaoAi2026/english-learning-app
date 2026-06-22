@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { WordEntry, WordMastery } from '@/types'
 import {
-  getWordsByGrade, getWordsByTopic, saveCachedWordList, saveMastery, getCachedWordList, getAllMasteries
+  getWordsByGrade, getWordsByTopic, saveCachedWordList, saveMastery, getCachedWordList, getAllMasteries,
+  getAllWords, getAllWordsSync, setSyncWords, normalizeTopic
 } from '@/services'
 
 const MASTERY_LEVEL = 4
@@ -95,8 +96,10 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
   const wordsByTopic = computed(() => {
     const map: Record<string, WordEntry[]> = {}
     for (const word of words.value) {
-      if (!map[word.topicCategory]) map[word.topicCategory] = []
-      map[word.topicCategory].push(word)
+      const t = normalizeTopic(word.topicCategory)
+      if (!t) continue
+      if (!map[t]) map[t] = []
+      map[t].push(word)
     }
     return map
   })
@@ -152,40 +155,69 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
   })
 
   async function loadInitial() {
+    if (loading.value) return
+    
     loading.value = true
     try {
+      // 先尝试从缓存加载
       const cached = await getCachedWordList()
       const savedMastery = await getAllMasteries()
+      
       if (cached.length > 0) {
-      words.value = cached
-    }
-    mastery.value = savedMastery.reduce<Record<string, WordMastery>>((acc: Record<string, WordMastery>, m: WordMastery) => {
-      acc[m.wordId] = m
-      return acc
-    }, {})
-  } finally {
-    loading.value = false
+        words.value = cached
+        setSyncWords(cached)
+      }
+      
+      mastery.value = savedMastery.reduce<Record<string, WordMastery>>((acc: Record<string, WordMastery>, m: WordMastery) => {
+        acc[m.wordId] = m
+        return acc
+      }, {})
+    } finally {
+      loading.value = false
     }
   }
 
   async function loadWords(grade?: number, topic?: string) {
+    if (loading.value) return
+    
     loading.value = true
     try {
       let result: WordEntry[]
       if (grade !== undefined) {
-      result = getWordsByGrade(grade)
+        result = await getWordsByGrade(grade)
       } else if (topic !== undefined) {
-        result = getWordsByTopic(topic)
+        result = await getWordsByTopic(topic)
       } else {
-      result = []
+        result = await getAllWords()
+        setSyncWords(result)
       }
       words.value = result
       await saveCachedWordList(result)
+      
       const savedMastery = await getAllMasteries()
       mastery.value = savedMastery.reduce<Record<string, WordMastery>>((acc: Record<string, WordMastery>, m: WordMastery) => {
-      acc[m.wordId] = m
-      return acc
-    }, {})
+        acc[m.wordId] = m
+        return acc
+      }, {})
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function loadAllWords() {
+    if (loading.value) return
+    
+    loading.value = true
+    try {
+      const result = await getAllWords()
+      words.value = result
+      setSyncWords(result)
+      
+      const savedMastery = await getAllMasteries()
+      mastery.value = savedMastery.reduce<Record<string, WordMastery>>((acc: Record<string, WordMastery>, m: WordMastery) => {
+        acc[m.wordId] = m
+        return acc
+      }, {})
     } finally {
       loading.value = false
     }
@@ -296,7 +328,14 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     return words.value.find((w) => w.id === wordId)
   }
 
-  loadInitial()
+  // 延迟初始化，不在定义时立即调用
+  let initialized = false
+  
+  async function init() {
+    if (initialized) return
+    initialized = true
+    await loadInitial()
+  }
 
   return {
     words,
@@ -316,6 +355,7 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     favorites,
     favoriteTags,
     loadWords,
+    loadAllWords,
     selectWord,
     reviewWord,
     getDailyWords,
@@ -328,6 +368,9 @@ export const useVocabularyStore = defineStore('vocabulary', () => {
     getMastery,
     getMasteryLevel,
     isMasteredWord,
-    getWordById
+    getWordById,
+    init,
+    // 同步版本获取已加载的数据
+    getAllWordsSync
   }
 })

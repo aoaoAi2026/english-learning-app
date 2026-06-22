@@ -33,10 +33,11 @@ let timer: number | null = null
 
 const PAIRS = 6
 
-function prepare() {
-  const all = getAllWords().slice().sort(() => Math.random() - 0.5).slice(0, PAIRS)
+async function prepare() {
+  const all = await getAllWords()
+  const shuffled = all.slice().sort(() => Math.random() - 0.5).slice(0, PAIRS)
   const arr: Card[] = []
-  all.forEach((w: WordEntry, idx: number) => {
+  shuffled.forEach((w: WordEntry, idx: number) => {
     arr.push({ id: idx * 2, pairId: w.id, kind: 'word', text: w.word, wordId: w.id, flipped: false, matched: false })
     arr.push({ id: idx * 2 + 1, pairId: w.id, kind: 'cn', text: w.definitionCN, wordId: w.id, flipped: false, matched: false })
   })
@@ -47,8 +48,8 @@ function prepare() {
   cards.value = arr
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   firstSelected.value = null
   secondSelected.value = null
   busy.value = false

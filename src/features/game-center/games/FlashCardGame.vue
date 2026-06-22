@@ -23,14 +23,14 @@ let startTime = 0
 
 const totalPerRound = 10
 
-function prepare() {
-  const all = getAllWords()
+async function prepare() {
+  const all = await getAllWords()
   pool.value = shuffle(all).slice(0, Math.min(totalPerRound, all.length))
   queue.value = [...pool.value]
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   started.value = true
   finished.value = false
   isFlipped.value = false

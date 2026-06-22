@@ -119,9 +119,10 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function buildQuestions(): Question[] {
-  const words: WordEntry[] = getAllWords().slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
-  return words.map((w, i) => {
+async function buildQuestions(): Promise<Question[]> {
+  const words: WordEntry[] = await getAllWords()
+  const shuffled = words.slice().sort(() => Math.random() - 0.5).slice(0, TOTAL)
+  return shuffled.map((w, i) => {
     const scenario = SCENARIOS[i % SCENARIOS.length]
     const result = scenario.pattern(w)
     // Fallback: make sure answer is first
@@ -139,12 +140,12 @@ function buildQuestions(): Question[] {
   })
 }
 
-function prepare() {
-  questions.value = buildQuestions()
+async function prepare() {
+  questions.value = await buildQuestions()
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   score.value = 0
   correctCount.value = 0

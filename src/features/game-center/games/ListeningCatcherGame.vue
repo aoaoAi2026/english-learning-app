@@ -33,8 +33,9 @@ let startTime = 0
 
 const TOTAL = 8
 
-function buildQuestions(): Question[] {
-  const pool: WordEntry[] = getAllWords()
+async function buildQuestions(): Promise<Question[]> {
+  const allWords = await getAllWords()
+  const pool: WordEntry[] = allWords
     .filter(w => w.exampleSentences && w.exampleSentences.length > 0)
     .slice()
     .sort(() => Math.random() - 0.5)
@@ -48,7 +49,7 @@ function buildQuestions(): Question[] {
     const wordsInSentence = sentence.replace(/[^a-zA-Z0-9 ]/g, '').split(' ').filter(x => x.length > 2)
     const answer = wordsInSentence[Math.floor(Math.random() * wordsInSentence.length)] || w.word
     const distractors: string[] = []
-    const otherWords = getAllWords().filter(x => x.id !== w.id).slice().sort(() => Math.random() - 0.5)
+    const otherWords = allWords.filter(x => x.id !== w.id).slice().sort(() => Math.random() - 0.5)
     for (const ow of otherWords) {
       if (distractors.length >= 3) break
       if (ow.word.toLowerCase() !== answer.toLowerCase()) distractors.push(ow.word)
@@ -75,12 +76,12 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-function prepare() {
-  questions.value = buildQuestions()
+async function prepare() {
+  questions.value = await buildQuestions()
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   score.value = 0
   correctCount.value = 0

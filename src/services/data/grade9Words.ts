@@ -26,7 +26,7 @@ function mk(
   }
 }
 
-export const GRADE9_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   mk('g9-academic-001','academic','/ˌækəˈdemɪk/','/ˌækəˈdemɪk/','adjective','学术的;学院的','relating to school or study',
     ['She has strong academic achievements.','她有出色的学术成就。'],
     ['The academic year starts in September.','学年从九月开始。'],

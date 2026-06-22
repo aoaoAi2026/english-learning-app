@@ -36,12 +36,12 @@ const TOTAL = 8
 const currentQ = computed(() => (questions.value[index.value] ?? null))
 const progress = computed(() => Math.min(100, Math.round((index.value / TOTAL) * 100)))
 
-function buildQuestionsFromWordService(): Question[] {
-  const words: WordEntry[] = getAllWords()
-    .filter(w => w.exampleSentences && w.exampleSentences.length > 0)
+async function buildQuestionsFromWordService(): Promise<Question[]> {
+  const words: WordEntry[] = await getAllWords()
+    .then(words => words.filter(w => w.exampleSentences && w.exampleSentences.length > 0)
     .slice()
     .sort(() => Math.random() - 0.5)
-    .slice(0, TOTAL)
+    .slice(0, TOTAL))
 
   return words.map((w, i) => {
     const en = w.exampleSentences[0].en
@@ -77,9 +77,9 @@ function buildQuestionsFromWordService(): Question[] {
   })
 }
 
-function buildQuestions(): Question[] {
+async function buildQuestions(): Promise<Question[]> {
   const gps = getGrammarPoints().filter(g => g.exercises && g.exercises.length > 0).slice()
-  if (gps.length === 0) return buildQuestionsFromWordService()
+  if (gps.length === 0) return await buildQuestionsFromWordService()
   for (let i = gps.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[gps[i], gps[j]] = [gps[j], gps[i]]
@@ -100,12 +100,12 @@ function buildQuestions(): Question[] {
   })
 }
 
-function prepare() {
-  questions.value = buildQuestions()
+async function prepare() {
+  questions.value = await buildQuestions()
 }
 
-function start() {
-  prepare()
+async function start() {
+  await prepare()
   index.value = 0
   score.value = 0
   gems.value = 0

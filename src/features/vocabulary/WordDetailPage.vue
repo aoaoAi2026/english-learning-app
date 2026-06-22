@@ -1,343 +1,434 @@
 <template>
-  <AppLayout>
-    <div class="word-detail-page" v-if="word">
-      <header class="detail-header">
-        <button class="back-btn" @click="router.back()">←</button>
-        <div class="header-info">
+  <div v-if="wordLoading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>加载中...</p>
+  </div>
+
+  <div class="word-detail-page" v-else-if="word">
+    <header class="detail-header">
+      <button class="back-btn" @click="router.back()">← 返回</button>
+      <div class="header-info">
+        <div class="word-title-row">
           <h1 class="word-title">{{ word.word }}</h1>
-          <div class="phonetics-row">
-            <button class="phonetic-btn" @click="playWordAudio('uk')">
-              🇬🇧 {{ word.phoneticUK }}
-            </button>
-            <button class="phonetic-btn" @click="playWordAudio('us')">
-              🇺🇸 {{ word.phoneticUS }}
-            </button>
-            <span class="difficulty">{{ '★'.repeat(word.difficulty) }}</span>
-          </div>
-        </div>
-      </header>
-
-      <section class="steps-nav">
-        <button
-          v-for="(s, idx) in stages"
-          :key="s.key"
-          class="step-nav-item"
-          :class="{
-            active: currentStage === s.key,
-            completed: stageStates[s.key]?.completed,
-            pending: idx > currentStageIndex
-          }"
-          @click="jumpToStage(s.key)"
-        >
-          <span class="step-index">{{ idx + 1 }}</span>
-          <span class="step-label">{{ s.name }}</span>
-          <span class="step-question">{{ s.question }}</span>
-        </button>
-      </section>
-
-      <section class="stage-content-wrap">
-        <div v-if="currentStage === 'perceive'" class="stage-card perceive-card">
-          <div class="card-header">
-            <span class="stage-badge stage-1">第 1 步 · 感知</span>
-            <h2 class="stage-title">情境故事：{{ word.word }}</h2>
-            <p class="stage-question-text">我听到 / 看到了什么？</p>
-          </div>
-
-          <div class="scene-image" @click="playWordAudio('us')">
-            <span class="scene-emoji">{{ sceneEmoji }}</span>
-            <span class="scene-word">{{ word.word }}</span>
-            <span class="scene-play-hint">🔊 点击播放发音</span>
-          </div>
-
-          <div class="scene-sentences">
-            <div
-              v-for="(ex, i) in word.exampleSentences"
-              :key="i"
-              class="scene-sentence-item"
-              :class="{ active: activeSentence === i }"
-              @click="playSentence(ex.en, i)"
-            >
-              <div class="sentence-en">
-                <span class="sentence-play">▶</span>
-                <span>{{ highlightWord(ex.en) }}</span>
-              </div>
-              <div class="sentence-zh">{{ ex.zh }}</div>
-            </div>
-          </div>
-
-          <div class="stage-progress-actions">
-            <span class="progress-label">听一听、看一看，把这个词装进脑子里 →</span>
-            <button class="next-stage-btn" @click="nextStage">我听到了，继续</button>
-          </div>
-        </div>
-
-        <div v-else-if="currentStage === 'understand'" class="stage-card understand-card">
-          <div class="card-header">
-            <span class="stage-badge stage-2">第 2 步 · 理解</span>
-            <h2 class="stage-title">它是什么意思？</h2>
-            <p class="stage-question-text">拆解词义、词性、词根、搭配</p>
-          </div>
-
-          <div class="meaning-block">
-            <div class="part-of-speech-row">
-              <span class="pos-chip">{{ getPosName(word.partOfSpeech) }}</span>
-              <span class="def-cn">{{ word.definitionCN }}</span>
-            </div>
-            <p v-if="word.definitionEN" class="def-en">{{ word.definitionEN }}</p>
-          </div>
-
-          <div v-if="word.rootAffix" class="root-block">
-            <h3 class="block-title">🧩 词根词缀</h3>
-            <div class="root-chips">
-              <span v-if="word.rootAffix.prefix" class="chip prefix">
-                前缀：{{ word.rootAffix.prefix }}
-              </span>
-              <span v-if="word.rootAffix.root" class="chip root">
-                词根：{{ word.rootAffix.root }}
-              </span>
-              <span v-if="word.rootAffix.suffix" class="chip suffix">
-                后缀：{{ word.rootAffix.suffix }}
-              </span>
-            </div>
-            <p v-if="word.rootAffix.meaning" class="root-meaning">
-              → {{ word.rootAffix.meaning }}
-            </p>
-          </div>
-
-          <div v-if="word.collocations && word.collocations.length" class="collocation-block">
-            <h3 class="block-title">🔗 常见搭配</h3>
-            <div class="collocation-list">
-              <span v-for="(c, i) in word.collocations" :key="i" class="collocation-item">{{ c }}</span>
-            </div>
-          </div>
-
-          <div v-if="(word.synonyms && word.synonyms.length) || (word.antonyms && word.antonyms.length)" class="synonym-block">
-            <div v-if="word.synonyms && word.synonyms.length" class="syn-row">
-              <span class="syn-label">近义词：</span>
-              <span v-for="(s, i) in word.synonyms" :key="'s' + i" class="syn-chip">{{ s }}</span>
-            </div>
-            <div v-if="word.antonyms && word.antonyms.length" class="syn-row">
-              <span class="syn-label">反义词：</span>
-              <span v-for="(a, i) in word.antonyms" :key="'a' + i" class="ant-chip">{{ a }}</span>
-            </div>
-          </div>
-
-          <div v-if="word.memoryTip" class="tip-block memory">
-            <strong>💡 记忆技巧：</strong><span>{{ word.memoryTip }}</span>
-          </div>
-
-          <div class="stage-progress-actions">
-            <span class="progress-label">把意思装进心里 →</span>
-            <button class="next-stage-btn" @click="nextStage">我理解了，继续</button>
-          </div>
-        </div>
-
-        <div v-else-if="currentStage === 'imitate'" class="stage-card imitate-card">
-          <div class="card-header">
-            <span class="stage-badge stage-3">第 3 步 · 模仿</span>
-            <h2 class="stage-title">我能读 / 说对吗？</h2>
-            <p class="stage-question-text">先听标准音，再跟读，最后录音评测</p>
-          </div>
-
-          <div class="imit-practice-row">
-            <button class="imit-listen-btn" @click="playWordAudio('us')">
-              🔊 听标准音
-            </button>
-            <button class="imit-listen-btn slow" @click="playWordAudio('us', 0.6)">
-              🐢 慢速
-            </button>
-          </div>
-
-          <div class="imit-target-row">
-            <span class="imit-target-word">{{ word.word }}</span>
-            <span class="imit-target-phonetic">{{ word.phoneticUS }}</span>
-          </div>
-
-          <button
-            class="record-btn"
-            :class="{ recording: isListening }"
-            @click="toggleRecording"
-            :disabled="!speechSupported"
-          >
-            <template v-if="!speechSupported">浏览器不支持语音识别</template>
-            <template v-else-if="isListening">⏹ 停止录音（正在听...）</template>
-            <template v-else>🎤 点击跟读评测</template>
-          </button>
-
-          <div v-if="speechTranscript" class="transcript-box">
-            <p><strong>识别结果：</strong>{{ speechTranscript }}</p>
-          </div>
-
-          <div v-if="lastScore" class="score-box">
-            <div class="score-main">
-              <span class="score-value" :class="scoreColor">{{ lastScore.overall }}</span>
-              <span class="score-label">/ 100</span>
-              <span class="score-tag">{{ scoreComment }}</span>
-            </div>
-
-            <div class="score-bars">
-              <div class="bar-item" v-for="dim in scoreDimensions" :key="dim.key">
-                <span class="bar-label">{{ dim.name }}</span>
-                <div class="bar-bg">
-                  <div class="bar-fill" :style="{ width: (lastScore as any)[dim.key] + '%' }"></div>
-                </div>
-                <span class="bar-value">{{ (lastScore as any)[dim.key] }}</span>
-              </div>
-            </div>
-
-            <div v-if="lastScore.mispronouncedWords && lastScore.mispronouncedWords.length" class="mispronounce-block">
-              <h4 class="mispronounce-title">逐词反馈</h4>
-              <div v-for="(mw, i) in lastScore.mispronouncedWords" :key="i" class="mispronounce-row">
-                <span class="mw-word">{{ mw.word }}</span>
-                <span class="mw-type">{{ errorTypeLabel(mw.errorType) }}</span>
-                <span v-if="mw.actual" class="mw-actual">实际：{{ mw.actual }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="word.phoneticDifficulty && word.phoneticDifficulty.length" class="phonetic-tip-block">
-            <strong>🗣 语音难点提示：</strong>
-            <span>{{ word.phoneticDifficulty.join('；') }}</span>
-          </div>
-
-          <div class="stage-progress-actions">
-            <span class="progress-label">大胆说，说错也没关系 →</span>
-            <button class="next-stage-btn" @click="nextStage" :disabled="!lastScore">
-              我能读了，继续
-            </button>
-          </div>
-        </div>
-
-        <div v-else-if="currentStage === 'apply'" class="stage-card apply-card">
-          <div class="card-header">
-            <span class="stage-badge stage-4">第 4 步 · 运用</span>
-            <h2 class="stage-title">换个场景我还会用吗？</h2>
-            <p class="stage-question-text">填空 + 造句练习</p>
-          </div>
-
-          <div class="exercise-section">
-            <h3 class="exercise-title">📝 练习 1：选词填空</h3>
-            <p class="fill-question">{{ fillExercise.question }}</p>
-            <div class="fill-options">
-              <button
-                v-for="(opt, i) in fillExercise.options"
+          <div class="word-meta-inline">
+            <span class="pos-tag">{{ getPosName(word.partOfSpeech) }}</span>
+            <span class="grade-tag">{{ word.gradeLevel }}年级</span>
+            <div class="difficulty-indicator" :title="'难度 ' + word.difficulty">
+              <span
+                v-for="i in 5"
                 :key="i"
-                class="fill-option-btn"
-                :class="{
-                  selected: fillSelected === i,
-                  correct: fillResult === 'correct' && fillSelected === i,
-                  wrong: fillResult === 'wrong' && fillSelected === i
-                }"
-                @click="selectFill(i)"
-                :disabled="fillResult !== ''"
-              >
-                {{ opt }}
-              </button>
+                class="diff-dot"
+                :class="{ filled: i <= word.difficulty }"
+              ></span>
             </div>
-            <p v-if="fillResult === 'correct'" class="result success">✓ 答对啦！</p>
-            <p v-else-if="fillResult === 'wrong'" class="result error">
-              ✗ 再想想，正确答案：<strong>{{ fillExercise.answer }}</strong>
-            </p>
           </div>
+        </div>
+        <div class="phonetics-row">
+          <button class="phonetic-btn" @click="playWordAudio('uk')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span class="accent-label">UK</span>
+            <span class="phonetic-text">{{ word.phoneticUK }}</span>
+          </button>
+          <button class="phonetic-btn" @click="playWordAudio('us')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span class="accent-label">US</span>
+            <span class="phonetic-text">{{ word.phoneticUS }}</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-          <div class="exercise-section">
-            <h3 class="exercise-title">✍️ 练习 2：自己造一个句子</h3>
-            <p class="write-hint">用 <strong>{{ word.word }}</strong> 写一个完整的英文句子吧</p>
-            <textarea
-              v-model="sentenceInput"
-              class="sentence-textarea"
-              placeholder="例如：I {{ word.word }} every day."
-              rows="3"
-            ></textarea>
-            <div class="spell-actions">
-              <button class="secondary-btn" @click="sentenceInput = ''; sentenceResult = ''">清空</button>
-              <button class="primary-btn" @click="checkSentence">检查</button>
+    <section class="steps-nav">
+      <button
+        v-for="(s, idx) in stages"
+        :key="s.key"
+        class="step-nav-item"
+        :class="{
+          active: currentStage === s.key,
+          completed: stageStates[s.key]?.completed,
+          pending: idx > currentStageIndex
+        }"
+        @click="jumpToStage(s.key)"
+      >
+        <span class="step-index">{{ idx + 1 }}</span>
+        <span class="step-label">{{ s.name }}</span>
+        <span class="step-question">{{ s.question }}</span>
+      </button>
+    </section>
+
+    <section class="stage-content-wrap">
+      <!-- 感知阶段 -->
+      <div v-if="currentStage === 'perceive'" class="stage-card">
+        <div class="card-header">
+          <span class="stage-badge stage-1">第 1 步 · 感知</span>
+          <h2 class="stage-title">情境与例句</h2>
+          <p class="stage-question-text">我听到 / 看到了什么？</p>
+        </div>
+
+        <div class="scene-panel" @click="playWordAudio('us')">
+          <div class="scene-word">
+            <span v-if="wordEmoji" class="scene-emoji">{{ wordEmoji }}</span>
+            {{ word.word }}
+          </div>
+          <span class="scene-play-hint">点击播放发音</span>
+        </div>
+
+        <div class="scene-sentences">
+          <div
+            v-for="(ex, i) in word.exampleSentences"
+            :key="i"
+            class="scene-sentence-item"
+            :class="{ active: activeSentence === i }"
+            @click="playSentence(ex.en, i)"
+          >
+            <div class="sentence-en">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>{{ ex.en }}</span>
             </div>
-            <p v-if="sentenceResult === 'correct'" class="result success">✓ 不错的句子！</p>
-            <p v-else-if="sentenceResult === 'wrong'" class="result error">✗ 句子里要包含这个词，而且要超过 3 个单词哦</p>
-          </div>
-
-          <div class="stage-progress-actions">
-            <span class="progress-label">完成两个练习，就进入最后一步 →</span>
-            <button class="next-stage-btn" @click="nextStage" :disabled="fillResult !== 'correct' || sentenceResult !== 'correct'">
-              我会用了，继续
-            </button>
+            <div class="sentence-zh">{{ ex.zh }}</div>
           </div>
         </div>
 
-        <div v-else-if="currentStage === 'create'" class="stage-card create-card">
-          <div class="card-header">
-            <span class="stage-badge stage-5">第 5 步 · 创造</span>
-            <h2 class="stage-title">我能自己说出来吗？</h2>
-            <p class="stage-question-text">编一个属于你的句子 / 小对话</p>
+        <div class="stage-progress-actions">
+          <span class="progress-label">读一读，感受单词的发音</span>
+          <button class="next-stage-btn" @click="nextStage">我听到了，继续</button>
+        </div>
+      </div>
+
+      <!-- 理解阶段 -->
+      <div v-else-if="currentStage === 'understand'" class="stage-card">
+        <div class="card-header">
+          <span class="stage-badge stage-2">第 2 步 · 理解</span>
+          <h2 class="stage-title">它是什么意思？</h2>
+          <p class="stage-question-text">拆解词义、词性、词根、搭配</p>
+        </div>
+
+        <div class="meaning-block">
+          <div class="def-main">
+            <span class="pos-chip">{{ getPosName(word.partOfSpeech) }}</span>
+            <span class="def-cn">{{ word.definitionCN }}</span>
+          </div>
+          <p v-if="word.definitionEN" class="def-en">{{ word.definitionEN }}</p>
+        </div>
+
+        <div class="root-block" v-if="wordAnalysis">
+          <h3 class="block-title">词根词缀解析</h3>
+          <div class="root-visual">
+            <div class="root-parts">
+              <div v-if="wordAnalysis.prefix" class="part-item prefix">
+                <div class="part-symbol">{{ wordAnalysis.prefix.symbol }}</div>
+                <div class="part-label">前缀</div>
+                <div class="part-meaning">{{ wordAnalysis.prefix.meaning }}</div>
+              </div>
+              <div v-if="wordAnalysis.root" class="part-item root">
+                <div class="part-symbol">{{ wordAnalysis.root.symbol }}</div>
+                <div class="part-label">词根</div>
+                <div class="part-meaning">{{ wordAnalysis.root.meaning }}</div>
+              </div>
+              <div v-if="wordAnalysis.suffix" class="part-item suffix">
+                <div class="part-symbol">{{ wordAnalysis.suffix.symbol }}</div>
+                <div class="part-label">后缀</div>
+                <div class="part-meaning">{{ wordAnalysis.suffix.meaning }}</div>
+              </div>
+            </div>
+            <div class="root-equals">=</div>
+            <div class="root-result">
+              <div class="result-word">{{ word.word }}</div>
+              <div class="result-meaning">{{ word.definitionCN }}</div>
+            </div>
           </div>
 
-          <div class="create-idea-block">
-            <p class="create-hint">💡 小提示：用 <strong>{{ word.word }}</strong> 描述一件事、一个人或一个场景，哪怕只有一句话也很棒。</p>
-            <p class="create-example">示例：<em>My favorite hobby is to {{ word.word }} with my friends on weekends.</em></p>
+          <div v-if="memoryTip" class="root-memory-tip">
+            <span class="tip-head">记忆提示</span>
+            <span class="tip-content">{{ memoryTip }}</span>
           </div>
 
-          <textarea
-            v-model="createInput"
-            class="create-textarea"
-            :placeholder="'用 ' + word?.word + ' 写一个句子或一小段话...'"
-            rows="4"
-          ></textarea>
+          <div v-if="wordAnalysis.relatedWords.length > 0" class="root-related">
+            <h4 class="related-title">同词根单词</h4>
+            <div class="related-list">
+              <span v-for="(rw, i) in wordAnalysis.relatedWords" :key="i" class="related-item">
+                {{ rw }}
+              </span>
+            </div>
+          </div>
+        </div>
 
-          <div class="create-actions">
-            <button class="secondary-btn" @click="createInput = ''; createResult = ''">清空</button>
-            <button class="primary-btn" @click="checkCreate">提交作品</button>
+        <div v-if="word.collocations && word.collocations.length" class="collocation-block">
+          <h3 class="block-title">常见搭配</h3>
+          <div class="collocation-list">
+            <span v-for="(c, i) in word.collocations" :key="i" class="collocation-item">{{ c }}</span>
+          </div>
+        </div>
+
+        <div v-if="(word.synonyms && word.synonyms.length) || (word.antonyms && word.antonyms.length)" class="synonym-block">
+          <div v-if="word.synonyms && word.synonyms.length" class="syn-row">
+            <span class="syn-label">近义词</span>
+            <span v-for="(s, i) in word.synonyms" :key="'s' + i" class="syn-chip">{{ s }}</span>
+          </div>
+          <div v-if="word.antonyms && word.antonyms.length" class="syn-row">
+            <span class="syn-label">反义词</span>
+            <span v-for="(a, i) in word.antonyms" :key="'a' + i" class="ant-chip">{{ a }}</span>
+          </div>
+        </div>
+
+        <div class="stage-progress-actions">
+          <span class="progress-label">把意思装进心里</span>
+          <button class="next-stage-btn" @click="nextStage">我理解了，继续</button>
+        </div>
+      </div>
+
+      <!-- 模仿阶段 -->
+      <div v-else-if="currentStage === 'imitate'" class="stage-card">
+        <div class="card-header">
+          <span class="stage-badge stage-3">第 3 步 · 模仿</span>
+          <h2 class="stage-title">我能读 / 说对吗？</h2>
+          <p class="stage-question-text">先听标准音，再跟读，最后录音评测</p>
+        </div>
+
+        <div class="imit-practice-row">
+          <button class="imit-listen-btn" @click="playWordAudio('us')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            听标准音
+          </button>
+          <button class="imit-listen-btn slow" @click="playWordAudio('us', 0.6)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+            慢速
+          </button>
+        </div>
+
+        <div class="imit-target-row">
+          <span class="imit-target-word">{{ word.word }}</span>
+          <span class="imit-target-phonetic">{{ word.phoneticUS }}</span>
+        </div>
+
+        <button
+          class="record-btn"
+          :class="{ recording: isListening }"
+          @click="toggleRecording"
+          :disabled="!speechSupported"
+        >
+          <template v-if="!speechSupported">浏览器不支持语音识别</template>
+          <template v-else-if="isListening">● 停止录音（正在听...）</template>
+          <template v-else>● 点击跟读评测</template>
+        </button>
+
+        <div v-if="speechTranscript" class="transcript-box">
+          <div class="transcript-label">识别结果</div>
+          <p>{{ speechTranscript }}</p>
+        </div>
+
+        <div v-if="lastScore" class="score-box">
+          <div class="score-main">
+            <span class="score-value" :class="scoreColor">{{ lastScore.overall }}</span>
+            <span class="score-label">/ 100</span>
+            <span class="score-tag">{{ scoreComment }}</span>
           </div>
 
-          <p v-if="createResult === 'correct'" class="result success">🌟 太棒了！你已经真正掌握了这个词！</p>
-          <p v-else-if="createResult === 'wrong'" class="result error">
-            ✗ 再试一次，确保句子包含 <strong>{{ word.word }}</strong> 并且有一定长度。
+          <div class="score-bars">
+            <div class="bar-item" v-for="dim in scoreDimensions" :key="dim.key">
+              <span class="bar-label">{{ dim.name }}</span>
+              <div class="bar-bg">
+                <div class="bar-fill" :style="{ width: (lastScore as any)[dim.key] + '%' }"></div>
+              </div>
+              <span class="bar-value">{{ (lastScore as any)[dim.key] }}</span>
+            </div>
+          </div>
+
+          <div v-if="lastScore.mispronouncedWords && lastScore.mispronouncedWords.length" class="mispronounce-block">
+            <h4 class="mispronounce-title">逐词反馈</h4>
+            <div v-for="(mw, i) in lastScore.mispronouncedWords" :key="i" class="mispronounce-row">
+              <span class="mw-word">{{ mw.word }}</span>
+              <span class="mw-type">{{ errorTypeLabel(mw.errorType) }}</span>
+              <span v-if="mw.actual" class="mw-actual">实际：{{ mw.actual }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="word.phoneticDifficulty && word.phoneticDifficulty.length" class="phonetic-tip-block">
+          <span class="tip-head">语音难点提示</span>
+          <span>{{ word.phoneticDifficulty.join('；') }}</span>
+        </div>
+
+        <div class="stage-progress-actions">
+          <span class="progress-label">大胆说，说错也没关系</span>
+          <button class="next-stage-btn" @click="nextStage" :disabled="!lastScore">
+            我能读了，继续
+          </button>
+        </div>
+      </div>
+
+      <!-- 运用阶段 -->
+      <div v-else-if="currentStage === 'apply'" class="stage-card">
+        <div class="card-header">
+          <span class="stage-badge stage-4">第 4 步 · 运用</span>
+          <h2 class="stage-title">换个场景我还会用吗？</h2>
+          <p class="stage-question-text">填空 + 造句练习</p>
+        </div>
+
+        <div class="exercise-section">
+          <h3 class="exercise-title">练习 1：选词填空</h3>
+          <p class="fill-question">{{ fillExercise.question }}</p>
+          <div class="fill-options">
+            <button
+              v-for="(opt, i) in fillExercise.options"
+              :key="i"
+              class="fill-option-btn"
+              :class="{
+                selected: fillSelected === i,
+                correct: fillResult === 'correct' && fillSelected === i,
+                wrong: fillResult === 'wrong' && fillSelected === i
+              }"
+              @click="selectFill(i)"
+              :disabled="fillResult !== ''"
+            >
+              {{ opt }}
+            </button>
+          </div>
+          <p v-if="fillResult === 'correct'" class="result success">✓ 答对啦！</p>
+          <p v-else-if="fillResult === 'wrong'" class="result error">
+            ✗ 再想想，正确答案：<strong>{{ fillExercise.answer }}</strong>
           </p>
+        </div>
 
-          <div class="stage-progress-actions final">
-            <button class="master-btn" @click="markMastered" :disabled="createResult !== 'correct'">
-              ✓ 标记已掌握
-            </button>
-            <button class="next-btn" @click="goNext">下一个词 →</button>
+        <div class="exercise-section">
+          <h3 class="exercise-title">练习 2：自己造一个句子</h3>
+          <p class="write-hint">用 <strong>{{ word.word }}</strong> 写一个完整的英文句子吧</p>
+          <textarea
+            v-model="sentenceInput"
+            class="sentence-textarea"
+            placeholder="例如：I {{ word.word }} every day."
+            rows="3"
+          ></textarea>
+          <div class="spell-actions">
+            <button class="secondary-btn" @click="sentenceInput = ''; sentenceResult = ''">清空</button>
+            <button class="primary-btn" @click="checkSentence">检查</button>
           </div>
+          <p v-if="sentenceResult === 'correct'" class="result success">✓ 不错的句子！</p>
+          <p v-else-if="sentenceResult === 'wrong'" class="result error">✗ 句子里要包含这个词，而且要超过 3 个单词哦</p>
         </div>
-      </section>
 
-      <section v-if="word.culturalNote" class="cultural-section">
-        <div class="cultural-card">
-          <strong>🌍 文化小知识</strong>
-          <span>{{ word.culturalNote }}</span>
+        <div v-if="wordAnalysis" class="exercise-section">
+          <h3 class="exercise-title">练习 3：词根词缀测试</h3>
+          <p class="root-question">{{ rootAffixExercise.question }}</p>
+          <div class="fill-options">
+            <button
+              v-for="(opt, i) in rootAffixExercise.options"
+              :key="i"
+              class="fill-option-btn"
+              :class="{
+                selected: rootAffixSelected === i,
+                correct: rootAffixResult === 'correct' && rootAffixSelected === i,
+                wrong: rootAffixResult === 'wrong' && rootAffixSelected === i
+              }"
+              @click="selectRootAffix(i)"
+              :disabled="rootAffixResult !== ''"
+            >
+              {{ opt }}
+            </button>
+          </div>
+          <p v-if="rootAffixResult === 'correct'" class="result success">✓ 太棒了！你掌握了词根词缀！</p>
+          <p v-else-if="rootAffixResult === 'wrong'" class="result error">
+            ✗ 再想想，正确答案：<strong>{{ rootAffixExercise.answer }}</strong>
+          </p>
         </div>
-      </section>
 
-      <section class="mastery-section">
-        <div class="mastery-stars">
-          <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= currentLevel }">★</span>
-          <span class="level-text">熟练度 L{{ currentLevel }} / L5</span>
+        <div class="stage-progress-actions">
+          <span class="progress-label">完成练习，就进入最后一步</span>
+          <button class="next-stage-btn" @click="nextStage" :disabled="!isApplyStageComplete">
+            我会用了，继续
+          </button>
         </div>
-        <div class="mastery-meta">
-          <span>正确 {{ currentMastery?.correctCount ?? 0 }} 次</span>
-          <span>错误 {{ currentMastery?.wrongCount ?? 0 }} 次</span>
-          <span v-if="lastScore">发音评分 {{ lastScore.overall }}</span>
-        </div>
-      </section>
-    </div>
+      </div>
 
-    <div v-else class="empty-state">
-      <p>单词未找到</p>
-      <button class="btn" @click="router.push('/vocabulary')">返回词库</button>
-    </div>
-  </AppLayout>
+      <!-- 创造阶段 -->
+      <div v-else-if="currentStage === 'create'" class="stage-card">
+        <div class="card-header">
+          <span class="stage-badge stage-5">第 5 步 · 创造</span>
+          <h2 class="stage-title">我能自己说出来吗？</h2>
+          <p class="stage-question-text">编一个属于你的句子</p>
+        </div>
+
+        <div class="create-idea-block">
+          <p class="create-hint">小提示：用 <strong>{{ word.word }}</strong> 描述一件事、一个人或一个场景，哪怕只有一句话也很棒。</p>
+          <p class="create-example">示例：<em>My favorite hobby is to {{ word.word }} with my friends on weekends.</em></p>
+        </div>
+
+        <textarea
+          v-model="createInput"
+          class="create-textarea"
+          :placeholder="'用 ' + word?.word + ' 写一个句子或一小段话...'"
+          rows="4"
+        ></textarea>
+
+        <div class="create-actions">
+          <button class="secondary-btn" @click="createInput = ''; createResult = ''">清空</button>
+          <button class="primary-btn" @click="checkCreate">提交作品</button>
+        </div>
+
+        <p v-if="createResult === 'correct'" class="result success">太棒了！你已经真正掌握了这个词！</p>
+        <p v-else-if="createResult === 'wrong'" class="result error">
+          ✗ 再试一次，确保句子包含 <strong>{{ word.word }}</strong> 并且有一定长度。
+        </p>
+
+        <div class="stage-progress-actions final">
+          <button class="master-btn" @click="markMastered" :disabled="createResult !== 'correct'">
+            标记已掌握
+          </button>
+          <button class="next-btn" @click="goNext">下一个词 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="word.culturalNote" class="cultural-section">
+      <div class="cultural-card">
+        <strong>文化小知识</strong>
+        <span>{{ word.culturalNote }}</span>
+      </div>
+    </section>
+
+    <section class="mastery-section">
+      <div class="mastery-stars">
+        <span
+          v-for="i in 5"
+          :key="i"
+          class="mastery-dot"
+          :class="{ filled: i <= currentLevel }"
+        ></span>
+        <span class="level-text">熟练度 L{{ currentLevel }} / L5</span>
+      </div>
+      <div class="mastery-meta">
+        <span>正确 {{ currentMastery?.correctCount ?? 0 }} 次</span>
+        <span>错误 {{ currentMastery?.wrongCount ?? 0 }} 次</span>
+        <span v-if="lastScore">评分 {{ lastScore.overall }}</span>
+      </div>
+    </section>
+  </div>
+
+  <div v-else class="empty-state">
+    <p>单词未找到</p>
+    <button class="btn-primary" @click="router.push('/vocabulary')">返回词库</button>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppLayout from '@/components/layout/AppLayout.vue'
 import { useVocabularyStore } from '@/stores'
 import { useSpeechRecognition, evalPronunciation, playWord, playText } from '@/composables'
-import type { SpeechScore, WordEntry } from '@/types'
+import type { SpeechScore, WordEntry, WordAnalysis } from '@/types'
 import { getWordById } from '@/services'
+import { analyzeWord, generateMemoryTip } from '@/utils/rootAffixAnalyzer'
+import { getWordEmoji } from '@/utils/emojiMapper'
 
 const route = useRoute()
 const router = useRouter()
@@ -352,11 +443,11 @@ const {
 } = useSpeechRecognition()
 
 const stages = [
-  { key: 'perceive', name: '感知', question: '我听到/看到了什么？' },
-  { key: 'understand', name: '理解', question: '它是什么意思？' },
-  { key: 'imitate', name: '模仿', question: '我能读/说对吗？' },
-  { key: 'apply', name: '运用', question: '换场景我还会用吗？' },
-  { key: 'create', name: '创造', question: '我能自己说出来吗？' }
+  { key: 'perceive', name: '感知', question: '听到了什么？' },
+  { key: 'understand', name: '理解', question: '是什么意思？' },
+  { key: 'imitate', name: '模仿', question: '能读对吗？' },
+  { key: 'apply', name: '运用', question: '换场景会用吗？' },
+  { key: 'create', name: '创造', question: '能自己说吗？' }
 ] as const
 
 type StageKey = typeof stages[number]['key']
@@ -386,8 +477,34 @@ const sentenceResult = ref<'correct' | 'wrong' | ''>('')
 const createInput = ref('')
 const createResult = ref<'correct' | 'wrong' | ''>('')
 
+const rootAffixSelected = ref<number | null>(null)
+const rootAffixResult = ref<'correct' | 'wrong' | ''>('')
+
 const wordId = computed(() => route.params.id as string)
-const word = computed<WordEntry | undefined>(() => getWordById(wordId.value))
+const word = ref<WordEntry | undefined>(undefined)
+const wordLoading = ref(true)
+const wordAnalysis = ref<WordAnalysis | null>(null)
+const wordEmoji = computed(() => word.value ? getWordEmoji(word.value.word) : '')
+const memoryTip = ref<string>('')
+
+async function loadWord() {
+  wordLoading.value = true
+  try {
+    const fromStore = vocabularyStore.getWordById(wordId.value)
+    if (fromStore) {
+      word.value = fromStore
+    } else {
+      word.value = await getWordById(wordId.value)
+    }
+    if (word.value) {
+      const analysis = await analyzeWord(word.value.word)
+      wordAnalysis.value = analysis
+      memoryTip.value = analysis ? generateMemoryTip(word.value.word, analysis) : ''
+    }
+  } finally {
+    wordLoading.value = false
+  }
+}
 
 const currentStageIndex = computed(() =>
   stages.findIndex((s) => s.key === currentStage.value)
@@ -396,37 +513,69 @@ const currentStageIndex = computed(() =>
 const currentMastery = computed(() => vocabularyStore.mastery[wordId.value])
 const currentLevel = computed(() => currentMastery.value?.level ?? 0)
 
-const sceneEmoji = computed(() => {
-  const w = word.value?.word.toLowerCase() ?? ''
-  const map: Record<string, string> = {
-    family: '👨‍👩‍👧', mother: '👩', mom: '👩', father: '👨', dad: '👨',
-    brother: '👦', sister: '👧', son: '👦', daughter: '👧',
-    baby: '👶', child: '🧒', kid: '🧒', parent: '👨‍👩', grand: '👴',
-    hello: '👋', hi: '👋', good: '👍', morning: '🌅', night: '🌙',
-    day: '☀️', week: '📅', year: '📆', time: '⏰',
-    apple: '🍎', banana: '🍌', food: '🍽', rice: '🍚', bread: '🍞',
-    water: '💧', milk: '🥛', egg: '🥚', cake: '🍰', drink: '🥤',
-    school: '🏫', book: '📖', read: '📖', pen: '🖊', pencil: '✏️',
-    teacher: '👩‍🏫', student: '🧑‍🎓', class: '🏫', lesson: '📝',
-    run: '🏃', walk: '🚶', play: '⚽', ball: '⚽', game: '🎮',
-    swim: '🏊', dance: '💃', sing: '🎤', music: '🎵',
-    cat: '🐱', dog: '🐶', bird: '🐦', fish: '🐟', animal: '🐾',
-    house: '🏠', home: '🏠', room: '🚪', door: '🚪', window: '🪟',
-    car: '🚗', bus: '🚌', bike: '🚲', train: '🚆', plane: '✈️',
-    sun: '☀️', moon: '🌙', star: '⭐', rain: '🌧', snow: '❄️',
-    wind: '🌬', cloud: '☁️', hot: '🔥', cold: '❄️', warm: '🌤',
-    happy: '😊', sad: '😢', love: '❤️', like: '👍',
-    big: '🔆', small: '🔅', new: '🆕', old: '👴',
-    red: '🔴', blue: '🔵', green: '🟢', yellow: '🟡', white: '⚪', black: '⚫',
-    one: '1️⃣', two: '2️⃣', three: '3️⃣', four: '4️⃣', five: '5️⃣',
-    six: '6️⃣', seven: '7️⃣', eight: '8️⃣', nine: '9️⃣', ten: '🔟'
+const rootAffixExercise = computed(() => {
+  if (!wordAnalysis.value || !word.value) return { question: '', options: [], answer: '' }
+
+  const analysis = wordAnalysis.value
+  const parts: { type: string; symbol: string; meaning: string }[] = []
+
+  if (analysis.prefix) {
+    parts.push({ type: '前缀', symbol: analysis.prefix.symbol, meaning: analysis.prefix.meaning })
   }
-  if (map[w]) return map[w]
-  for (const key of Object.keys(map)) {
-    if (w.includes(key)) return map[key]
+  if (analysis.root) {
+    parts.push({ type: '词根', symbol: analysis.root.symbol, meaning: analysis.root.meaning })
   }
-  return '✨'
+  if (analysis.suffix) {
+    parts.push({ type: '后缀', symbol: analysis.suffix.symbol, meaning: analysis.suffix.meaning })
+  }
+
+  if (parts.length === 0) return { question: '', options: [], answer: '' }
+
+  const randomPart = parts[Math.floor(Math.random() * parts.length)]
+  const wrongOptions = generateWrongOptions(randomPart.meaning)
+  const options = shuffle([randomPart.meaning, ...wrongOptions])
+
+  return {
+    question: `单词 "${word.value.word}" 中的${randomPart.type} "${randomPart.symbol}" 是什么意思？`,
+    options,
+    answer: randomPart.meaning
+  }
 })
+
+const isApplyStageComplete = computed(() => {
+  const hasRootAffixExercise = wordAnalysis.value !== null
+  const rootAffixComplete = !hasRootAffixExercise || rootAffixResult.value === 'correct'
+  return fillResult.value === 'correct' && sentenceResult.value === 'correct' && rootAffixComplete
+})
+
+function generateWrongOptions(correctMeaning: string): string[] {
+  const allMeanings = [
+    '不，非，相反',
+    '再，重新，回',
+    '分离，否定',
+    '在...之前',
+    '错误地',
+    '使成为，进入',
+    '向外，超过',
+    '向下，减少',
+    '向上，增加',
+    '之间，相互',
+    '一起，共同',
+    '穿过，通过',
+    '离开，远离',
+    '前面，向前',
+    '后面，向后',
+    '能够，可以',
+    '充满，完全',
+    '自由，释放',
+    '真实，真正',
+    '美丽，好看'
+  ]
+  return allMeanings
+    .filter((m) => m !== correctMeaning)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3)
+}
 
 const fillExercise = computed(() => {
   if (!word.value) return { question: '', options: [], answer: '' }
@@ -458,11 +607,11 @@ const scoreColor = computed(() => {
 
 const scoreComment = computed(() => {
   const v = lastScore.value?.overall ?? 0
-  if (v >= 90) return '🏆 发音大师！'
-  if (v >= 80) return '👍 非常棒！'
-  if (v >= 65) return '🙂 继续努力！'
-  if (v >= 50) return '🔁 再听一遍试试？'
-  return '💪 别灰心，慢慢来！'
+  if (v >= 90) return '发音优秀！'
+  if (v >= 80) return '很棒！'
+  if (v >= 65) return '继续努力！'
+  if (v >= 50) return '再听一遍试试？'
+  return '别灰心，慢慢来！'
 })
 
 function shuffle<T>(arr: T[]): T[] {
@@ -493,8 +642,9 @@ watch(wordId, (id) => {
   }
 })
 
-onMounted(() => {
+onMounted(async () => {
   if (wordId.value) vocabularyStore.selectWord(wordId.value)
+  await loadWord()
 })
 
 onUnmounted(() => {
@@ -510,6 +660,8 @@ function resetAllState() {
   fillResult.value = ''
   sentenceInput.value = ''
   sentenceResult.value = ''
+  rootAffixSelected.value = null
+  rootAffixResult.value = ''
   createInput.value = ''
   createResult.value = ''
   stageStates.value = {
@@ -531,11 +683,6 @@ function playSentence(en: string, idx: number) {
   setTimeout(() => {
     if (activeSentence.value === idx) activeSentence.value = null
   }, 3000)
-}
-
-function highlightWord(en: string): string {
-  if (!word.value) return en
-  return en
 }
 
 function getPosName(pos: string): string {
@@ -593,6 +740,14 @@ function selectFill(i: number) {
   fillResult.value = correct ? 'correct' : 'wrong'
 }
 
+function selectRootAffix(i: number) {
+  if (rootAffixResult.value) return
+  rootAffixSelected.value = i
+  const chosen = rootAffixExercise.value.options[i]
+  const correct = chosen === rootAffixExercise.value.answer
+  rootAffixResult.value = correct ? 'correct' : 'wrong'
+}
+
 function checkSentence() {
   const txt = sentenceInput.value.trim()
   if (!word.value) return
@@ -625,7 +780,7 @@ function markMastered() {
 }
 
 function goNext() {
-  const words = vocabularyStore.words.length ? vocabularyStore.words : (word.value ? [word.value] : [])
+  const words = vocabularyStore.words.length ? vocabularyStore.words : word.value ? [word.value] : []
   const idx = words.findIndex((w) => w.id === wordId.value)
   const nextIdx = idx < 0 ? 0 : (idx + 1) % words.length
   if (words[nextIdx]) {
@@ -642,7 +797,6 @@ function nextStage() {
     const nextKey = stages[idx + 1].key
     stageStates.value[nextKey].visited = true
     currentStage.value = nextKey
-    // 进入某步后，若有可直接完成的内容，记录掌握度
     if (nextKey === 'imitate' || nextKey === 'create') {
       vocabularyStore.reviewWord(wordId.value, true, lastScore.value?.overall)
     }
@@ -662,23 +816,52 @@ function jumpToStage(key: StageKey) {
   padding: 16px 16px 48px;
 }
 
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 16px;
+  color: var(--text-secondary);
+}
+
+.loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--bg-tertiary);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .detail-header {
   display: flex;
   gap: 12px;
   align-items: flex-start;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
 }
 
 .back-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  transition: background var(--anim-fast) ease;
+  white-space: nowrap;
+}
+
+.back-btn:hover {
   background: var(--bg-secondary);
-  font-size: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--text);
 }
 
 .header-info {
@@ -686,12 +869,63 @@ function jumpToStage(key: StageKey) {
   min-width: 0;
 }
 
-.word-title {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--accent);
+.word-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 6px;
-  word-break: break-word;
+}
+
+.word-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.word-meta-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pos-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.grade-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--primary);
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
+.difficulty-indicator {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.diff-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+}
+
+.diff-dot.filled {
+  background: var(--warning);
 }
 
 .phonetics-row {
@@ -702,16 +936,32 @@ function jumpToStage(key: StageKey) {
 }
 
 .phonetic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--bg-secondary);
   font-size: 13px;
+  color: var(--text-secondary);
+  transition: all var(--anim-fast) ease;
 }
 
-.difficulty {
-  color: #fbbf24;
-  font-size: 13px;
-  letter-spacing: 2px;
+.phonetic-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text);
+}
+
+.accent-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.phonetic-text {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  color: var(--text);
 }
 
 .steps-nav {
@@ -724,36 +974,34 @@ function jumpToStage(key: StageKey) {
 .step-nav-item {
   background: var(--bg-primary);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 8px;
+  border-radius: var(--radius-lg);
+  padding: 12px 8px;
   text-align: center;
   font-size: 12px;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--anim-fast) ease;
 }
 
 .step-nav-item:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .step-nav-item.active {
-  background: var(--accent);
+  background: var(--primary);
   color: #fff;
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  border-color: var(--primary);
 }
 
 .step-nav-item.completed:not(.active) {
-  border-color: #10b981;
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.08);
+  border-color: var(--success);
+  color: var(--success);
+  background: rgba(22, 163, 74, 0.05);
 }
 
 .step-nav-item.pending:not(.active) {
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .step-index {
@@ -762,18 +1010,26 @@ function jumpToStage(key: StageKey) {
   height: 22px;
   line-height: 22px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  font-weight: 700;
-  margin-bottom: 4px;
+  background: var(--bg-tertiary);
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 .step-nav-item.active .step-index {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.step-nav-item.completed:not(.active) .step-index {
+  background: rgba(22, 163, 74, 0.15);
+  color: var(--success);
 }
 
 .step-label {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   margin-bottom: 2px;
 }
@@ -781,8 +1037,8 @@ function jumpToStage(key: StageKey) {
 .step-question {
   display: block;
   font-size: 11px;
-  opacity: 0.7;
-  line-height: 1.3;
+  opacity: 0.8;
+  line-height: 1.4;
 }
 
 .stage-content-wrap {
@@ -792,38 +1048,49 @@ function jumpToStage(key: StageKey) {
 .stage-card {
   background: var(--bg-primary);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 24px 20px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-header {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   text-align: center;
 }
 
 .stage-badge {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
   font-weight: 600;
   color: #fff;
   margin-bottom: 8px;
+  letter-spacing: 0.05em;
 }
 
-.stage-1 { background: #f59e0b; }
-.stage-2 { background: #10b981; }
-.stage-3 { background: #3b82f6; }
-.stage-4 { background: #8b5cf6; }
-.stage-5 { background: #ec4899; }
+.stage-1 {
+  background: var(--warning);
+}
+.stage-2 {
+  background: var(--success);
+}
+.stage-3 {
+  background: var(--primary);
+}
+.stage-4 {
+  background: #7c3aed;
+}
+.stage-5 {
+  background: #db2777;
+}
 
 .stage-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 4px;
-  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--text);
 }
 
 .stage-question-text {
@@ -832,93 +1099,100 @@ function jumpToStage(key: StageKey) {
   margin: 0;
 }
 
-.scene-image {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(139, 92, 246, 0.12));
-  border-radius: 16px;
-  padding: 32px 20px;
+.scene-panel {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   cursor: pointer;
-  transition: transform 0.15s;
+  transition: background var(--anim-fast) ease;
+  border: 1px dashed var(--border);
 }
 
-.scene-image:hover { transform: translateY(-2px); }
-
-.scene-emoji {
-  display: block;
-  font-size: 72px;
-  line-height: 1;
-  margin-bottom: 8px;
+.scene-panel:hover {
+  background: var(--bg-tertiary);
 }
 
 .scene-word {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   font-size: 36px;
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--text);
   margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.scene-emoji {
+  font-size: 56px;
+  line-height: 1;
 }
 
 .scene-play-hint {
   display: block;
-  font-size: 13px;
-  color: var(--text-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .scene-sentences {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .scene-sentence-item {
-  padding: 14px;
+  padding: 12px 14px;
   background: var(--bg-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius);
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 0.2s;
+  transition: all var(--anim-fast) ease;
 }
 
 .scene-sentence-item:hover {
-  border-color: var(--accent);
+  border-color: var(--border);
 }
 
 .scene-sentence-item.active {
-  background: rgba(59, 130, 246, 0.08);
-  border-color: #3b82f6;
+  background: rgba(37, 99, 235, 0.05);
+  border-color: var(--primary);
 }
 
 .sentence-en {
-  font-size: 15px;
+  font-size: 14px;
   margin-bottom: 4px;
-  line-height: 1.5;
-  color: var(--text-primary);
+  line-height: 1.6;
+  color: var(--text);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.sentence-play {
-  display: inline-block;
-  color: var(--accent);
-  margin-right: 6px;
-  font-size: 12px;
+.sentence-en svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 5px;
 }
 
 .sentence-zh {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.5;
-  padding-left: 18px;
+  padding-left: 20px;
 }
 
 .meaning-block {
   background: var(--bg-secondary);
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: var(--radius);
+  padding: 14px 16px;
   margin-bottom: 16px;
 }
 
-.part-of-speech-row {
+.def-main {
   display: flex;
   gap: 12px;
   align-items: baseline;
@@ -927,18 +1201,19 @@ function jumpToStage(key: StageKey) {
 }
 
 .pos-chip {
-  padding: 3px 10px;
-  background: var(--accent);
+  padding: 2px 10px;
+  background: var(--primary);
   color: #fff;
-  border-radius: 6px;
+  border-radius: var(--radius);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  flex-shrink: 0;
 }
 
 .def-cn {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .def-en {
@@ -949,40 +1224,178 @@ function jumpToStage(key: StageKey) {
 }
 
 .block-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   margin-bottom: 10px;
-  color: var(--text-primary);
+  color: var(--text);
 }
 
-.root-block, .collocation-block, .synonym-block {
-  background: rgba(139, 92, 246, 0.05);
-  border-radius: 10px;
-  padding: 14px;
+.root-block {
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  padding: 14px 16px;
   margin-bottom: 14px;
 }
 
-.root-chips {
+.root-visual {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 0;
   flex-wrap: wrap;
 }
 
-.chip {
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 13px;
+.root-parts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.part-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  min-width: 80px;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+}
+
+.part-item.prefix {
+  border-color: rgba(217, 119, 6, 0.3);
+  background: rgba(217, 119, 6, 0.05);
+}
+
+.part-item.root {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: rgba(22, 163, 74, 0.05);
+}
+
+.part-item.suffix {
+  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.part-symbol {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+
+.part-item.prefix .part-symbol {
+  color: var(--warning);
+}
+.part-item.root .part-symbol {
+  color: var(--success);
+}
+.part-item.suffix .part-symbol {
+  color: var(--primary);
+}
+
+.part-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
   font-weight: 500;
 }
 
-.chip.prefix { background: rgba(245, 158, 11, 0.15); color: #b45309; }
-.chip.root { background: rgba(16, 185, 129, 0.15); color: #047857; }
-.chip.suffix { background: rgba(59, 130, 246, 0.15); color: #1d4ed8; }
-
-.root-meaning {
-  margin: 8px 0 0;
-  font-size: 14px;
+.part-meaning {
+  font-size: 12px;
   color: var(--text-secondary);
+  margin-top: 2px;
+  text-align: center;
+}
+
+.root-equals {
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--text-muted);
+  padding: 0 8px;
+}
+
+.root-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--bg-primary);
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+}
+
+.result-word {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.result-meaning {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.root-memory-tip {
+  padding: 10px 12px;
+  background: rgba(217, 119, 6, 0.05);
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 12px;
+  color: var(--text);
+  border: 1px solid rgba(217, 119, 6, 0.15);
+  display: flex;
+  gap: 8px;
+}
+
+.tip-head {
+  font-weight: 600;
+  color: var(--warning);
+  flex-shrink: 0;
+}
+
+.tip-content {
+  color: var(--text);
+}
+
+.root-related {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.related-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+
+.related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.related-item {
+  padding: 4px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.collocation-block,
+.synonym-block {
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
 }
 
 .collocation-list {
@@ -992,16 +1405,16 @@ function jumpToStage(key: StageKey) {
 }
 
 .collocation-item {
-  padding: 6px 14px;
+  padding: 4px 10px;
   background: var(--bg-primary);
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-size: 13px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   border: 1px solid var(--border);
 }
 
 .synonym-block {
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(22, 163, 74, 0.05);
 }
 
 .syn-row {
@@ -1012,120 +1425,151 @@ function jumpToStage(key: StageKey) {
   margin-bottom: 6px;
 }
 
-.syn-row:last-child { margin-bottom: 0; }
+.syn-row:last-child {
+  margin-bottom: 0;
+}
 
 .syn-label {
   font-size: 13px;
   color: var(--text-secondary);
   font-weight: 500;
+  min-width: 60px;
 }
 
-.syn-chip, .ant-chip {
-  padding: 3px 10px;
-  border-radius: 6px;
+.syn-chip,
+.ant-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius);
   font-size: 12px;
+  background: var(--bg-primary);
 }
 
-.syn-chip { background: rgba(16, 185, 129, 0.15); color: #047857; }
-.ant-chip { background: rgba(239, 68, 68, 0.15); color: #b91c1c; }
-
-.tip-block.memory {
-  padding: 14px;
-  background: rgba(245, 158, 11, 0.08);
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 14px;
+.syn-chip {
+  color: var(--success);
+  border: 1px solid rgba(22, 163, 74, 0.2);
 }
 
+.ant-chip {
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.05);
+}
+
+/* 模仿阶段 */
 .imit-practice-row {
   display: flex;
   gap: 10px;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .imit-listen-btn {
   padding: 10px 18px;
-  border-radius: 20px;
-  background: rgba(59, 130, 246, 0.1);
-  color: #1d4ed8;
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--primary);
   font-size: 14px;
-  font-weight: 600;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  font-weight: 500;
+  border: 1px solid var(--border);
+  transition: all var(--anim-fast) ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.imit-listen-btn:hover {
+  background: rgba(37, 99, 235, 0.05);
+  border-color: var(--primary);
 }
 
 .imit-listen-btn.slow {
-  background: rgba(139, 92, 246, 0.1);
-  color: #6d28d9;
-  border-color: rgba(139, 92, 246, 0.3);
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.05);
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+.imit-listen-btn.slow:hover {
+  background: rgba(124, 58, 237, 0.1);
 }
 
 .imit-target-row {
   text-align: center;
-  padding: 18px;
+  padding: 20px;
   background: var(--bg-secondary);
-  border-radius: 12px;
+  border-radius: var(--radius);
   margin-bottom: 18px;
 }
 
 .imit-target-word {
   display: block;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text);
   margin-bottom: 4px;
-  letter-spacing: 1px;
+  letter-spacing: -0.01em;
 }
 
 .imit-target-phonetic {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
   color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
 .record-btn {
   display: block;
   width: 100%;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--accent);
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--primary);
   color: #fff;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 500;
   margin-bottom: 16px;
+  transition: background var(--anim-fast) ease;
+}
+
+.record-btn:hover:not(:disabled) {
+  background: var(--primary-dark);
 }
 
 .record-btn:disabled {
-  background: #9ca3af;
+  background: var(--text-muted);
   cursor: not-allowed;
 }
 
 .record-btn.recording {
-  background: #ef4444;
-  animation: pulse 1.5s infinite;
+  background: #dc2626;
+  animation: pulse-soft 1.5s ease-in-out infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(0.98); }
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
 }
 
 .transcript-box {
-  padding: 12px;
+  padding: 12px 14px;
   background: var(--bg-secondary);
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 16px;
   font-size: 14px;
-  color: var(--text-primary);
+  color: var(--text);
   word-break: break-word;
+}
+
+.transcript-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 4px;
 }
 
 .score-box {
   padding: 18px;
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(139, 92, 246, 0.05));
-  border-radius: 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
   margin-bottom: 16px;
 }
 
@@ -1139,29 +1583,29 @@ function jumpToStage(key: StageKey) {
 }
 
 .score-value {
-  font-size: 60px;
-  font-weight: 800;
+  font-size: 48px;
+  font-weight: 700;
   line-height: 1;
 }
 
-.score-value.color-excellent { color: #10b981; }
-.score-value.color-good { color: #3b82f6; }
-.score-value.color-ok { color: #f59e0b; }
-.score-value.color-low { color: #ef4444; }
+.score-value.color-excellent { color: var(--success); }
+.score-value.color-good { color: var(--primary); }
+.score-value.color-ok { color: var(--warning); }
+.score-value.color-low { color: #dc2626; }
 
 .score-label {
-  font-size: 18px;
-  color: var(--text-secondary);
+  font-size: 14px;
+  color: var(--text-muted);
 }
 
 .score-tag {
   padding: 4px 12px;
-  background: #fff;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  background: var(--bg-primary);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
 }
 
 .score-bars {
@@ -1178,32 +1622,32 @@ function jumpToStage(key: StageKey) {
 
 .bar-label {
   width: 64px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
 .bar-bg {
   flex: 1;
-  height: 10px;
-  background: var(--bg-primary);
-  border-radius: 6px;
+  height: 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
   overflow: hidden;
-  border: 1px solid var(--border);
 }
 
 .bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #8b5cf6);
-  transition: width 0.5s ease;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
 }
 
 .bar-value {
   width: 32px;
-  font-size: 13px;
+  font-size: 12px;
   text-align: right;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .mispronounce-block {
@@ -1213,125 +1657,146 @@ function jumpToStage(key: StageKey) {
 }
 
 .mispronounce-title {
-  font-size: 14px;
+  font-size: 13px;
   margin: 0 0 8px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .mispronounce-row {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  padding: 6px 0;
+  padding: 4px 0;
   font-size: 13px;
   flex-wrap: wrap;
 }
 
 .mw-word {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .mw-type {
   padding: 2px 8px;
-  background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
-  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  border-radius: var(--radius);
   font-size: 12px;
 }
 
 .mw-actual {
   color: var(--text-secondary);
+  font-size: 12px;
 }
 
 .phonetic-tip-block {
-  padding: 14px;
-  background: rgba(59, 130, 246, 0.08);
-  border-radius: 10px;
+  padding: 12px 14px;
+  background: rgba(37, 99, 235, 0.05);
+  border-radius: var(--radius);
   font-size: 13px;
   line-height: 1.6;
   margin-top: 10px;
+  color: var(--text);
+  display: flex;
+  gap: 8px;
+  border: 1px solid rgba(37, 99, 235, 0.15);
 }
 
+/* 练习 */
 .exercise-section {
   padding: 16px;
   background: var(--bg-secondary);
-  border-radius: 10px;
-  margin-bottom: 16px;
+  border-radius: var(--radius);
+  margin-bottom: 14px;
 }
 
 .exercise-title {
   font-size: 15px;
-  margin: 0 0 10px;
   font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--text);
 }
 
-.fill-question {
-  font-size: 16px;
-  color: var(--text-primary);
+.fill-question,
+.root-question {
+  font-size: 14px;
+  color: var(--text);
   margin-bottom: 12px;
   line-height: 1.6;
   font-weight: 500;
+}
+
+.root-question {
+  color: var(--text);
 }
 
 .fill-options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
 .fill-option-btn {
-  padding: 12px;
+  padding: 10px 12px;
   background: var(--bg-primary);
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  font-size: 15px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--text);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all var(--anim-fast) ease;
 }
 
 .fill-option-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .fill-option-btn.selected {
-  border-color: var(--accent);
-  background: rgba(79, 70, 229, 0.08);
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.05);
 }
 
 .fill-option-btn.correct {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
+  border-color: var(--success);
+  background: rgba(22, 163, 74, 0.08);
+  color: var(--success);
 }
 
 .fill-option-btn.wrong {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
 }
 
 .write-hint {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
   margin-bottom: 10px;
 }
 
 .sentence-textarea {
   width: 100%;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 15px;
+  color: var(--text);
+  font-size: 14px;
   font-family: inherit;
   resize: vertical;
   margin-bottom: 12px;
+  outline: none;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+  line-height: 1.6;
+}
+
+.sentence-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .spell-actions {
@@ -1341,86 +1806,109 @@ function jumpToStage(key: StageKey) {
   margin-bottom: 6px;
 }
 
-.primary-btn, .secondary-btn {
-  padding: 10px 22px;
-  border-radius: 10px;
+.primary-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  transition: background var(--anim-fast) ease;
 }
 
-.primary-btn {
-  background: var(--accent);
-  color: #fff;
+.primary-btn:hover {
+  background: var(--primary-dark);
 }
 
 .secondary-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius);
   background: var(--bg-primary);
   color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
   border: 1px solid var(--border);
+  transition: all var(--anim-fast) ease;
 }
 
-.primary-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.secondary-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text);
 }
 
 .result {
   text-align: center;
   margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
 }
 
-.result.success { color: #10b981; }
-.result.error { color: #ef4444; }
+.result.success {
+  color: var(--success);
+  font-weight: 500;
+}
 
+.result.error {
+  color: #dc2626;
+}
+
+/* 创造阶段 */
 .create-idea-block {
-  padding: 16px;
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(139, 92, 246, 0.08));
-  border-radius: 12px;
-  margin-bottom: 14px;
-  line-height: 1.7;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
 }
 
 .create-hint {
-  font-size: 14px;
-  margin: 0 0 8px;
-  color: var(--text-primary);
+  font-size: 13px;
+  color: var(--text);
+  margin: 0 0 6px;
+  line-height: 1.6;
 }
 
 .create-example {
   font-size: 13px;
   color: var(--text-secondary);
   margin: 0;
+  font-style: italic;
 }
 
 .create-textarea {
   width: 100%;
-  padding: 14px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 15px;
+  color: var(--text);
+  font-size: 14px;
   font-family: inherit;
   resize: vertical;
   margin-bottom: 12px;
+  outline: none;
+  transition: border-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+  line-height: 1.6;
+}
+
+.create-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .create-actions {
   display: flex;
   gap: 10px;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
+/* 进度动作 */
 .stage-progress-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 16px;
   padding-top: 16px;
+  margin-top: 16px;
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
@@ -1431,129 +1919,148 @@ function jumpToStage(key: StageKey) {
 }
 
 .next-stage-btn {
-  padding: 10px 20px;
-  border-radius: 10px;
-  background: var(--accent);
+  padding: 8px 18px;
+  background: var(--primary);
   color: #fff;
+  border-radius: var(--radius);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
+  transition: all var(--anim-fast) ease;
+}
+
+.next-stage-btn:hover:not(:disabled) {
+  background: var(--primary-dark);
 }
 
 .next-stage-btn:disabled {
-  opacity: 0.45;
+  background: var(--text-muted);
   cursor: not-allowed;
-  background: #9ca3af;
 }
 
 .stage-progress-actions.final {
-  background: transparent;
-  border-top: 1px solid var(--border);
-}
-
-.master-btn, .next-btn {
-  flex: 1;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
+  justify-content: center;
+  gap: 12px;
 }
 
 .master-btn {
-  background: #10b981;
+  padding: 10px 24px;
+  background: var(--success);
   color: #fff;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--anim-fast) ease;
+}
+
+.master-btn:hover:not(:disabled) {
+  background: #15803d;
 }
 
 .master-btn:disabled {
-  opacity: 0.45;
-  background: #9ca3af;
+  background: var(--text-muted);
   cursor: not-allowed;
 }
 
 .next-btn {
-  background: var(--accent);
-  color: #fff;
+  padding: 10px 24px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  transition: all var(--anim-fast) ease;
 }
 
+.next-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-strong);
+}
+
+/* 文化小知识 */
 .cultural-section {
-  margin: 20px 0 10px;
+  margin-top: 16px;
 }
 
 .cultural-card {
-  padding: 16px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.08));
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-primary);
+  padding: 14px 16px;
+  background: rgba(124, 58, 237, 0.05);
+  border-radius: var(--radius);
+  border: 1px solid rgba(124, 58, 237, 0.15);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  display: flex;
+  gap: 10px;
 }
 
+.cultural-card strong {
+  color: #7c3aed;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* 掌握度 */
 .mastery-section {
-  margin-top: 22px;
-  padding: 18px 16px;
+  padding: 16px;
   background: var(--bg-primary);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  text-align: center;
+  margin-top: 16px;
 }
 
 .mastery-stars {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
-.star {
-  font-size: 22px;
-  color: #d1d5db;
+.mastery-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
 }
 
-.star.filled {
-  color: #fbbf24;
+.mastery-dot.filled {
+  background: var(--success);
 }
 
 .level-text {
-  margin-left: 8px;
+  font-size: 13px;
   color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .mastery-meta {
   display: flex;
-  justify-content: center;
   gap: 16px;
-  font-size: 13px;
-  color: var(--text-secondary);
   flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .empty-state {
   text-align: center;
-  padding: 80px 20px;
+  padding: 60px 20px;
   color: var(--text-secondary);
+  font-size: 14px;
 }
 
-.empty-state .btn {
-  margin-top: 16px;
-  padding: 10px 24px;
-  background: var(--accent);
-  color: #fff;
-  border-radius: 8px;
+.empty-state p {
+  margin-bottom: 16px;
 }
 
-@media (max-width: 640px) {
-  .word-title { font-size: 26px; }
-  .scene-word { font-size: 28px; }
-  .scene-emoji { font-size: 56px; }
-  .stage-title { font-size: 18px; }
-  .imit-target-word { font-size: 30px; }
-  .score-value { font-size: 44px; }
+.empty-state .btn-primary {
+  display: inline-block;
+  padding: 10px 20px;
+}
 
+/* 响应式 */
+@media (max-width: 768px) {
   .steps-nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
   }
 
@@ -1561,22 +2068,32 @@ function jumpToStage(key: StageKey) {
     padding: 8px 4px;
   }
 
-  .step-label { font-size: 12px; }
+  .step-label {
+    font-size: 11px;
+  }
+
   .step-question {
     display: none;
   }
 
-  .stage-card {
-    padding: 18px 14px;
+  .word-title {
+    font-size: 22px;
+  }
+
+  .stage-title {
+    font-size: 17px;
+  }
+
+  .scene-word {
+    font-size: 28px;
   }
 
   .fill-options {
     grid-template-columns: 1fr;
   }
 
-  .mastery-meta {
-    gap: 10px;
-    font-size: 12px;
+  .root-visual {
+    gap: 8px;
   }
 }
 </style>

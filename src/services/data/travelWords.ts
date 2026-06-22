@@ -49,7 +49,7 @@ function word(
   }
 }
 
-export const TRAVEL_WORDS: WordEntry[] = [
+export const WORDS: WordEntry[] = [
   word(
     'travel-1',
     'airport',

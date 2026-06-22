@@ -304,8 +304,8 @@ function prevQuestion() {
   }
 }
 
-function regenerateQuestions() {
-  const words = getAllWords()
+async function regenerateQuestions() {
+  const words = await getAllWords()
   if (mode.value === 'word') {
     questions.value = buildWordQuestions(words)
   } else if (mode.value === 'dictation') {

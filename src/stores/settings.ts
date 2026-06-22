@@ -48,7 +48,7 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   function toggleTheme() {
-    const order: UserSettings['theme'][] = ['light', 'dark', 'auto']
+    const order: UserSettings['theme'][] = ['light', 'dark', 'sunset', 'night', 'rainbow', 'auto']
     const idx = order.indexOf(settings.value.theme)
     settings.value.theme = order[(idx + 1) % order.length]
   }
