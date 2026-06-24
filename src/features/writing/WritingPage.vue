@@ -3,13 +3,14 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { getAllWords } from '@/services/wordService'
 import { useAchievementStore } from '@/stores/achievement'
 import type { WordEntry } from '@/types'
+import { getEssaysByGrade, type SampleEssay } from './data/sampleEssays'
 
 const achievement = useAchievementStore()
 
 // -------------------------
 // Top Tab
 // -------------------------
-type TabKey = 'builder' | 'guide' | 'checker'
+type TabKey = 'builder' | 'guide' | 'checker' | 'essays'
 const activeTab = ref<TabKey>('builder')
 
 // -------------------------
@@ -45,6 +46,34 @@ const showArrangeAnswer = ref(false)
 const clozeBlanks = ref<{ word: string; user: string; index: number }[]>([])
 const clozeAnswer = ref('')
 const clozeReveal = ref(false)
+
+// -------------------------
+// Sample Essays
+// -------------------------
+const selectedGrade = ref(3)
+const selectedEssayType = ref<SampleEssay['type'] | 'all'>('all')
+const selectedEssay = ref<SampleEssay | null>(null)
+const showEssayDetail = ref(false)
+
+const filteredEssays = computed(() => {
+  let essays = getEssaysByGrade(selectedGrade.value)
+  if (selectedEssayType.value !== 'all') {
+    essays = essays.filter(e => e.type === selectedEssayType.value)
+  }
+  return essays
+})
+
+const essayTypes = ['all', '书信', '日记', '议论文', '说明文', '看图写话', '记叙文', '演讲稿'] as const
+
+function openEssayDetail(essay: SampleEssay) {
+  selectedEssay.value = essay
+  showEssayDetail.value = true
+}
+
+function closeEssayDetail() {
+  showEssayDetail.value = false
+  selectedEssay.value = null
+}
 
 function pickRandom<T>(arr: T[], n: number): T[] {
   const copy = arr.slice()
@@ -649,6 +678,13 @@ const levelDisplay = computed(() => achievement.level)
           📚 写作指导
         </button>
         <button
+          @click="activeTab = 'essays'"
+          class="flex-1 px-4 py-3 text-sm font-semibold transition-all"
+          :class="activeTab === 'essays' ? 'text-amber-700 bg-amber-50 border-b-2 border-amber-500' : 'text-slate-600 hover:bg-slate-50'"
+        >
+          🏆 满分范文
+        </button>
+        <button
           @click="activeTab = 'checker'"
           class="flex-1 px-4 py-3 text-sm font-semibold transition-all"
           :class="activeTab === 'checker' ? 'text-emerald-700 bg-emerald-50 border-b-2 border-emerald-500' : 'text-slate-600 hover:bg-slate-50'"
@@ -948,6 +984,75 @@ const levelDisplay = computed(() => achievement.level)
         </div>
       </div>
 
+      <!-- ===================== Sample Essays ===================== -->
+      <div v-if="activeTab === 'essays'" class="p-4 md:p-6">
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 mb-4">
+          <h3 class="text-lg font-bold text-slate-800 mb-2">📚 满分范文库</h3>
+          <p class="text-sm text-slate-600">精选各年级满分作文，附带详细讲解和语法分析</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-700">年级：</span>
+            <select
+              v-model="selectedGrade"
+              class="px-3 py-2 border-2 border-slate-200 rounded-lg text-sm focus:border-amber-400 focus:outline-none"
+            >
+              <option :value="1">一年级</option>
+              <option :value="2">二年级</option>
+              <option :value="3">三年级</option>
+              <option :value="4">四年级</option>
+              <option :value="5">五年级</option>
+              <option :value="6">六年级</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-700">类型：</span>
+            <select
+              v-model="selectedEssayType"
+              class="px-3 py-2 border-2 border-slate-200 rounded-lg text-sm focus:border-amber-400 focus:outline-none"
+            >
+              <option v-for="type in essayTypes" :key="type" :value="type">
+                {{ type === 'all' ? '全部类型' : type }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Essay List -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            v-for="essay in filteredEssays"
+            :key="essay.id"
+            @click="openEssayDetail(essay)"
+            class="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:shadow-md hover:border-amber-300 transition-all"
+          >
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs rounded-full">{{ essay.type }}</span>
+                <h4 class="font-bold text-slate-800 mt-1">{{ essay.title }}</h4>
+                <p class="text-xs text-slate-500 italic">{{ essay.titleEN }}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl">🏆</span>
+                <p class="text-xs text-green-600 font-bold">{{ essay.score }}分</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 line-clamp-2">{{ essay.content.slice(0, 80) }}...</p>
+            <div class="flex items-center gap-2 mt-3">
+              <span class="text-xs text-slate-500">{{ essay.wordCount }}词</span>
+              <span class="text-xs text-slate-400">|</span>
+              <span class="text-xs text-amber-600">点击查看详情 →</span>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="filteredEssays.length === 0" class="text-center py-8 text-slate-500">
+          <p>暂无该类型的范文</p>
+        </div>
+      </div>
+
       <!-- ===================== Checker ===================== -->
       <div v-if="activeTab === 'checker'" class="p-4 md:p-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1069,4 +1174,115 @@ const levelDisplay = computed(() => achievement.level)
       💡 写作是一个过程：多读 → 多写 → 多改 → 多练。加油！
     </footer>
   </div>
+
+  <!-- Essay Detail Modal -->
+  <Teleport to="body">
+    <div
+      v-if="showEssayDetail && selectedEssay"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      @click.self="closeEssayDetail"
+    >
+      <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 rounded-t-2xl">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2 py-1 bg-white/20 rounded-full text-xs">{{ selectedEssay.type }}</span>
+              <h3 class="text-xl font-bold mt-2">{{ selectedEssay.title }}</h3>
+              <p class="text-sm text-white/80 italic">{{ selectedEssay.titleEN }}</p>
+            </div>
+            <button
+              @click="closeEssayDetail"
+              class="w-8 h-8 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30"
+            >
+              ✕
+            </button>
+          </div>
+          <div class="flex items-center gap-4 mt-3">
+            <span class="text-2xl">🏆</span>
+            <span class="text-3xl font-bold">{{ selectedEssay.score }}分</span>
+            <span class="text-sm">|</span>
+            <span class="text-sm">{{ selectedEssay.wordCount }}词</span>
+            <span class="text-sm">|</span>
+            <span class="text-sm">第{{ selectedEssay.grade }}年级</span>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-4 space-y-4">
+          <!-- Original Essay -->
+          <div class="bg-slate-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-slate-700 mb-2">📖 英文原文</h4>
+            <pre class="whitespace-pre-wrap text-sm text-slate-800 leading-relaxed font-sans">{{ selectedEssay.content }}</pre>
+          </div>
+
+          <!-- Translation -->
+          <div class="bg-blue-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-blue-700 mb-2">📝 中文翻译</h4>
+            <pre class="whitespace-pre-wrap text-sm text-slate-800 leading-relaxed font-sans">{{ selectedEssay.translation }}</pre>
+          </div>
+
+          <!-- Comments -->
+          <div class="bg-amber-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-amber-700 mb-3">💡 亮点点评</h4>
+            <div class="space-y-3">
+              <div
+                v-for="(comment, index) in selectedEssay.comments"
+                :key="index"
+                class="bg-white rounded-lg p-3 border border-amber-100"
+              >
+                <p class="text-sm font-semibold text-amber-700 mb-1">「{{ comment.highlight }}」</p>
+                <p class="text-xs text-slate-600">{{ comment.explanation }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grammar Points -->
+          <div class="bg-purple-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-purple-700 mb-2">📚 语法知识点</h4>
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="point in selectedEssay.grammarPoints"
+                :key="point"
+                class="px-3 py-1 bg-white text-purple-700 text-xs rounded-full border border-purple-200"
+              >
+                {{ point }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Useful Phrases -->
+          <div class="bg-green-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-green-700 mb-2">🔤 实用句型</h4>
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="phrase in selectedEssay.usefulPhrases"
+                :key="phrase"
+                class="px-3 py-1.5 bg-white text-green-700 text-xs rounded-lg border border-green-200"
+              >
+                {{ phrase }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Structure Analysis -->
+          <div class="bg-indigo-50 rounded-xl p-4">
+            <h4 class="text-sm font-bold text-indigo-700 mb-2">🏗️ 结构分析</h4>
+            <ol class="space-y-1">
+              <li
+                v-for="(part, index) in selectedEssay.structureAnalysis"
+                :key="index"
+                class="text-sm text-slate-700 flex items-center gap-2"
+              >
+                <span class="w-5 h-5 flex items-center justify-center bg-indigo-500 text-white text-xs rounded-full">
+                  {{ index + 1 }}
+                </span>
+                {{ part }}
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Teleport>
 </template>
