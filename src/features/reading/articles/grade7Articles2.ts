@@ -1,0 +1,435 @@
+import type { ReadingArticle } from '../articlesData';
+
+// 7年级文章 Part 2 - Hard难度 (10篇)
+export const grade7Articles2: ReadingArticle[] = [
+  {
+    id: 'art-g7-11',
+    title: 'The Power of Critical Thinking',
+    category: '学习',
+    difficulty: 'hard',
+    lexile: 940,
+    recommendedGrade: 'G7',
+    wordCount: 280,
+    newWordRate: 0.15,
+    keyNewWords: ['critical', 'thinking', 'analyze', 'evaluate', 'evidence', 'conclusion'],
+    paragraphs: [
+      "Critical thinking is an essential skill. It helps us make better decisions.",
+      "To think critically, we must analyze information carefully. We should not accept everything we hear.",
+      "Evaluating evidence is important. We need to check if information is true and reliable.",
+      "Critical thinking involves asking questions. Why is this true? What evidence supports it?",
+      "We should consider different viewpoints. Understanding multiple perspectives helps us see the whole picture.",
+      "Logical reasoning is key. We must connect ideas in a sensible way.",
+      "Avoiding bias is necessary. Our personal feelings should not affect our judgment.",
+      "Critical thinking helps in school. We can analyze texts and solve problems better.",
+      "It also helps in daily life. We can make smarter choices about health, money, and relationships.",
+      "Practicing critical thinking makes us better citizens. We can evaluate news and political claims.",
+      "This skill will serve us throughout life. It is never too early to start."
+    ],
+    translation: [
+      '批判性思维是一项重要技能。它帮助我们做出更好的决定。',
+      '要批判性思考，我们必须仔细分析信息。我们不应该接受我们听到的一切。',
+      '评估证据很重要。我们需要检查信息是否真实可靠。',
+      '批判性思维包括提问。为什么这是真的？什么证据支持它？',
+      '我们应该考虑不同的观点。理解多种视角帮助我们看清全貌。',
+      '逻辑推理是关键。我们必须以合理的方式连接想法。',
+      '避免偏见是必要的。我们的个人感受不应该影响我们的判断。',
+      '批判性思维在学校有帮助。我们可以更好地分析文本和解决问题。',
+      '它在日常生活中也有帮助。我们可以在健康、金钱和关系方面做出更明智的选择。',
+      '练习批判性思维使我们成为更好的公民。我们可以评估新闻和政治主张。',
+      '这项技能将终身受益。开始永远不会太早。'
+    ],
+    questions: [
+      { question: 'What is critical thinking?', options: ['Accepting everything', 'Analyzing information carefully', 'Ignoring evidence', 'Following others'], correctIndex: 1, explanation: '第二段说"To think critically, we must analyze information carefully"。', type: 'detail' },
+      { question: 'Why should we consider different viewpoints?', options: ['To argue more', 'To see the whole picture', 'To confuse ourselves', 'To waste time'], correctIndex: 1, explanation: '第五段说"Understanding multiple perspectives helps us see the whole picture"。', type: 'detail' },
+      { question: 'What should we avoid?', options: ['Questions', 'Logic', 'Bias', 'Evidence'], correctIndex: 2, explanation: '第七段说"Avoiding bias is necessary"。', type: 'detail' },
+      { question: 'What does "evaluate" mean?', options: ['评估', '接受', '忽略', '创造'], correctIndex: 0, explanation: '"evaluate"意思是"评估"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-12',
+    title: 'Climate Change and Its Effects',
+    category: '环境',
+    difficulty: 'hard',
+    lexile: 930,
+    recommendedGrade: 'G7',
+    wordCount: 290,
+    newWordRate: 0.16,
+    keyNewWords: ['climate', 'change', 'global', 'warming', 'carbon', 'emission'],
+    paragraphs: [
+      "Climate change is one of the biggest challenges we face today. It affects the entire planet.",
+      "Global warming is a major cause. The Earth's temperature is rising because of human activities.",
+      "Burning fossil fuels releases carbon dioxide. This gas traps heat in the atmosphere.",
+      "Deforestation contributes to the problem. Trees absorb carbon dioxide, but we cut them down.",
+      "The effects are visible everywhere. Glaciers are melting, and sea levels are rising.",
+      "Extreme weather events are increasing. Hurricanes, droughts, and floods happen more often.",
+      "Animals and plants are affected. Many species struggle to survive in changing conditions.",
+      "Human communities suffer too. Farmers face unpredictable weather, and coastal cities face flooding.",
+      "We must take action now. Reducing carbon emissions is essential for our future.",
+      "Renewable energy sources like solar and wind power can help. They produce clean energy.",
+      "Everyone can make a difference. Small actions like recycling and saving energy matter."
+    ],
+    translation: [
+      '气候变化是我们今天面临的最大挑战之一。它影响整个地球。',
+      '全球变暖是一个主要原因。由于人类活动，地球温度正在上升。',
+      '燃烧化石燃料释放二氧化碳。这种气体在大气中捕获热量。',
+      '森林砍伐加剧了这个问题。树木吸收二氧化碳，但我们砍伐它们。',
+      '影响随处可见。冰川正在融化，海平面正在上升。',
+      '极端天气事件正在增加。飓风、干旱和洪水更频繁发生。',
+      '动物和植物受到影响。许多物种在变化的环境中挣扎生存。',
+      '人类社区也受到影响。农民面临不可预测的天气，沿海城市面临洪水。',
+      '我们必须现在采取行动。减少碳排放对我们的未来至关重要。',
+      '太阳能和风能等可再生能源可以帮助。它们产生清洁能源。',
+      '每个人都可以做出改变。像回收和节约能源这样的小行动很重要。'
+    ],
+    questions: [
+      { question: 'What is causing global warming?', options: ['Natural cycles only', 'Human activities', 'The sun', 'Animals'], correctIndex: 1, explanation: '第二段说"The Earth\'s temperature is rising because of human activities"。', type: 'detail' },
+      { question: 'What do fossil fuels release?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], correctIndex: 1, explanation: '第三段说"Burning fossil fuels releases carbon dioxide"。', type: 'detail' },
+      { question: 'What can help reduce carbon emissions?', options: ['More cars', 'Renewable energy', 'Cutting trees', 'Burning coal'], correctIndex: 1, explanation: '第十段说"Renewable energy sources like solar and wind power can help"。', type: 'detail' },
+      { question: 'What does "emission" mean?', options: ['排放', '吸收', '减少', '增加'], correctIndex: 0, explanation: '"emission"意思是"排放"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-13',
+    title: 'The Human Body Systems',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 950,
+    recommendedGrade: 'G7',
+    wordCount: 310,
+    newWordRate: 0.17,
+    keyNewWords: ['system', 'organ', 'function', 'circulatory', 'respiratory', 'digestive'],
+    paragraphs: [
+      "The human body is amazing. It consists of many systems working together.",
+      "The circulatory system moves blood throughout the body. The heart pumps blood through vessels.",
+      "The respiratory system helps us breathe. Lungs take in oxygen and remove carbon dioxide.",
+      "The digestive system processes food. It breaks down food into nutrients the body can use.",
+      "The nervous system controls the body. The brain sends signals through nerves.",
+      "The skeletal system provides structure. Bones support the body and protect organs.",
+      "The muscular system enables movement. Muscles work with bones to move the body.",
+      "The immune system fights disease. White blood cells attack harmful invaders.",
+      "All systems must work together. If one system fails, others are affected.",
+      "Taking care of our body is important. Exercise, good nutrition, and sleep keep systems healthy.",
+      "Understanding our body helps us make better health choices."
+    ],
+    translation: [
+      '人体是神奇的。它由许多协同工作的系统组成。',
+      '循环系统在全身移动血液。心脏通过血管泵送血液。',
+      '呼吸系统帮助我们呼吸。肺部吸入氧气并排出二氧化碳。',
+      '消化系统处理食物。它将食物分解成身体可以使用的营养物质。',
+      '神经系统控制身体。大脑通过神经发送信号。',
+      '骨骼系统提供结构。骨骼支撑身体并保护器官。',
+      '肌肉系统使运动成为可能。肌肉与骨骼一起工作来移动身体。',
+      '免疫系统对抗疾病。白细胞攻击有害入侵者。',
+      '所有系统必须协同工作。如果一个系统失效，其他系统会受到影响。',
+      '照顾我们的身体很重要。运动、良好的营养和睡眠保持系统健康。',
+      '了解我们的身体帮助我们做出更好的健康选择。'
+    ],
+    questions: [
+      { question: 'What does the circulatory system do?', options: ['Helps us breathe', 'Moves blood', 'Processes food', 'Controls the body'], correctIndex: 1, explanation: '第二段说"The circulatory system moves blood throughout the body"。', type: 'detail' },
+      { question: 'Which system controls the body?', options: ['Circulatory', 'Respiratory', 'Nervous', 'Digestive'], correctIndex: 2, explanation: '第五段说"The nervous system controls the body"。', type: 'detail' },
+      { question: 'What does the immune system do?', options: ['Moves blood', 'Helps us breathe', 'Fights disease', 'Processes food'], correctIndex: 2, explanation: '第八段说"The immune system fights disease"。', type: 'detail' },
+      { question: 'What does "circulatory" mean?', options: ['循环的', '呼吸的', '消化的', '神经的'], correctIndex: 0, explanation: '"circulatory"意思是"循环的"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-14',
+    title: 'The Art of Public Speaking',
+    category: '技能',
+    difficulty: 'hard',
+    lexile: 920,
+    recommendedGrade: 'G7',
+    wordCount: 270,
+    newWordRate: 0.14,
+    keyNewWords: ['public', 'speaking', 'audience', 'presentation', 'confidence', 'communicate'],
+    paragraphs: [
+      "Public speaking is a valuable skill. It helps us share ideas with many people.",
+      "Many people feel nervous about speaking in public. This is normal and can be overcome.",
+      "Preparation is key. Know your topic well and practice your speech.",
+      "Structure your speech clearly. Have an introduction, body, and conclusion.",
+      "Start with something interesting. A story or question can grab the audience's attention.",
+      "Speak clearly and at a good pace. Don't rush or speak too slowly.",
+      "Make eye contact with the audience. This builds connection and trust.",
+      "Use gestures naturally. Body language helps emphasize your points.",
+      "Visual aids can help. Pictures or charts make ideas clearer.",
+      "Practice builds confidence. The more you speak, the better you become.",
+      "Public speaking opens many doors. It is useful in school, work, and life."
+    ],
+    translation: [
+      '公开演讲是一项有价值的技能。它帮助我们与许多人分享想法。',
+      '许多人对于公开演讲感到紧张。这是正常的，可以克服。',
+      '准备是关键。充分了解你的主题并练习你的演讲。',
+      '清晰地组织你的演讲。要有引言、正文和结论。',
+      '以有趣的内容开始。故事或问题可以抓住听众的注意力。',
+      '清晰地说，速度适中。不要匆忙或说得太慢。',
+      '与听众进行眼神交流。这建立联系和信任。',
+      '自然地使用手势。肢体语言帮助强调你的观点。',
+      '视觉辅助可以帮助。图片或图表使想法更清晰。',
+      '练习建立信心。你越演讲，你就越优秀。',
+      '公开演讲打开许多门。它在学校、工作和生活中都有用。'
+    ],
+    questions: [
+      { question: 'What is important before speaking?', options: ['Being nervous', 'Preparation', 'Speaking fast', 'Avoiding eye contact'], correctIndex: 1, explanation: '第三段说"Preparation is key"。', type: 'detail' },
+      { question: 'What should a speech have?', options: ['Only body', 'Introduction, body, and conclusion', 'Only conclusion', 'Random ideas'], correctIndex: 1, explanation: '第四段说"Have an introduction, body, and conclusion"。', type: 'detail' },
+      { question: 'Why make eye contact?', options: ['To scare the audience', 'To build connection and trust', 'To avoid speaking', 'To finish faster'], correctIndex: 1, explanation: '第七段说"This builds connection and trust"。', type: 'detail' },
+      { question: 'What does "audience" mean?', options: ['观众', '演讲者', '主题', '舞台'], correctIndex: 0, explanation: '"audience"意思是"观众"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-15',
+    title: 'The History of Writing',
+    category: '历史',
+    difficulty: 'hard',
+    lexile: 960,
+    recommendedGrade: 'G7',
+    wordCount: 300,
+    newWordRate: 0.16,
+    keyNewWords: ['writing', 'ancient', 'civilization', 'record', 'communication', 'language'],
+    paragraphs: [
+      "Writing is one of humanity's greatest inventions. It changed how we communicate and remember.",
+      "Ancient civilizations developed writing independently. The Sumerians created cuneiform around 3200 BCE.",
+      "Egyptians used hieroglyphics. These were pictures that represented words and sounds.",
+      "Chinese writing developed differently. Characters represent meanings, not just sounds.",
+      "The alphabet was a major breakthrough. The Phoenicians created the first alphabet.",
+      "Writing allowed people to keep records. Laws, trade, and history could be written down.",
+      "Books became possible. Knowledge could be preserved and shared across generations.",
+      "The printing press revolutionized writing. Gutenberg's invention in the 15th century changed everything.",
+      "More people learned to read and write. Education became more widespread.",
+      "Today, we write in many forms. Emails, texts, and social media are modern writing.",
+      "Writing continues to evolve. It remains essential for human communication and progress."
+    ],
+    translation: [
+      '书写是人类最伟大的发明之一。它改变了我们交流和记忆的方式。',
+      '古代文明独立发展了书写。苏美尔人在公元前3200年左右创造了楔形文字。',
+      '埃及人使用象形文字。这些是代表词语和声音的图片。',
+      '中文书写发展不同。汉字代表意义，不仅仅是声音。',
+      '字母表是一个重大突破。腓尼基人创造了第一个字母表。',
+      '书写使人们能够保存记录。法律、贸易和历史可以被记录下来。',
+      '书籍成为可能。知识可以被保存并在几代人之间分享。',
+      '印刷机革命了书写。古腾堡在15世纪的发明改变了一切。',
+      '更多人学会了读和写。教育变得更加普及。',
+      '今天，我们以多种形式书写。电子邮件、短信和社交媒体是现代书写。',
+      '书写继续发展。它对人类交流和进步仍然至关重要。'
+    ],
+    questions: [
+      { question: 'Who created cuneiform?', options: ['Egyptians', 'Chinese', 'Sumerians', 'Phoenicians'], correctIndex: 2, explanation: '第二段说"The Sumerians created cuneiform around 3200 BCE"。', type: 'detail' },
+      { question: 'What did Egyptians use?', options: ['Cuneiform', 'Hieroglyphics', 'Alphabet', 'Chinese characters'], correctIndex: 1, explanation: '第三段说"Egyptians used hieroglyphics"。', type: 'detail' },
+      { question: 'What did the printing press do?', options: ['Made writing harder', 'Revolutionized writing', 'Stopped education', 'Destroyed books'], correctIndex: 1, explanation: '第八段说"The printing press revolutionized writing"。', type: 'detail' },
+      { question: 'What does "civilization" mean?', options: ['文明', '书写', '语言', '记录'], correctIndex: 0, explanation: '"civilization"意思是"文明"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-16',
+    title: 'Understanding Economics',
+    category: '社会',
+    difficulty: 'hard',
+    lexile: 940,
+    recommendedGrade: 'G7',
+    wordCount: 285,
+    newWordRate: 0.15,
+    keyNewWords: ['economics', 'market', 'supply', 'demand', 'price', 'trade'],
+    paragraphs: [
+      "Economics is the study of how people use resources. It explains how economies work.",
+      "Supply and demand are basic concepts. They determine prices in a market.",
+      "When supply is high and demand is low, prices fall. When demand is high and supply is low, prices rise.",
+      "Markets are where buyers and sellers meet. They can be physical places or online platforms.",
+      "Money makes trade easier. Before money, people bartered goods directly.",
+      "Banks help the economy. They lend money to businesses and individuals.",
+      "Governments influence the economy through policies. Taxes and spending affect economic growth.",
+      "International trade connects countries. They exchange goods and services.",
+      "Economic decisions affect everyone. Jobs, prices, and opportunities depend on the economy.",
+      "Understanding economics helps us make better choices. We can manage money wisely.",
+      "A healthy economy benefits society. It creates jobs and improves living standards."
+    ],
+    translation: [
+      '经济学是研究人们如何使用资源的学科。它解释经济如何运作。',
+      '供给和需求是基本概念。它们决定市场价格。',
+      '当供给高需求低时，价格下降。当需求高供给低时，价格上升。',
+      '市场是买卖双方见面的地方。它们可以是实体场所或在线平台。',
+      '货币使贸易更容易。在货币之前，人们直接物物交换。',
+      '银行帮助经济。它们向企业和个人贷款。',
+      '政府通过政策影响经济。税收和支出影响经济增长。',
+      '国际贸易连接各国。它们交换商品和服务。',
+      '经济决策影响每个人。工作、价格和机会取决于经济。',
+      '理解经济学帮助我们做出更好的选择。我们可以明智地管理金钱。',
+      '健康的经济造福社会。它创造就业机会并提高生活水平。'
+    ],
+    questions: [
+      { question: 'What determines prices in a market?', options: ['Government only', 'Supply and demand', 'Banks', 'Trade'], correctIndex: 1, explanation: '第二段说"They determine prices in a market"。', type: 'detail' },
+      { question: 'What happens when demand is high and supply is low?', options: ['Prices fall', 'Prices rise', 'No change', 'Market closes'], correctIndex: 1, explanation: '第三段说"When demand is high and supply is low, prices rise"。', type: 'detail' },
+      { question: 'What did people do before money?', options: ['Used credit cards', 'Bartered goods', 'Did not trade', 'Used gold only'], correctIndex: 1, explanation: '第五段说"Before money, people bartered goods directly"。', type: 'detail' },
+      { question: 'What does "supply" mean?', options: ['需求', '供给', '价格', '市场'], correctIndex: 1, explanation: '"supply"意思是"供给"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-17',
+    title: 'The Wonders of the Universe',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 970,
+    recommendedGrade: 'G7',
+    wordCount: 295,
+    newWordRate: 0.17,
+    keyNewWords: ['universe', 'galaxy', 'star', 'planet', 'solar', 'system'],
+    paragraphs: [
+      "The universe is vast and mysterious. It contains billions of galaxies.",
+      "Our galaxy is called the Milky Way. It has billions of stars.",
+      "The sun is a star. It is at the center of our solar system.",
+      "Eight planets orbit the sun. Earth is the third planet from the sun.",
+      "The moon orbits Earth. It affects our tides and provides light at night.",
+      "Stars have different sizes and colors. Some are red, some are blue, and some are yellow.",
+      "Black holes are fascinating. Their gravity is so strong that nothing can escape.",
+      "Light travels at incredible speed. It takes about 8 minutes for sunlight to reach Earth.",
+      "Scientists study the universe with telescopes. They discover new things every year.",
+      "Space exploration helps us understand our place in the universe.",
+      "The more we learn, the more we realize how much we don't know."
+    ],
+    translation: [
+      '宇宙是广阔而神秘的。它包含数十亿个星系。',
+      '我们的星系叫做银河系。它有数十亿颗恒星。',
+      '太阳是一颗恒星。它位于我们太阳系的中心。',
+      '八颗行星围绕太阳运行。地球是距离太阳第三近的行星。',
+      '月球围绕地球运行。它影响我们的潮汐并在夜晚提供光线。',
+      '恒星有不同的大小和颜色。有些是红色的，有些是蓝色的，有些是黄色的。',
+      '黑洞是迷人的。它们的引力如此之强，以至于没有任何东西可以逃脱。',
+      '光以惊人的速度传播。阳光到达地球大约需要8分钟。',
+      '科学家用望远镜研究宇宙。他们每年都有新发现。',
+      '太空探索帮助我们理解我们在宇宙中的位置。',
+      '我们学得越多，就越意识到我们不知道的有多少。'
+    ],
+    questions: [
+      { question: 'What is our galaxy called?', options: ['Andromeda', 'Milky Way', 'Solar System', 'Black Hole'], correctIndex: 1, explanation: '第二段说"Our galaxy is called the Milky Way"。', type: 'detail' },
+      { question: 'How many planets orbit the sun?', options: ['Seven', 'Eight', 'Nine', 'Ten'], correctIndex: 1, explanation: '第四段说"Eight planets orbit the sun"。', type: 'detail' },
+      { question: 'What is special about black holes?', options: ['They are bright', 'Nothing can escape their gravity', 'They are small', 'They have no gravity'], correctIndex: 1, explanation: '第七段说"Their gravity is so strong that nothing can escape"。', type: 'detail' },
+      { question: 'What does "galaxy" mean?', options: ['行星', '恒星', '星系', '黑洞'], correctIndex: 2, explanation: '"galaxy"意思是"星系"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-18',
+    title: 'The Importance of Cultural Heritage',
+    category: '文化',
+    difficulty: 'hard',
+    lexile: 930,
+    recommendedGrade: 'G7',
+    wordCount: 275,
+    newWordRate: 0.15,
+    keyNewWords: ['culture', 'heritage', 'tradition', 'preserve', 'history', 'identity'],
+    paragraphs: [
+      "Cultural heritage connects us to our past. It includes traditions, buildings, and artifacts.",
+      "Every culture has unique heritage. It shapes our identity and values.",
+      "Historical buildings tell stories. They show how people lived in the past.",
+      "Traditions pass from generation to generation. They include festivals, music, and food.",
+      "Languages are part of heritage. They carry the wisdom of ancestors.",
+      "Preserving heritage is important. Once lost, it cannot be recovered.",
+      "Museums help protect artifacts. They educate people about history.",
+      "UNESCO protects world heritage sites. These are places of outstanding value.",
+      "Modernization can threaten heritage. Old buildings are sometimes destroyed for new ones.",
+      "We must balance progress and preservation. Both are important for society.",
+      "Understanding our heritage helps us understand ourselves."
+    ],
+    translation: [
+      '文化遗产将我们与过去连接。它包括传统、建筑和文物。',
+      '每种文化都有独特的遗产。它塑造我们的身份和价值观。',
+      '历史建筑讲述故事。它们展示人们过去如何生活。',
+      '传统代代相传。它们包括节日、音乐和食物。',
+      '语言是遗产的一部分。它们承载着祖先的智慧。',
+      '保护遗产很重要。一旦失去，就无法恢复。',
+      '博物馆帮助保护文物。它们教育人们了解历史。',
+      '联合国教科文组织保护世界遗产地。这些是有杰出价值的地方。',
+      '现代化可能威胁遗产。旧建筑有时被拆除以建造新建筑。',
+      '我们必须平衡进步和保护。两者对社会都很重要。',
+      '了解我们的遗产帮助我们了解自己。'
+    ],
+    questions: [
+      { question: 'What does cultural heritage include?', options: ['Only buildings', 'Traditions, buildings, and artifacts', 'Only traditions', 'Only artifacts'], correctIndex: 1, explanation: '第一段说"It includes traditions, buildings, and artifacts"。', type: 'detail' },
+      { question: 'What do traditions do?', options: ['Are forgotten', 'Pass from generation to generation', 'Are destroyed', 'Are sold'], correctIndex: 1, explanation: '第四段说"Traditions pass from generation to generation"。', type: 'detail' },
+      { question: 'What can threaten heritage?', options: ['Museums', 'UNESCO', 'Modernization', 'Education'], correctIndex: 2, explanation: '第九段说"Modernization can threaten heritage"。', type: 'detail' },
+      { question: 'What does "heritage" mean?', options: ['遗产', '传统', '文化', '历史'], correctIndex: 0, explanation: '"heritage"意思是"遗产"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-19',
+    title: 'The Science of Genetics',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 980,
+    recommendedGrade: 'G7',
+    wordCount: 290,
+    newWordRate: 0.18,
+    keyNewWords: ['genetics', 'DNA', 'gene', 'inherit', 'trait', 'chromosome'],
+    paragraphs: [
+      "Genetics is the study of heredity. It explains how traits pass from parents to children.",
+      "DNA is the molecule that carries genetic information. It is found in every cell.",
+      "Genes are segments of DNA. They determine our characteristics like eye color and height.",
+      "Chromosomes contain genes. Humans have 23 pairs of chromosomes.",
+      "We inherit half our genes from each parent. This is why we look like our parents.",
+      "Some traits are dominant. Others are recessive. Dominant traits are more likely to appear.",
+      "Genetic mutations can occur. Some are harmful, some are neutral, and some are beneficial.",
+      "Scientists study genetics to understand diseases. Some diseases are inherited.",
+      "Genetic engineering is a new field. It allows scientists to modify genes.",
+      "This technology has benefits and risks. It can cure diseases but also raises ethical questions.",
+      "Understanding genetics helps us understand life itself."
+    ],
+    translation: [
+      '遗传学是研究遗传的学科。它解释特征如何从父母传给孩子。',
+      'DNA是携带遗传信息的分子。它存在于每个细胞中。',
+      '基因是DNA的片段。它们决定我们的特征，如眼睛颜色和身高。',
+      '染色体包含基因。人类有23对染色体。',
+      '我们从每个父母那里继承一半的基因。这就是为什么我们看起来像父母。',
+      '有些特征是显性的。其他是隐性的。显性特征更可能出现。',
+      '基因突变可能发生。有些是有害的，有些是中性的，有些是有益的。',
+      '科学家研究遗传学以了解疾病。有些疾病是遗传的。',
+      '基因工程是一个新领域。它允许科学家修改基因。',
+      '这项技术有利有弊。它可以治愈疾病，但也引发伦理问题。',
+      '理解遗传学帮助我们理解生命本身。'
+    ],
+    questions: [
+      { question: 'What does genetics study?', options: ['Weather', 'Heredity', 'Space', 'Economics'], correctIndex: 1, explanation: '第一段说"Genetics is the study of heredity"。', type: 'detail' },
+      { question: 'What carries genetic information?', options: ['Blood', 'DNA', 'Water', 'Air'], correctIndex: 1, explanation: '第二段说"DNA is the molecule that carries genetic information"。', type: 'detail' },
+      { question: 'How many pairs of chromosomes do humans have?', options: ['20', '21', '22', '23'], correctIndex: 3, explanation: '第四段说"Humans have 23 pairs of chromosomes"。', type: 'detail' },
+      { question: 'What does "inherit" mean?', options: ['继承', '改变', '丢失', '创造'], correctIndex: 0, explanation: '"inherit"意思是"继承"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g7-20',
+    title: 'The Power of Teamwork',
+    category: '技能',
+    difficulty: 'hard',
+    lexile: 910,
+    recommendedGrade: 'G7',
+    wordCount: 260,
+    newWordRate: 0.14,
+    keyNewWords: ['teamwork', 'collaborate', 'cooperate', 'communication', 'responsibility', 'goal'],
+    paragraphs: [
+      "Teamwork is essential for success. Most achievements require collaboration.",
+      "Working together brings different skills. Each person contributes something unique.",
+      "Communication is key in teams. Members must share ideas and listen to each other.",
+      "Cooperation means working toward a common goal. Everyone must do their part.",
+      "Responsibility is important. Each team member must fulfill their duties.",
+      "Conflicts may arise. Teams must resolve them constructively.",
+      "Leadership helps guide the team. Good leaders motivate and support members.",
+      "Trust is the foundation of teamwork. Members must rely on each other.",
+      "Teams learn from failures. Mistakes are opportunities for improvement.",
+      "Celebrating success together builds team spirit. It strengthens bonds.",
+      "Teamwork skills are valuable in life. They help in school, work, and relationships."
+    ],
+    translation: [
+      '团队合作对成功至关重要。大多数成就需要协作。',
+      '一起工作带来不同的技能。每个人都贡献独特的东西。',
+      '沟通是团队的关键。成员必须分享想法并相互倾听。',
+      '合作意味着朝着共同目标努力。每个人都必须尽自己的职责。',
+      '责任很重要。每个团队成员都必须履行他们的职责。',
+      '冲突可能会出现。团队必须建设性地解决它们。',
+      '领导力帮助指导团队。好的领导者激励和支持成员。',
+      '信任是团队合作的基础。成员必须相互依靠。',
+      '团队从失败中学习。错误是改进的机会。',
+      '一起庆祝成功建立团队精神。它加强联系。',
+      '团队合作技能在生活中很有价值。它们在学校、工作和关系中都有帮助。'
+    ],
+    questions: [
+      { question: 'Why is teamwork important?', options: ['It is not important', 'Most achievements require collaboration', 'It makes work harder', 'It creates conflicts'], correctIndex: 1, explanation: '第一段说"Most achievements require collaboration"。', type: 'detail' },
+      { question: 'What is key in teams?', options: ['Silence', 'Competition', 'Communication', 'Isolation'], correctIndex: 2, explanation: '第三段说"Communication is key in teams"。', type: 'detail' },
+      { question: 'What is the foundation of teamwork?', options: ['Money', 'Trust', 'Power', 'Fame'], correctIndex: 1, explanation: '第八段说"Trust is the foundation of teamwork"。', type: 'detail' },
+      { question: 'What does "collaborate" mean?', options: ['竞争', '合作', '孤立', '领导'], correctIndex: 1, explanation: '"collaborate"意思是"合作"。', type: 'word-meaning' }
+    ]
+  }
+];

@@ -352,6 +352,33 @@ export function getExercisesByGrade(grade: number): Exercise[] {
   }
 }
 
-export function getDailyExamByGrade(grade: number): Exam | undefined {
-  return dailyExams.find(e => e.grade === grade);
+export function getDailyExamByGrade(grade: number, day: number = 1): Exam | undefined {
+  // 根据年级获取题库
+  const exercises = getExercisesByGrade(grade);
+  
+  if (exercises.length === 0) {
+    // 如果没有题库，返回默认测试
+    return dailyExams.find(e => e.grade === grade);
+  }
+  
+  // 每天选择5道题目，但根据天数确保每天题目不同
+  const shuffled = [...exercises].sort(() => (day * 37 + Math.random()) % 100 - 50);
+  const selectedQuestions = shuffled.slice(0, 5).map((ex, index) => ({
+    id: `dq${grade}-${day}-${index + 1}`,
+    type: ex.type as 'choice' | 'fill',
+    question: ex.question,
+    options: ex.options,
+    answer: ex.answer,
+    hint: ex.hint,
+    score: 1
+  }));
+  
+  return {
+    id: `daily-${grade}-${day}`,
+    type: 'daily',
+    grade,
+    timeLimit: 5,
+    passingScore: 4,
+    questions: selectedQuestions
+  };
 }

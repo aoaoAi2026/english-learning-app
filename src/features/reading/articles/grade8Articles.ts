@@ -1,0 +1,435 @@
+import type { ReadingArticle } from '../articlesData';
+
+// 8年级文章 Part 1 - Hard难度 (10篇)
+export const grade8Articles1: ReadingArticle[] = [
+  {
+    id: 'art-g8-01',
+    title: 'The Philosophy of Ethics',
+    category: '哲学',
+    difficulty: 'hard',
+    lexile: 1020,
+    recommendedGrade: 'G8',
+    wordCount: 320,
+    newWordRate: 0.18,
+    keyNewWords: ['ethics', 'moral', 'philosophy', 'justice', 'virtue', 'conscience'],
+    paragraphs: [
+      "Ethics is the study of right and wrong. It guides our moral decisions.",
+      "Philosophers have debated ethics for centuries. Different theories offer different answers.",
+      "Some believe in absolute moral rules. Actions are right or wrong regardless of consequences.",
+      "Others focus on consequences. An action is right if it produces good results.",
+      "Virtue ethics emphasizes character. Being a good person is more important than following rules.",
+      "Justice is a key ethical concept. It means treating people fairly and equally.",
+      "Our conscience helps us decide. It is our inner sense of right and wrong.",
+      "Ethical dilemmas are challenging. Sometimes there is no clear right answer.",
+      "Different cultures have different ethics. What is right in one culture may be wrong in another.",
+      "Personal ethics guide our behavior. They shape how we treat others.",
+      "Understanding ethics helps us become better people and citizens."
+    ],
+    translation: [
+      '伦理学是研究对错的学科。它指导我们的道德决定。',
+      '哲学家们争论伦理学已有几个世纪。不同的理论提供不同的答案。',
+      '有些人相信绝对的道德规则。行为是对或错，不管后果如何。',
+      '其他人关注后果。如果一个行为产生好的结果，它就是对的。',
+      '美德伦理强调品格。做一个好人比遵守规则更重要。',
+      '正义是一个关键的伦理概念。它意味着公平平等地对待人们。',
+      '我们的良心帮助我们决定。它是我们内在的对错感。',
+      '伦理困境是挑战性的。有时没有明确的正确答案。',
+      '不同的文化有不同的伦理。在一个文化中正确的可能在另一个文化中是错误的。',
+      '个人伦理指导我们的行为。它们塑造我们如何对待他人。',
+      '理解伦理学帮助我们成为更好的人和公民。'
+    ],
+    questions: [
+      { question: 'What does ethics study?', options: ['Science', 'Right and wrong', 'History', 'Math'], correctIndex: 1, explanation: '第一段说"Ethics is the study of right and wrong"。', type: 'detail' },
+      { question: 'What does virtue ethics emphasize?', options: ['Rules', 'Consequences', 'Character', 'Justice'], correctIndex: 2, explanation: '第五段说"Virtue ethics emphasizes character"。', type: 'detail' },
+      { question: 'What helps us decide morally?', options: ['Books', 'Conscience', 'Money', 'Power'], correctIndex: 1, explanation: '第七段说"Our conscience helps us decide"。', type: 'detail' },
+      { question: 'What does "virtue" mean?', options: ['美德', '规则', '后果', '正义'], correctIndex: 0, explanation: '"virtue"意思是"美德"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-02',
+    title: 'The Psychology of Learning',
+    category: '心理学',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 310,
+    newWordRate: 0.17,
+    keyNewWords: ['psychology', 'learning', 'memory', 'cognitive', 'motivation', 'behavior'],
+    paragraphs: [
+      "Psychology studies how we learn. Understanding this helps us learn better.",
+      "Memory is essential for learning. We must store and retrieve information.",
+      "Short-term memory holds information briefly. Long-term memory stores it permanently.",
+      "Repetition helps memory. Reviewing material strengthens memory traces.",
+      "Cognitive processes include thinking, reasoning, and problem-solving.",
+      "Motivation drives learning. We learn better when we want to learn.",
+      "Intrinsic motivation comes from within. Extrinsic motivation comes from rewards.",
+      "Behavior is shaped by consequences. Positive consequences encourage good behavior.",
+      "Different people learn differently. Some prefer visual, some auditory, some kinesthetic.",
+      "Active learning is more effective. Participating helps us understand better.",
+      "Understanding psychology helps us become better learners."
+    ],
+    translation: [
+      '心理学研究我们如何学习。理解这一点帮助我们更好地学习。',
+      '记忆对学习至关重要。我们必须存储和检索信息。',
+      '短期记忆短暂地保存信息。长期记忆永久地存储它。',
+      '重复帮助记忆。复习材料加强记忆痕迹。',
+      '认知过程包括思考、推理和解决问题。',
+      '动机驱动学习。当我们想学习时，我们学得更好。',
+      '内在动机来自内心。外在动机来自奖励。',
+      '行为由后果塑造。积极的后果鼓励良好的行为。',
+      '不同的人学习方式不同。有些人喜欢视觉，有些人喜欢听觉，有些人喜欢动觉。',
+      '主动学习更有效。参与帮助我们更好地理解。',
+      '理解心理学帮助我们成为更好的学习者。'
+    ],
+    questions: [
+      { question: 'What is essential for learning?', options: ['Money', 'Memory', 'Books', 'Teachers'], correctIndex: 1, explanation: '第二段说"Memory is essential for learning"。', type: 'detail' },
+      { question: 'What helps memory?', options: ['Forgetting', 'Repetition', 'Sleeping', 'Eating'], correctIndex: 1, explanation: '第四段说"Repetition helps memory"。', type: 'detail' },
+      { question: 'What drives learning?', options: ['Fear', 'Motivation', 'Pressure', 'Anger'], correctIndex: 1, explanation: '第六段说"Motivation drives learning"。', type: 'detail' },
+      { question: 'What does "cognitive" mean?', options: ['认知的', '行为的', '情感的', '身体的'], correctIndex: 0, explanation: '"cognitive"意思是"认知的"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-03',
+    title: 'The Impact of Social Media',
+    category: '科技',
+    difficulty: 'hard',
+    lexile: 990,
+    recommendedGrade: 'G8',
+    wordCount: 300,
+    newWordRate: 0.16,
+    keyNewWords: ['social', 'media', 'platform', 'influence', 'connect', 'privacy'],
+    paragraphs: [
+      "Social media has transformed communication. It connects people around the world.",
+      "Platforms like Facebook and Twitter are popular. Billions of people use them daily.",
+      "Social media enables instant sharing. We can post photos, videos, and thoughts.",
+      "It influences public opinion. News spreads quickly on social platforms.",
+      "Businesses use social media for marketing. They reach customers directly.",
+      "Social media has risks. False information can spread rapidly.",
+      "Privacy is a concern. Personal data can be collected and misused.",
+      "Social media affects mental health. Excessive use can cause anxiety and depression.",
+      "Cyberbullying is a problem. People can be harassed online.",
+      "We must use social media wisely. Balance and critical thinking are important.",
+      "Social media is powerful. It can be beneficial or harmful depending on use."
+    ],
+    translation: [
+      '社交媒体已经改变了交流。它连接世界各地的人。',
+      '像Facebook和Twitter这样的平台很受欢迎。数十亿人每天使用它们。',
+      '社交媒体使即时分享成为可能。我们可以发布照片、视频和想法。',
+      '它影响公众舆论。新闻在社交平台上快速传播。',
+      '企业使用社交媒体进行营销。他们直接接触客户。',
+      '社交媒体有风险。虚假信息可以快速传播。',
+      '隐私是一个关注点。个人数据可以被收集和滥用。',
+      '社交媒体影响心理健康。过度使用可能导致焦虑和抑郁。',
+      '网络欺凌是一个问题。人们可能在网上被骚扰。',
+      '我们必须明智地使用社交媒体。平衡和批判性思维很重要。',
+      '社交媒体是强大的。根据使用方式，它可能有益或有害。'
+    ],
+    questions: [
+      { question: 'What has social media transformed?', options: ['Education', 'Communication', 'Transportation', 'Medicine'], correctIndex: 1, explanation: '第一段说"Social media has transformed communication"。', type: 'detail' },
+      { question: 'What is a risk of social media?', options: ['Better communication', 'False information spreading', 'More privacy', 'Less bullying'], correctIndex: 1, explanation: '第六段说"False information can spread rapidly"。', type: 'detail' },
+      { question: 'What affects mental health?', options: ['Limited use', 'Excessive use', 'No use', 'Occasional use'], correctIndex: 1, explanation: '第八段说"Excessive use can cause anxiety and depression"。', type: 'detail' },
+      { question: 'What does "platform" mean?', options: ['平台', '隐私', '影响', '连接'], correctIndex: 0, explanation: '"platform"意思是"平台"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-04',
+    title: 'The Principles of Democracy',
+    category: '政治',
+    difficulty: 'hard',
+    lexile: 1010,
+    recommendedGrade: 'G8',
+    wordCount: 315,
+    newWordRate: 0.17,
+    keyNewWords: ['democracy', 'vote', 'election', 'citizen', 'government', 'freedom'],
+    paragraphs: [
+      "Democracy is a system of government. Citizens have the power to choose leaders.",
+      "Voting is essential in democracy. Every citizen should have the right to vote.",
+      "Elections allow people to choose. They select representatives who make decisions.",
+      "Freedom of speech is important. Citizens can express their opinions openly.",
+      "Democracy protects individual rights. People have freedom of religion and assembly.",
+      "The rule of law applies to everyone. No one is above the law.",
+      "Democratic governments are accountable. They must answer to the people.",
+      "Democracy requires participation. Citizens should be informed and engaged.",
+      "Different democracies have different systems. Some are direct, some are representative.",
+      "Democracy has challenges. It can be slow and sometimes leads to conflict.",
+      "Despite challenges, democracy remains important. It gives people power and voice."
+    ],
+    translation: [
+      '民主是一种政府制度。公民有权选择领导者。',
+      '投票在民主中至关重要。每个公民都应该有投票权。',
+      '选举允许人们选择。他们选择做出决策的代表。',
+      '言论自由很重要。公民可以公开表达他们的意见。',
+      '民主保护个人权利。人们有宗教和集会自由。',
+      '法治适用于每个人。没有人凌驾于法律之上。',
+      '民主政府是负责任的。他们必须向人民负责。',
+      '民主需要参与。公民应该知情并参与。',
+      '不同的民主有不同的制度。有些是直接的，有些是代议的。',
+      '民主有挑战。它可能很慢，有时会导致冲突。',
+      '尽管有挑战，民主仍然重要。它给人民权力和声音。'
+    ],
+    questions: [
+      { question: 'What is essential in democracy?', options: ['Money', 'Voting', 'Military', 'Police'], correctIndex: 1, explanation: '第二段说"Voting is essential in democracy"。', type: 'detail' },
+      { question: 'What is important in democracy?', options: ['Silence', 'Freedom of speech', 'Control', 'Fear'], correctIndex: 1, explanation: '第四段说"Freedom of speech is important"。', type: 'detail' },
+      { question: 'What applies to everyone?', options: ['Money', 'Power', 'The rule of law', 'Privilege'], correctIndex: 2, explanation: '第六段说"The rule of law applies to everyone"。', type: 'detail' },
+      { question: 'What does "election" mean?', options: ['选举', '投票', '公民', '政府'], correctIndex: 0, explanation: '"election"意思是"选举"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-05',
+    title: 'The Evolution of Art',
+    category: '艺术',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 290,
+    newWordRate: 0.16,
+    keyNewWords: ['art', 'evolution', 'style', 'expression', 'movement', 'technique'],
+    paragraphs: [
+      "Art has evolved throughout history. Different periods have different styles.",
+      "Ancient art focused on religion and rulers. Temples and palaces were decorated.",
+      "The Renaissance brought realistic art. Artists studied human anatomy and perspective.",
+      "Impressionism changed how we see art. Artists captured light and movement.",
+      "Modern art explores new ideas. Abstract art does not represent reality directly.",
+      "Art is a form of expression. Artists communicate feelings and thoughts.",
+      "Different cultures have different art traditions. Each has unique styles and techniques.",
+      "Technology influences art. Digital art and photography are new forms.",
+      "Art movements reflect society. They respond to social and political changes.",
+      "Appreciating art enriches life. It helps us understand different perspectives.",
+      "Art continues to evolve. New artists create new forms and meanings."
+    ],
+    translation: [
+      '艺术在历史上不断演变。不同的时期有不同的风格。',
+      '古代艺术关注宗教和统治者。寺庙和宫殿被装饰。',
+      '文艺复兴带来了现实主义艺术。艺术家研究人体解剖和透视。',
+      '印象派改变了我们看待艺术的方式。艺术家捕捉光线和运动。',
+      '现代艺术探索新想法。抽象艺术不直接表现现实。',
+      '艺术是一种表达形式。艺术家交流感情和想法。',
+      '不同的文化有不同的艺术传统。每种都有独特的风格和技术。',
+      '技术影响艺术。数字艺术和摄影是新形式。',
+      '艺术运动反映社会。它们回应社会和政治变化。',
+      '欣赏艺术丰富生活。它帮助我们理解不同的视角。',
+      '艺术继续演变。新艺术家创造新形式和意义。'
+    ],
+    questions: [
+      { question: 'What did ancient art focus on?', options: ['Technology', 'Religion and rulers', 'Abstract ideas', 'Photography'], correctIndex: 1, explanation: '第二段说"Ancient art focused on religion and rulers"。', type: 'detail' },
+      { question: 'What did the Renaissance bring?', options: ['Abstract art', 'Realistic art', 'Digital art', 'Photography'], correctIndex: 1, explanation: '第三段说"The Renaissance brought realistic art"。', type: 'detail' },
+      { question: 'What is art?', options: ['Only decoration', 'A form of expression', 'Only for museums', 'Only for rich people'], correctIndex: 1, explanation: '第六段说"Art is a form of expression"。', type: 'detail' },
+      { question: 'What does "movement" mean in art?', options: ['运动', '风格', '技术', '表达'], correctIndex: 0, explanation: '"movement"在艺术中意思是"运动、流派"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-06',
+    title: 'The Science of Nutrition',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 980,
+    recommendedGrade: 'G8',
+    wordCount: 280,
+    newWordRate: 0.15,
+    keyNewWords: ['nutrition', 'vitamin', 'mineral', 'protein', 'carbohydrate', 'balance'],
+    paragraphs: [
+      "Nutrition is the science of food. It studies how food affects health.",
+      "Our body needs various nutrients. Proteins, carbohydrates, and fats are essential.",
+      "Vitamins and minerals are important. They support various body functions.",
+      "Proteins build muscles and tissues. They are found in meat, beans, and nuts.",
+      "Carbohydrates provide energy. They are found in grains, fruits, and vegetables.",
+      "Fats are necessary but should be limited. Healthy fats come from nuts and fish.",
+      "A balanced diet is crucial. We need the right amounts of different nutrients.",
+      "Too much or too little causes problems. Obesity and malnutrition are serious issues.",
+      "Water is essential. Our body needs water for all functions.",
+      "Different ages need different nutrition. Children, adults, and seniors have different needs.",
+      "Understanding nutrition helps us make healthy choices."
+    ],
+    translation: [
+      '营养学是食物的科学。它研究食物如何影响健康。',
+      '我们的身体需要各种营养素。蛋白质、碳水化合物和脂肪是必不可少的。',
+      '维生素和矿物质很重要。它们支持各种身体功能。',
+      '蛋白质构建肌肉和组织。它们存在于肉类、豆类和坚果中。',
+      '碳水化合物提供能量。它们存在于谷物、水果和蔬菜中。',
+      '脂肪是必要的但应该限制。健康的脂肪来自坚果和鱼类。',
+      '均衡饮食至关重要。我们需要不同营养素的正确数量。',
+      '太多或太少会导致问题。肥胖和营养不良是严重问题。',
+      '水是必不可少的。我们的身体需要水来进行所有功能。',
+      '不同的年龄需要不同的营养。儿童、成年人和老年人有不同的需求。',
+      '理解营养学帮助我们做出健康的选择。'
+    ],
+    questions: [
+      { question: 'What does nutrition study?', options: ['Space', 'How food affects health', 'Music', 'Art'], correctIndex: 1, explanation: '第一段说"It studies how food affects health"。', type: 'detail' },
+      { question: 'What do proteins build?', options: ['Energy', 'Muscles and tissues', 'Water', 'Vitamins'], correctIndex: 1, explanation: '第四段说"Proteins build muscles and tissues"。', type: 'detail' },
+      { question: 'What provides energy?', options: ['Proteins', 'Vitamins', 'Carbohydrates', 'Minerals'], correctIndex: 2, explanation: '第五段说"Carbohydrates provide energy"。', type: 'detail' },
+      { question: 'What does "vitamin" mean?', options: ['维生素', '矿物质', '蛋白质', '碳水化合物'], correctIndex: 0, explanation: '"vitamin"意思是"维生素"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-07',
+    title: 'The History of World Wars',
+    category: '历史',
+    difficulty: 'hard',
+    lexile: 1030,
+    recommendedGrade: 'G8',
+    wordCount: 330,
+    newWordRate: 0.18,
+    keyNewWords: ['war', 'conflict', 'alliance', 'treaty', 'military', 'peace'],
+    paragraphs: [
+      "The World Wars changed history. They were the largest conflicts ever.",
+      "World War I began in 1914. It involved many European countries.",
+      "Alliances played a role. Countries supported each other in the conflict.",
+      "New weapons made the war devastating. Machine guns and tanks caused massive casualties.",
+      "The war ended in 1918. Treaties were signed to establish peace.",
+      "World War II started in 1939. It was even larger than the first.",
+      "It involved more countries worldwide. The conflict spread across continents.",
+      "The war had major consequences. Millions died, and cities were destroyed.",
+      "New technologies emerged. Aircraft and nuclear weapons changed warfare.",
+      "The war ended in 1945. The United Nations was formed to prevent future wars.",
+      "These wars taught important lessons. Peace and cooperation are essential."
+    ],
+    translation: [
+      '世界大战改变了历史。它们是最大的冲突。',
+      '第一次世界大战始于1914年。它涉及许多欧洲国家。',
+      '联盟起了作用。国家在冲突中相互支持。',
+      '新武器使战争具有毁灭性。机枪和坦克造成大量伤亡。',
+      '战争于1918年结束。条约签署以建立和平。',
+      '第二次世界大战于1939年开始。它比第一次更大。',
+      '它涉及更多全球国家。冲突蔓延到各大洲。',
+      '战争有重大后果。数百万人死亡，城市被摧毁。',
+      '新技术出现。飞机和核武器改变了战争。',
+      '战争于1945年结束。联合国成立以防止未来战争。',
+      '这些战争教会了重要的教训。和平与合作至关重要。'
+    ],
+    questions: [
+      { question: 'When did World War I begin?', options: ['1914', '1918', '1939', '1945'], correctIndex: 0, explanation: '第二段说"World War I began in 1914"。', type: 'detail' },
+      { question: 'What made the war devastating?', options: ['Old weapons', 'New weapons', 'No weapons', 'Peace treaties'], correctIndex: 1, explanation: '第四段说"New weapons made the war devastating"。', type: 'detail' },
+      { question: 'What was formed after World War II?', options: ['New alliances', 'The United Nations', 'More wars', 'Military groups'], correctIndex: 1, explanation: '第十段说"The United Nations was formed to prevent future wars"。', type: 'detail' },
+      { question: 'What does "alliance" mean?', options: ['联盟', '战争', '和平', '条约'], correctIndex: 0, explanation: '"alliance"意思是"联盟"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-08',
+    title: 'The Principles of Physics',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 1020,
+    recommendedGrade: 'G8',
+    wordCount: 300,
+    newWordRate: 0.17,
+    keyNewWords: ['physics', 'force', 'energy', 'motion', 'gravity', 'law'],
+    paragraphs: [
+      "Physics studies matter and energy. It explains how the universe works.",
+      "Forces cause motion. Pushing and pulling move objects.",
+      "Gravity is a fundamental force. It pulls objects toward each other.",
+      "Energy can be potential or kinetic. Potential energy is stored; kinetic energy is motion.",
+      "Energy cannot be created or destroyed. It only changes form.",
+      "Motion follows laws. Newton's laws describe how objects move.",
+      "Speed and velocity are different. Speed is how fast; velocity includes direction.",
+      "Acceleration is change in velocity. Objects speed up, slow down, or change direction.",
+      "Friction opposes motion. It slows moving objects.",
+      "Physics applies to everyday life. Bridges, cars, and phones all use physics principles.",
+      "Understanding physics helps us understand the world."
+    ],
+    translation: [
+      '物理学研究物质和能量。它解释宇宙如何运作。',
+      '力引起运动。推和拉移动物体。',
+      '重力是一种基本力。它将物体相互拉近。',
+      '能量可以是势能或动能。势能是储存的；动能是运动。',
+      '能量不能被创造或毁灭。它只是改变形式。',
+      '运动遵循定律。牛顿定律描述物体如何移动。',
+      '速度和速率是不同的。速度是多快；速率包括方向。',
+      '加速度是速率的变化。物体加速、减速或改变方向。',
+      '摩擦力反对运动。它减慢移动的物体。',
+      '物理学适用于日常生活。桥梁、汽车和手机都使用物理原理。',
+      '理解物理学帮助我们理解世界。'
+    ],
+    questions: [
+      { question: 'What does physics study?', options: ['History', 'Matter and energy', 'Language', 'Art'], correctIndex: 1, explanation: '第一段说"Physics studies matter and energy"。', type: 'detail' },
+      { question: 'What is a fundamental force?', options: ['Friction', 'Gravity', 'Speed', 'Velocity'], correctIndex: 1, explanation: '第三段说"Gravity is a fundamental force"。', type: 'detail' },
+      { question: 'What opposes motion?', options: ['Gravity', 'Energy', 'Friction', 'Acceleration'], correctIndex: 2, explanation: '第九段说"Friction opposes motion"。', type: 'detail' },
+      { question: 'What does "force" mean?', options: ['力', '能量', '运动', '速度'], correctIndex: 0, explanation: '"force"意思是"力"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-09',
+    title: 'The Development of Literature',
+    category: '文学',
+    difficulty: 'hard',
+    lexile: 1010,
+    recommendedGrade: 'G8',
+    wordCount: 290,
+    newWordRate: 0.16,
+    keyNewWords: ['literature', 'novel', 'poetry', 'genre', 'author', 'theme'],
+    paragraphs: [
+      "Literature has developed over centuries. It reflects human experiences and imagination.",
+      "Ancient literature includes myths and epics. Stories of heroes and gods were told.",
+      "Poetry is an ancient form. It expresses feelings through rhythm and rhyme.",
+      "The novel emerged later. Long stories about characters and events became popular.",
+      "Different genres developed. Mystery, romance, and science fiction are examples.",
+      "Authors express themes through stories. Love, courage, and justice are common themes.",
+      "Literature reflects society. It shows the values and concerns of its time.",
+      "Reading literature develops empathy. We understand different perspectives and experiences.",
+      "Literature connects cultures. Stories are shared across borders.",
+      "Modern literature explores new forms. Digital stories and graphic novels are emerging.",
+      "Literature enriches our minds. It helps us think and feel deeply."
+    ],
+    translation: [
+      '文学已经发展了几个世纪。它反映人类的经验和想象。',
+      '古代文学包括神话和史诗。英雄和神的故事被讲述。',
+      '诗歌是一种古老的形式。它通过节奏和韵律表达感情。',
+      '小说后来出现。关于人物和事件的长故事变得流行。',
+      '不同的体裁发展。悬疑、浪漫和科幻小说是例子。',
+      '作者通过故事表达主题。爱、勇气和正义是常见主题。',
+      '文学反映社会。它展示了它时代的价值观和关注。',
+      '阅读文学发展同理心。我们理解不同的视角和经验。',
+      '文学连接文化。故事跨越边界分享。',
+      '现代文学探索新形式。数字故事和图画小说正在出现。',
+      '文学丰富我们的思想。它帮助我们深入思考和感受。'
+    ],
+    questions: [
+      { question: 'What does ancient literature include?', options: ['Novels', 'Myths and epics', 'Science fiction', 'Graphic novels'], correctIndex: 1, explanation: '第二段说"Ancient literature includes myths and epics"。', type: 'detail' },
+      { question: 'What expresses feelings through rhythm?', options: ['Novels', 'Poetry', 'Mystery', 'Romance'], correctIndex: 1, explanation: '第三段说"Poetry expresses feelings through rhythm and rhyme"。', type: 'detail' },
+      { question: 'What does reading literature develop?', options: ['Money', 'Empathy', 'Power', 'Speed'], correctIndex: 1, explanation: '第八段说"Reading literature develops empathy"。', type: 'detail' },
+      { question: 'What does "genre" mean?', options: ['体裁', '主题', '作者', '故事'], correctIndex: 0, explanation: '"genre"意思是"体裁"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-10',
+    title: 'The Importance of Global Cooperation',
+    category: '国际',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 280,
+    newWordRate: 0.15,
+    keyNewWords: ['global', 'cooperation', 'international', 'organization', 'agreement', 'challenge'],
+    paragraphs: [
+      "Global cooperation is essential today. Problems cross national borders.",
+      "Climate change requires international action. All countries must work together.",
+      "Diseases spread globally. Health organizations coordinate responses.",
+      "Trade connects nations. International agreements regulate commerce.",
+      "Peace requires cooperation. Organizations like the UN promote stability.",
+      "Human rights need global protection. International laws set standards.",
+      "Technology enables global communication. People can collaborate across distances.",
+      "Education is shared globally. Knowledge and ideas flow freely.",
+      "Challenges like poverty need global solutions. No single country can solve them alone.",
+      "Cooperation builds trust. Working together strengthens relationships.",
+      "The future depends on global cooperation. We share one planet."
+    ],
+    translation: [
+      '全球合作在今天至关重要。问题跨越国界。',
+      '气候变化需要国际行动。所有国家必须共同努力。',
+      '疾病在全球传播。卫生组织协调应对。',
+      '贸易连接各国。国际协议规范商业。',
+      '和平需要合作。像联合国这样的组织促进稳定。',
+      '人权需要全球保护。国际法律设定标准。',
+      '技术使全球交流成为可能。人们可以跨越距离合作。',
+      '教育在全球分享。知识和思想自由流动。',
+      '像贫困这样的挑战需要全球解决方案。没有一个国家能独自解决。',
+      '合作建立信任。共同努力加强关系。',
+      '未来取决于全球合作。我们共享一个星球。'
+    ],
+    questions: [
+      { question: 'Why is global cooperation essential?', options: ['Problems cross borders', 'It is easy', 'It costs nothing', 'Countries are the same'], correctIndex: 0, explanation: '第一段说"Problems cross national borders"。', type: 'detail' },
+      { question: 'What requires international action?', options: ['Local problems', 'Climate change', 'Personal issues', 'Small businesses'], correctIndex: 1, explanation: '第二段说"Climate change requires international action"。', type: 'detail' },
+      { question: 'What promotes stability?', options: ['War', 'The UN', 'Isolation', 'Conflict'], correctIndex: 1, explanation: '第五段说"Organizations like the UN promote stability"。', type: 'detail' },
+      { question: 'What does "cooperation" mean?', options: ['合作', '竞争', '冲突', '孤立'], correctIndex: 0, explanation: '"cooperation"意思是"合作"。', type: 'word-meaning' }
+    ]
+  }
+];

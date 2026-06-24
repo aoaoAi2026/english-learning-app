@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useAudio } from '@/composables/useAudio';
 import type { Word } from '../types';
 
 const props = defineProps<{
@@ -7,19 +8,16 @@ const props = defineProps<{
   compact?: boolean;
 }>();
 
+const { isSpeaking, playText } = useAudio();
 const showDetail = ref(false);
-const isSpeaking = ref(false);
 
 function speakWord() {
-  if ('speechSynthesis' in window) {
-    isSpeaking.value = true;
-    const utterance = new SpeechSynthesisUtterance(props.word.word);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.8;
-    utterance.onend = () => {
-      isSpeaking.value = false;
-    };
-    speechSynthesis.speak(utterance);
+  playText(props.word.word, 0.8, 'us');
+}
+
+function speakExample() {
+  if (props.word.example) {
+    playText(props.word.example, 0.8, 'us');
   }
 }
 </script>
@@ -56,7 +54,19 @@ function speakWord() {
     <div v-if="!compact" class="mt-4 space-y-3">
       <div v-if="showDetail" class="space-y-2">
         <div class="bg-yellow-50 rounded-lg p-3">
-          <div class="text-xs text-yellow-600 font-medium mb-1">📝 例句</div>
+          <div class="flex items-center justify-between mb-1">
+            <div class="text-xs text-yellow-600 font-medium">📝 例句</div>
+            <button 
+              v-if="word.example"
+              @click.stop="speakExample"
+              :class="[
+                'w-6 h-6 rounded-full flex items-center justify-center transition-all text-xs',
+                isSpeaking ? 'bg-yellow-500 text-white' : 'bg-yellow-100 text-yellow-600 hover:bg-yellow-200'
+              ]"
+            >
+              🔊
+            </button>
+          </div>
           <div class="text-sm text-gray-700">{{ word.example }}</div>
         </div>
         

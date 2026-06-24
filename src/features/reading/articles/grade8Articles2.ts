@@ -1,0 +1,435 @@
+import type { ReadingArticle } from '../articlesData';
+
+// 8年级文章 Part 2 - Hard难度 (10篇)
+export const grade8Articles2: ReadingArticle[] = [
+  {
+    id: 'art-g8-11',
+    title: 'The Mathematics of Probability',
+    category: '数学',
+    difficulty: 'hard',
+    lexile: 990,
+    recommendedGrade: 'G8',
+    wordCount: 270,
+    newWordRate: 0.15,
+    keyNewWords: ['probability', 'chance', 'random', 'statistics', 'data', 'prediction'],
+    paragraphs: [
+      "Probability measures chance. It tells us how likely events are.",
+      "Random events have uncertain outcomes. We cannot predict them exactly.",
+      "Probability ranges from 0 to 1. Zero means impossible; one means certain.",
+      "Statistics analyze data. They help us understand patterns.",
+      "Data collection is important. Good data leads to good conclusions.",
+      "Predictions use probability. We estimate future events based on data.",
+      "Probability applies to many fields. Weather, games, and science all use it.",
+      "Risk assessment uses probability. It helps us make safe decisions.",
+      "Understanding probability helps us think critically. We evaluate claims better.",
+      "Probability is not certainty. Even likely events may not happen.",
+      "Learning probability improves decision-making. We understand risks and chances."
+    ],
+    translation: [
+      '概率衡量机会。它告诉我们事件的可能性。',
+      '随机事件有不确定的结果。我们不能精确预测它们。',
+      '概率范围从0到1。零意味着不可能；一意味着确定。',
+      '统计学分析数据。它们帮助我们理解模式。',
+      '数据收集很重要。好的数据导致好的结论。',
+      '预测使用概率。我们基于数据估计未来事件。',
+      '概率适用于许多领域。天气、游戏和科学都使用它。',
+      '风险评估使用概率。它帮助我们做出安全的决定。',
+      '理解概率帮助我们批判性思考。我们更好地评估主张。',
+      '概率不是确定性。即使可能的事件也可能不发生。',
+      '学习概率改善决策。我们理解风险和机会。'
+    ],
+    questions: [
+      { question: 'What does probability measure?', options: ['Size', 'Chance', 'Weight', 'Color'], correctIndex: 1, explanation: '第一段说"Probability measures chance"。', type: 'detail' },
+      { question: 'What do random events have?', options: ['Certain outcomes', 'Uncertain outcomes', 'No outcomes', 'Fixed outcomes'], correctIndex: 1, explanation: '第二段说"Random events have uncertain outcomes"。', type: 'detail' },
+      { question: 'What analyzes data?', options: ['Probability', 'Randomness', 'Statistics', 'Prediction'], correctIndex: 2, explanation: '第四段说"Statistics analyze data"。', type: 'detail' },
+      { question: 'What does "probability" mean?', options: ['概率', '数据', '预测', '统计'], correctIndex: 0, explanation: '"probability"意思是"概率"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-12',
+    title: 'The Biology of Ecosystems',
+    category: '生物',
+    difficulty: 'hard',
+    lexile: 1010,
+    recommendedGrade: 'G8',
+    wordCount: 290,
+    newWordRate: 0.16,
+    keyNewWords: ['ecosystem', 'habitat', 'species', 'biodiversity', 'balance', 'interact'],
+    paragraphs: [
+      "Ecosystems are communities of living things. They interact with their environment.",
+      "Habitats provide homes for species. Each species has specific needs.",
+      "Biodiversity is important. Many species make ecosystems healthy.",
+      "Producers, consumers, and decomposers interact. They form food chains.",
+      "Energy flows through ecosystems. Plants capture sunlight; animals eat plants.",
+      "Balance is essential. Too many or too few of any species causes problems.",
+      "Ecosystems can be damaged. Pollution and habitat loss threaten them.",
+      "Climate change affects ecosystems. Temperature changes disrupt balance.",
+      "Conservation protects ecosystems. We must preserve natural habitats.",
+      "Understanding ecosystems helps us protect nature.",
+      "Healthy ecosystems benefit humans. They provide food, water, and clean air."
+    ],
+    translation: [
+      '生态系统是生物群落。它们与环境相互作用。',
+      '栖息地为物种提供家园。每个物种有特定的需求。',
+      '生物多样性很重要。许多物种使生态系统健康。',
+      '生产者、消费者和分解者相互作用。它们形成食物链。',
+      '能量流经生态系统。植物捕获阳光；动物吃植物。',
+      '平衡至关重要。任何物种太多或太少都会导致问题。',
+      '生态系统可能被破坏。污染和栖息地丧失威胁它们。',
+      '气候变化影响生态系统。温度变化破坏平衡。',
+      '保护保护生态系统。我们必须保护自然栖息地。',
+      '理解生态系统帮助我们保护自然。',
+      '健康的生态系统造福人类。它们提供食物、水和清洁空气。'
+    ],
+    questions: [
+      { question: 'What are ecosystems?', options: ['Single species', 'Communities of living things', 'Only plants', 'Only animals'], correctIndex: 1, explanation: '第一段说"Ecosystems are communities of living things"。', type: 'detail' },
+      { question: 'What is important for ecosystems?', options: ['One species', 'Biodiversity', 'Pollution', 'Habitat loss'], correctIndex: 1, explanation: '第三段说"Biodiversity is important"。', type: 'detail' },
+      { question: 'What threatens ecosystems?', options: ['Conservation', 'Pollution and habitat loss', 'Balance', 'Biodiversity'], correctIndex: 1, explanation: '第七段说"Pollution and habitat loss threaten them"。', type: 'detail' },
+      { question: 'What does "biodiversity" mean?', options: ['生物多样性', '栖息地', '物种', '生态系统'], correctIndex: 0, explanation: '"biodiversity"意思是"生物多样性"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-13',
+    title: 'The Psychology of Emotions',
+    category: '心理学',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 280,
+    newWordRate: 0.16,
+    keyNewWords: ['emotion', 'feeling', 'express', 'regulate', 'mental', 'health'],
+    paragraphs: [
+      "Emotions are part of being human. They affect our thoughts and actions.",
+      "Feelings can be positive or negative. Joy, anger, sadness, and fear are examples.",
+      "Expressing emotions is healthy. Hiding feelings can cause problems.",
+      "Different cultures express emotions differently. Some are more open; others are reserved.",
+      "Regulating emotions is important. We must manage our feelings appropriately.",
+      "Emotions affect mental health. Chronic negative emotions can cause illness.",
+      "Stress is a common emotion. It can be helpful or harmful.",
+      "Emotional intelligence helps relationships. Understanding others' feelings improves communication.",
+      "Emotions have physical effects. They can change heart rate and breathing.",
+      "Understanding our emotions helps us cope. We can handle challenges better.",
+      "Emotions make life rich. They add depth to our experiences."
+    ],
+    translation: [
+      '情感是人类的一部分。它们影响我们的思想和行动。',
+      '感觉可以是积极的或消极的。快乐、愤怒、悲伤和恐惧是例子。',
+      '表达情感是健康的。隐藏感觉可能导致问题。',
+      '不同的文化表达情感不同。有些更开放；其他更保守。',
+      '调节情感很重要。我们必须适当地管理我们的感觉。',
+      '情感影响心理健康。长期的消极情感可能导致疾病。',
+      '压力是一种常见的情感。它可能有益或有害。',
+      '情商帮助关系。理解他人的感觉改善交流。',
+      '情感有身体影响。它们可以改变心率和呼吸。',
+      '理解我们的情感帮助我们应对。我们可以更好地处理挑战。',
+      '情感使生活丰富。它们为我们的经验增加深度。'
+    ],
+    questions: [
+      { question: 'What are emotions part of?', options: ['Animals only', 'Being human', 'Machines', 'Books'], correctIndex: 1, explanation: '第一段说"Emotions are part of being human"。', type: 'detail' },
+      { question: 'What is healthy?', options: ['Hiding feelings', 'Expressing emotions', 'Ignoring emotions', 'Suppressing feelings'], correctIndex: 1, explanation: '第三段说"Expressing emotions is healthy"。', type: 'detail' },
+      { question: 'What helps relationships?', options: ['Hiding feelings', 'Emotional intelligence', 'Ignoring others', 'Suppressing emotions'], correctIndex: 1, explanation: '第八段说"Emotional intelligence helps relationships"。', type: 'detail' },
+      { question: 'What does "emotion" mean?', options: ['情感', '思想', '行动', '健康'], correctIndex: 0, explanation: '"emotion"意思是"情感"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-14',
+    title: 'The Technology of Artificial Intelligence',
+    category: '科技',
+    difficulty: 'hard',
+    lexile: 1020,
+    recommendedGrade: 'G8',
+    wordCount: 300,
+    newWordRate: 0.17,
+    keyNewWords: ['artificial', 'intelligence', 'algorithm', 'machine', 'learning', 'automation'],
+    paragraphs: [
+      "Artificial Intelligence (AI) is advancing rapidly. It mimics human intelligence.",
+      "AI uses algorithms to process data. Algorithms are step-by-step instructions.",
+      "Machine learning is a type of AI. Systems learn from data without explicit programming.",
+      "AI can recognize patterns. It identifies faces, voices, and objects.",
+      "Automation uses AI. Machines perform tasks without human help.",
+      "AI has many applications. Healthcare, finance, and transportation use it.",
+      "AI raises ethical questions. Who is responsible when AI makes mistakes?",
+      "Privacy is a concern. AI systems collect and analyze personal data.",
+      "AI creates new jobs but also replaces some. The workforce must adapt.",
+      "AI is not perfect. It can make errors and be biased.",
+      "Understanding AI helps us use it wisely. It is a powerful tool."
+    ],
+    translation: [
+      '人工智能（AI）正在快速发展。它模仿人类智能。',
+      'AI使用算法处理数据。算法是逐步的指令。',
+      '机器学习是一种AI。系统从数据学习，无需明确编程。',
+      'AI可以识别模式。它识别面孔、声音和物体。',
+      '自动化使用AI。机器在没有人类帮助的情况下执行任务。',
+      'AI有许多应用。医疗保健、金融和交通使用它。',
+      'AI引发伦理问题。当AI犯错时，谁负责？',
+      '隐私是一个关注点。AI系统收集和分析个人数据。',
+      'AI创造新工作但也取代一些。劳动力必须适应。',
+      'AI不完美。它可能犯错误并有偏见。',
+      '理解AI帮助我们明智地使用它。它是一个强大的工具。'
+    ],
+    questions: [
+      { question: 'What does AI mimic?', options: ['Animal behavior', 'Human intelligence', 'Plant growth', 'Weather'], correctIndex: 1, explanation: '第一段说"It mimics human intelligence"。', type: 'detail' },
+      { question: 'What does AI use to process data?', options: ['Books', 'Algorithms', 'Teachers', 'Paper'], correctIndex: 1, explanation: '第二段说"AI uses algorithms to process data"。', type: 'detail' },
+      { question: 'What is a concern with AI?', options: ['Too slow', 'Privacy', 'Not useful', 'Too simple'], correctIndex: 1, explanation: '第八段说"Privacy is a concern"。', type: 'detail' },
+      { question: 'What does "algorithm" mean?', options: ['算法', '机器', '学习', '自动化'], correctIndex: 0, explanation: '"algorithm"意思是"算法"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-15',
+    title: 'The History of Civil Rights',
+    category: '历史',
+    difficulty: 'hard',
+    lexile: 1030,
+    recommendedGrade: 'G8',
+    wordCount: 310,
+    newWordRate: 0.17,
+    keyNewWords: ['civil', 'rights', 'equality', 'movement', 'justice', 'freedom'],
+    paragraphs: [
+      "Civil rights movements fought for equality. They demanded equal treatment for all.",
+      "Discrimination was widespread. People were treated unfairly based on race or gender.",
+      "Leaders like Martin Luther King Jr. inspired change. They used peaceful protest.",
+      "The movement achieved legal changes. Laws were passed to protect rights.",
+      "Equality in education was demanded. Schools should be open to all.",
+      "Voting rights were expanded. More people gained the right to vote.",
+      "The movement faced resistance. Some opposed change and used violence.",
+      "Progress was slow but steady. Change required persistence and courage.",
+      "Civil rights movements continue today. New issues require new efforts.",
+      "Understanding history helps us appreciate rights. We must protect them.",
+      "Equality is an ongoing struggle. We must continue working for justice."
+    ],
+    translation: [
+      '民权运动争取平等。它们要求所有人平等对待。',
+      '歧视很普遍。人们基于种族或性别被不公平对待。',
+      '像马丁·路德·金这样的领导者激励变革。他们使用和平抗议。',
+      '运动取得了法律变化。法律通过保护权利。',
+      '教育平等被要求。学校应该对所有人开放。',
+      '投票权扩大。更多人获得了投票权。',
+      '运动面临阻力。一些人反对变革并使用暴力。',
+      '进展缓慢但稳定。变革需要坚持和勇气。',
+      '民权运动今天继续。新问题需要新努力。',
+      '理解历史帮助我们珍惜权利。我们必须保护它们。',
+      '平等是一个持续的斗争。我们必须继续为正义工作。'
+    ],
+    questions: [
+      { question: 'What did civil rights movements fight for?', options: ['War', 'Equality', 'Discrimination', 'Violence'], correctIndex: 1, explanation: '第一段说"Civil rights movements fought for equality"。', type: 'detail' },
+      { question: 'Who inspired change?', options: ['Violence', 'Leaders like Martin Luther King Jr.', 'Discrimination', 'Resistance'], correctIndex: 1, explanation: '第三段说"Leaders like Martin Luther King Jr. inspired change"。', type: 'detail' },
+      { question: 'What was demanded?', options: ['Discrimination', 'Equality in education', 'Violence', 'Resistance'], correctIndex: 1, explanation: '第五段说"Equality in education was demanded"。', type: 'detail' },
+      { question: 'What does "equality" mean?', options: ['平等', '歧视', '正义', '自由'], correctIndex: 0, explanation: '"equality"意思是"平等"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-16',
+    title: 'The Chemistry of Matter',
+    category: '化学',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 290,
+    newWordRate: 0.16,
+    keyNewWords: ['chemistry', 'matter', 'element', 'compound', 'reaction', 'atom'],
+    paragraphs: [
+      "Chemistry studies matter. It examines what things are made of.",
+      "Elements are basic substances. They cannot be broken down further.",
+      "Atoms are the smallest units of elements. They combine to form compounds.",
+      "Compounds are made of multiple elements. Water is a compound of hydrogen and oxygen.",
+      "Chemical reactions change substances. New compounds form from reactions.",
+      "Energy is involved in reactions. Some release energy; others absorb it.",
+      "Chemistry explains everyday phenomena. Cooking, cleaning, and burning involve chemistry.",
+      "The periodic table organizes elements. It shows their properties and relationships.",
+      "Chemistry has practical applications. Medicine, materials, and food all use chemistry.",
+      "Understanding chemistry helps us understand the world.",
+      "Chemistry connects to other sciences. Physics, biology, and geology all relate to chemistry."
+    ],
+    translation: [
+      '化学研究物质。它检查事物由什么组成。',
+      '元素是基本物质。它们不能进一步分解。',
+      '原子是元素的最小单位。它们结合形成化合物。',
+      '化合物由多种元素组成。水是氢和氧的化合物。',
+      '化学反应改变物质。新化合物从反应中形成。',
+      '能量涉及反应。有些释放能量；其他吸收它。',
+      '化学解释日常现象。烹饪、清洁和燃烧涉及化学。',
+      '周期表组织元素。它显示它们的性质和关系。',
+      '化学有实际应用。药物、材料和食物都使用化学。',
+      '理解化学帮助我们理解世界。',
+      '化学连接其他科学。物理、生物和地质都与化学相关。'
+    ],
+    questions: [
+      { question: 'What does chemistry study?', options: ['History', 'Matter', 'Language', 'Art'], correctIndex: 1, explanation: '第一段说"Chemistry studies matter"。', type: 'detail' },
+      { question: 'What are basic substances?', options: ['Compounds', 'Elements', 'Reactions', 'Atoms'], correctIndex: 1, explanation: '第二段说"Elements are basic substances"。', type: 'detail' },
+      { question: 'What organizes elements?', options: ['Book', 'Periodic table', 'Computer', 'Map'], correctIndex: 1, explanation: '第八段说"The periodic table organizes elements"。', type: 'detail' },
+      { question: 'What does "element" mean?', options: ['元素', '化合物', '原子', '反应'], correctIndex: 0, explanation: '"element"意思是"元素"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-17',
+    title: 'The Principles of Economics',
+    category: '经济',
+    difficulty: 'hard',
+    lexile: 1010,
+    recommendedGrade: 'G8',
+    wordCount: 280,
+    newWordRate: 0.16,
+    keyNewWords: ['economics', 'production', 'distribution', 'consumption', 'resource', 'scarcity'],
+    paragraphs: [
+      "Economics studies how societies use resources. It examines production, distribution, and consumption.",
+      "Resources are limited. Scarcity means we cannot have everything we want.",
+      "Production creates goods and services. Businesses produce what people need.",
+      "Distribution delivers products. Goods move from producers to consumers.",
+      "Consumption is using goods and services. People buy and use products.",
+      "Choices are necessary. We must decide what to produce and consume.",
+      "Opportunity cost is what we give up. Choosing one thing means losing another.",
+      "Markets coordinate economic activity. Prices signal what is valuable.",
+      "Governments influence economies. Policies affect production and consumption.",
+      "Understanding economics helps us make decisions. We can use resources wisely.",
+      "Economics affects everyone. Jobs, prices, and opportunities depend on it."
+    ],
+    translation: [
+      '经济学研究社会如何使用资源。它检查生产、分配和消费。',
+      '资源是有限的。稀缺意味着我们不能拥有我们想要的一切。',
+      '生产创造商品和服务。企业生产人们需要的东西。',
+      '分配交付产品。商品从生产者流向消费者。',
+      '消费是使用商品和服务。人们购买和使用产品。',
+      '选择是必要的。我们必须决定生产和消费什么。',
+      '机会成本是我们放弃的东西。选择一件事意味着失去另一件。',
+      '市场协调经济活动。价格信号表明什么有价值。',
+      '政府影响经济。政策影响生产和消费。',
+      '理解经济学帮助我们做出决定。我们可以明智地使用资源。',
+      '经济学影响每个人。工作、价格和机会取决于它。'
+    ],
+    questions: [
+      { question: 'What does economics study?', options: ['Art', 'How societies use resources', 'Music', 'Sports'], correctIndex: 1, explanation: '第一段说"Economics studies how societies use resources"。', type: 'detail' },
+      { question: 'What does scarcity mean?', options: ['We can have everything', 'Resources are limited', 'Resources are unlimited', 'No resources'], correctIndex: 1, explanation: '第二段说"Scarcity means we cannot have everything we want"。', type: 'detail' },
+      { question: 'What creates goods and services?', options: ['Consumption', 'Distribution', 'Production', 'Scarcity'], correctIndex: 2, explanation: '第三段说"Production creates goods and services"。', type: 'detail' },
+      { question: 'What does "scarcity" mean?', options: ['稀缺', '生产', '分配', '消费'], correctIndex: 0, explanation: '"scarcity"意思是"稀缺"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-18',
+    title: 'The Geography of Climate Zones',
+    category: '地理',
+    difficulty: 'hard',
+    lexile: 990,
+    recommendedGrade: 'G8',
+    wordCount: 270,
+    newWordRate: 0.15,
+    keyNewWords: ['climate', 'zone', 'tropical', 'temperate', 'polar', 'region'],
+    paragraphs: [
+      "Climate zones divide the Earth. Different zones have different weather patterns.",
+      "Tropical zones are near the equator. They are hot and humid.",
+      "Temperate zones are between tropics and poles. They have moderate temperatures.",
+      "Polar zones are near the poles. They are cold and icy.",
+      "Climate affects life. Plants and animals adapt to their zones.",
+      "Human activities depend on climate. Agriculture varies by region.",
+      "Climate zones influence culture. Clothing, housing, and food reflect climate.",
+      "Climate change affects zones. Temperatures are rising in many regions.",
+      "Understanding climate zones helps us understand geography.",
+      "Climate zones are not fixed. They can shift over time.",
+      "Geography and climate are connected. Location determines climate."
+    ],
+    translation: [
+      '气候带划分地球。不同的带有不同的天气模式。',
+      '热带靠近赤道。它们炎热潮湿。',
+      '温带位于热带和极地之间。它们有温和的温度。',
+      '极地带靠近极地。它们寒冷冰冻。',
+      '气候影响生命。植物和动物适应它们的带。',
+      '人类活动取决于气候。农业因地区而异。',
+      '气候带影响文化。服装、住房和食物反映气候。',
+      '气候变化影响带。许多地区温度上升。',
+      '理解气候带帮助我们理解地理。',
+      '气候带不是固定的。它们可以随时间变化。',
+      '地理和气候相连。位置决定气候。'
+    ],
+    questions: [
+      { question: 'Where are tropical zones?', options: ['Near the poles', 'Near the equator', 'In temperate areas', 'In mountains'], correctIndex: 1, explanation: '第二段说"Tropical zones are near the equator"。', type: 'detail' },
+      { question: 'What are polar zones?', options: ['Hot and humid', 'Cold and icy', 'Moderate', 'Dry'], correctIndex: 1, explanation: '第四段说"They are cold and icy"。', type: 'detail' },
+      { question: 'What does climate affect?', options: ['Nothing', 'Life', 'Only plants', 'Only animals'], correctIndex: 1, explanation: '第五段说"Climate affects life"。', type: 'detail' },
+      { question: 'What does "tropical" mean?', options: ['热带', '温带', '极地', '地区'], correctIndex: 0, explanation: '"tropical"意思是"热带"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-19',
+    title: 'The Sociology of Communities',
+    category: '社会',
+    difficulty: 'hard',
+    lexile: 1000,
+    recommendedGrade: 'G8',
+    wordCount: 280,
+    newWordRate: 0.16,
+    keyNewWords: ['community', 'society', 'social', 'group', 'culture', 'interaction'],
+    paragraphs: [
+      "Communities are groups of people. They share location, interests, or identity.",
+      "Society is a larger community. It includes many groups and institutions.",
+      "Social interactions shape communities. People communicate and cooperate.",
+      "Groups form within communities. Families, schools, and clubs are examples.",
+      "Culture defines communities. Shared values and traditions bind people.",
+      "Communities provide support. Members help each other in times of need.",
+      "Communities have rules. Norms guide behavior and maintain order.",
+      "Changes affect communities. Technology and migration transform communities.",
+      "Strong communities benefit individuals. They provide belonging and resources.",
+      "Understanding communities helps us participate better.",
+      "Communities are essential for human life. We all belong to some community."
+    ],
+    translation: [
+      '社区是人群。它们分享位置、兴趣或身份。',
+      '社会是一个更大的社区。它包括许多群体和机构。',
+      '社交互动塑造社区。人们交流和合作。',
+      '群体在社区内形成。家庭、学校和俱乐部是例子。',
+      '文化定义社区。共同的价值观和传统连接人们。',
+      '社区提供支持。成员在需要时相互帮助。',
+      '社区有规则。规范指导行为并维持秩序。',
+      '变化影响社区。技术和移民改变社区。',
+      '强大的社区造福个人。它们提供归属感和资源。',
+      '理解社区帮助我们更好地参与。',
+      '社区对人类生活至关重要。我们都属于某个社区。'
+    ],
+    questions: [
+      { question: 'What are communities?', options: ['Single individuals', 'Groups of people', 'Only families', 'Only schools'], correctIndex: 1, explanation: '第一段说"Communities are groups of people"。', type: 'detail' },
+      { question: 'What defines communities?', options: ['Nothing', 'Culture', 'Only location', 'Only rules'], correctIndex: 1, explanation: '第五段说"Culture defines communities"。', type: 'detail' },
+      { question: 'What do communities provide?', options: ['Problems', 'Support', 'Isolation', 'Conflict'], correctIndex: 1, explanation: '第六段说"Communities provide support"。', type: 'detail' },
+      { question: 'What does "community" mean?', options: ['社区', '社会', '群体', '文化'], correctIndex: 0, explanation: '"community"意思是"社区"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g8-20',
+    title: 'The Philosophy of Knowledge',
+    category: '哲学',
+    difficulty: 'hard',
+    lexile: 1020,
+    recommendedGrade: 'G8',
+    wordCount: 290,
+    newWordRate: 0.17,
+    keyNewWords: ['knowledge', 'epistemology', 'truth', 'belief', 'evidence', 'reason'],
+    paragraphs: [
+      "Epistemology studies knowledge. It asks how we know what we know.",
+      "Knowledge differs from belief. Knowledge is justified; belief may not be.",
+      "Evidence supports knowledge. We need reasons to accept claims.",
+      "Truth is the goal of knowledge. We seek accurate understanding.",
+      "Sources of knowledge vary. Perception, reason, and testimony are sources.",
+      "Reason helps us think logically. We draw conclusions from evidence.",
+      "Perception can be unreliable. Our senses sometimes deceive us.",
+      "Testimony from others is important. We learn from teachers and books.",
+      "Knowledge is limited. We cannot know everything.",
+      "Skepticism questions knowledge. It asks if we can truly know anything.",
+      "Understanding knowledge helps us learn better. We evaluate information critically."
+    ],
+    translation: [
+      '认识论研究知识。它问我们如何知道我们所知道的。',
+      '知识与信念不同。知识是有理由的；信念可能不是。',
+      '证据支持知识。我们需要理由接受主张。',
+      '真理是知识的目标。我们寻求准确的理解。',
+      '知识的来源各异。感知、理性和证词是来源。',
+      '理性帮助我们逻辑思考。我们从证据得出结论。',
+      '感知可能不可靠。我们的感官有时欺骗我们。',
+      '他人的证词很重要。我们从老师和书本学习。',
+      '知识是有限的。我们不能知道一切。',
+      '怀疑论质疑知识。它问我们是否真的能知道任何事情。',
+      '理解知识帮助我们更好地学习。我们批判性地评估信息。'
+    ],
+    questions: [
+      { question: 'What does epistemology study?', options: ['Art', 'Knowledge', 'Music', 'Sports'], correctIndex: 1, explanation: '第一段说"Epistemology studies knowledge"。', type: 'detail' },
+      { question: 'What supports knowledge?', options: ['Belief', 'Evidence', 'Nothing', 'Faith'], correctIndex: 1, explanation: '第三段说"Evidence supports knowledge"。', type: 'detail' },
+      { question: 'What can be unreliable?', options: ['Reason', 'Evidence', 'Perception', 'Truth'], correctIndex: 2, explanation: '第七段说"Perception can be unreliable"。', type: 'detail' },
+      { question: 'What does "epistemology" mean?', options: ['认识论', '知识', '真理', '信念'], correctIndex: 0, explanation: '"epistemology"意思是"认识论"。', type: 'word-meaning' }
+    ]
+  }
+];

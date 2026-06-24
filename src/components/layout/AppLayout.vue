@@ -88,6 +88,7 @@ const menuItems = [
   { path: '/games', label: '游戏中心', icon: '🎮', badge: '新' },
   { path: '/phonics', label: '自然拼读', icon: '🔤' },
   { path: '/learning-tree', label: '成长树', icon: '🌳', badge: '新' },
+  { path: '/magic-house', label: '魔法成长屋', icon: '✨', badge: '新' },
   { path: '/phonetics', label: '音标', icon: '🎵' },
   { path: '/roots', label: '词根词缀', icon: '🌱' },
   { path: '/profile', label: '我的', icon: '👤' },
@@ -97,6 +98,7 @@ const menuItems = [
 const tabItems = [
   { path: '/', label: '首页', icon: '🏠', count: '' },
   { path: '/vocabulary', label: '词汇', icon: '📖', count: '' },
+  { path: '/magic-house', label: '魔法屋', icon: '✨', count: '' },
   { path: '/games', label: '游戏', icon: '🎮', count: '' },
   { path: '/profile', label: '我的', icon: '👤', count: '' }
 ]
@@ -472,6 +474,31 @@ const currentThemeName = computed(() => {
 
   .logo-icon {
     font-size: 28px;
+  }
+
+  /* 确保移动端底部菜单栏显示 */
+  .sidebar-desktop {
+    display: none !important;
+  }
+
+  .bottom-tabs {
+    display: flex !important;
+  }
+}
+
+/* 针对手机设备的额外优化 */
+@media (max-width: 480px) {
+  .bottom-tabs {
+    padding: 8px 0;
+  }
+
+  .tab-item {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .tab-icon {
+    font-size: 24px;
   }
 }
 </style>

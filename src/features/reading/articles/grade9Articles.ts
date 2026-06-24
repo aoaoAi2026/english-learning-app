@@ -1,0 +1,435 @@
+import type { ReadingArticle } from '../articlesData';
+
+// 9年级文章 Part 1 - Hard难度 (10篇)
+export const grade9Articles1: ReadingArticle[] = [
+  {
+    id: 'art-g9-01',
+    title: 'The Philosophy of Existentialism',
+    category: '哲学',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 340,
+    newWordRate: 0.19,
+    keyNewWords: ['existentialism', 'existence', 'freedom', 'choice', 'meaning', 'responsibility'],
+    paragraphs: [
+      "Existentialism is a philosophical movement. It focuses on individual existence and freedom.",
+      "Existence precedes essence. We exist first, then define ourselves through choices.",
+      "Freedom is fundamental. We are free to choose our paths.",
+      "With freedom comes responsibility. We are responsible for our choices.",
+      "Life has no inherent meaning. We must create our own meaning.",
+      "Anxiety arises from freedom. The weight of choice can be overwhelming.",
+      "Authenticity is important. We should live true to ourselves.",
+      "Existentialism rejects determinism. We are not controlled by fate.",
+      "Philosophers like Sartre and Camus shaped existentialism. Their works explore these themes.",
+      "Existentialism influences literature and art. Many works explore existential themes.",
+      "Understanding existentialism helps us reflect on life. We consider our choices and meaning."
+    ],
+    translation: [
+      '存在主义是一个哲学运动。它关注个人存在和自由。',
+      '存在先于本质。我们首先存在，然后通过选择定义自己。',
+      '自由是根本的。我们自由选择我们的道路。',
+      '自由带来责任。我们对自己的选择负责。',
+      '生命没有固有的意义。我们必须创造自己的意义。',
+      '焦虑源于自由。选择的重量可能令人难以承受。',
+      '真实性很重要。我们应该真实地生活。',
+      '存在主义拒绝决定论。我们不被命运控制。',
+      '像萨特和加缪这样的哲学家塑造了存在主义。他们的作品探索这些主题。',
+      '存在主义影响文学和艺术。许多作品探索存在主义主题。',
+      '理解存在主义帮助我们反思生活。我们考虑我们的选择和意义。'
+    ],
+    questions: [
+      { question: 'What does existentialism focus on?', options: ['Groups', 'Individual existence and freedom', 'Fate', 'Determinism'], correctIndex: 1, explanation: '第一段说"It focuses on individual existence and freedom"。', type: 'detail' },
+      { question: 'What precedes essence?', options: ['Freedom', 'Existence', 'Responsibility', 'Meaning'], correctIndex: 1, explanation: '第二段说"Existence precedes essence"。', type: 'detail' },
+      { question: 'What comes with freedom?', options: ['Nothing', 'Responsibility', 'Fate', 'Determinism'], correctIndex: 1, explanation: '第四段说"With freedom comes responsibility"。', type: 'detail' },
+      { question: 'What does "existence" mean?', options: ['存在', '自由', '选择', '意义'], correctIndex: 0, explanation: '"existence"意思是"存在"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-02',
+    title: 'The Physics of Quantum Mechanics',
+    category: '物理',
+    difficulty: 'hard',
+    lexile: 1060,
+    recommendedGrade: 'G9',
+    wordCount: 350,
+    newWordRate: 0.20,
+    keyNewWords: ['quantum', 'mechanics', 'particle', 'wave', 'uncertainty', 'superposition'],
+    paragraphs: [
+      "Quantum mechanics studies the smallest particles. It reveals strange behaviors.",
+      "Particles can behave like waves. This is wave-particle duality.",
+      "Superposition means particles exist in multiple states. They are not in one definite state.",
+      "Measurement affects particles. Observing changes their state.",
+      "Uncertainty is fundamental. We cannot know position and speed precisely.",
+      "Quantum entanglement connects particles. They affect each other instantly.",
+      "Quantum mechanics challenges classical physics. Newton's laws do not apply at quantum scale.",
+      "Applications are emerging. Quantum computers use quantum principles.",
+      "Quantum mechanics is complex. Even scientists struggle to understand it.",
+      "It reveals the strange nature of reality. The universe is more mysterious than we thought.",
+      "Quantum mechanics continues to develop. New discoveries expand our understanding."
+    ],
+    translation: [
+      '量子力学研究最小的粒子。它揭示奇怪的行为。',
+      '粒子可以像波一样行为。这是波粒二象性。',
+      '叠加意味着粒子存在于多种状态。它们不在一个确定的状态。',
+      '测量影响粒子。观察改变它们的状态。',
+      '不确定性是根本的。我们不能精确知道位置和速度。',
+      '量子纠缠连接粒子。它们瞬间相互影响。',
+      '量子力学挑战经典物理。牛顿定律不适用于量子尺度。',
+      '应用正在出现。量子计算机使用量子原理。',
+      '量子力学很复杂。即使是科学家也难以理解它。',
+      '它揭示现实的奇怪性质。宇宙比我们想象的更神秘。',
+      '量子力学继续发展。新发现扩展我们的理解。'
+    ],
+    questions: [
+      { question: 'What does quantum mechanics study?', options: ['Large objects', 'The smallest particles', 'Only waves', 'Only classical physics'], correctIndex: 1, explanation: '第一段说"Quantum mechanics studies the smallest particles"。', type: 'detail' },
+      { question: 'What is wave-particle duality?', options: ['Particles only', 'Waves only', 'Particles behave like waves', 'Neither'], correctIndex: 2, explanation: '第二段说"Particles can behave like waves"。', type: 'detail' },
+      { question: 'What is fundamental?', options: ['Certainty', 'Uncertainty', 'Classical physics', 'Newton\'s laws'], correctIndex: 1, explanation: '第五段说"Uncertainty is fundamental"。', type: 'detail' },
+      { question: 'What does "quantum" mean?', options: ['量子', '粒子', '波', '力学'], correctIndex: 0, explanation: '"quantum"意思是"量子"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-03',
+    title: 'The Psychology of Cognitive Development',
+    category: '心理学',
+    difficulty: 'hard',
+    lexile: 1040,
+    recommendedGrade: 'G9',
+    wordCount: 330,
+    newWordRate: 0.18,
+    keyNewWords: ['cognitive', 'development', 'stage', 'reasoning', 'moral', 'intelligence'],
+    paragraphs: [
+      "Cognitive development describes how thinking evolves. Children develop reasoning over time.",
+      "Piaget identified stages of development. Each stage has distinct thinking abilities.",
+      "Sensorimotor stage is earliest. Infants learn through senses and actions.",
+      "Preoperational stage follows. Children use symbols but lack logical reasoning.",
+      "Concrete operational stage brings logic. Children can reason about concrete objects.",
+      "Formal operational stage enables abstract thinking. Adolescents can think hypothetically.",
+      "Moral development parallels cognitive development. Reasoning about right and wrong evolves.",
+      "Intelligence is multifaceted. It includes logical, creative, and emotional aspects.",
+      "Environment influences development. Education and experiences shape thinking.",
+      "Understanding development helps education. Teachers can match methods to stages.",
+      "Cognitive development continues throughout life. Adults can still develop new skills."
+    ],
+    translation: [
+      '认知发展描述思维如何演变。儿童随时间发展推理。',
+      '皮亚杰识别了发展阶段。每个阶段有独特的思维能力。',
+      '感知运动阶段是最早的。婴儿通过感官和动作学习。',
+      '前运算阶段随后。儿童使用符号但缺乏逻辑推理。',
+      '具体运算阶段带来逻辑。儿童可以推理具体物体。',
+      '形式运算阶段使抽象思维成为可能。青少年可以假设性思考。',
+      '道德发展与认知发展并行。对对错的推理演变。',
+      '智力是多方面的。它包括逻辑、创造和情感方面。',
+      '环境影响发展。教育和经验塑造思维。',
+      '理解发展帮助教育。教师可以将方法与阶段匹配。',
+      '认知发展贯穿一生。成年人仍然可以发展新技能。'
+    ],
+    questions: [
+      { question: 'What does cognitive development describe?', options: ['Physical growth', 'How thinking evolves', 'Emotional changes', 'Social skills'], correctIndex: 1, explanation: '第一段说"Cognitive development describes how thinking evolves"。', type: 'detail' },
+      { question: 'Who identified stages?', options: ['Newton', 'Piaget', 'Sartre', 'Camus'], correctIndex: 1, explanation: '第二段说"Piaget identified stages of development"。', type: 'detail' },
+      { question: 'What enables abstract thinking?', options: ['Sensorimotor stage', 'Preoperational stage', 'Concrete operational stage', 'Formal operational stage'], correctIndex: 3, explanation: '第六段说"Formal operational stage enables abstract thinking"。', type: 'detail' },
+      { question: 'What does "cognitive" mean?', options: ['认知的', '情感的', '身体的', '社会的'], correctIndex: 0, explanation: '"cognitive"意思是"认知的"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-04',
+    title: 'The Economics of Global Markets',
+    category: '经济',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 320,
+    newWordRate: 0.18,
+    keyNewWords: ['global', 'market', 'trade', 'currency', 'investment', 'competition'],
+    paragraphs: [
+      "Global markets connect economies worldwide. Trade flows across borders.",
+      "International trade benefits countries. They can specialize in what they do best.",
+      "Currency exchange enables trade. Money must be converted for international transactions.",
+      "Investment crosses borders. Capital flows to opportunities worldwide.",
+      "Competition is global. Companies compete internationally for customers.",
+      "Global markets create opportunities. New markets and products emerge.",
+      "They also create risks. Economic problems spread across countries.",
+      "Regulation is challenging. Different countries have different rules.",
+      "Globalization has critics. Some argue it harms local economies.",
+      "Technology enables global markets. Communication and transportation connect the world.",
+      "Understanding global markets helps us navigate the modern economy."
+    ],
+    translation: [
+      '全球市场连接世界各地的经济。贸易跨越边界流动。',
+      '国际贸易造福各国。它们可以专业化做它们最擅长的事情。',
+      '货币交换使贸易成为可能。货币必须为国际交易转换。',
+      '投资跨越边界。资本流向全球的机会。',
+      '竞争是全球的。公司在国际上为客户竞争。',
+      '全球市场创造机会。新市场和产品出现。',
+      '它们也创造风险。经济问题跨越国家传播。',
+      '监管是挑战性的。不同的国家有不同的规则。',
+      '全球化有批评者。一些人认为它损害本地经济。',
+      '技术使全球市场成为可能。交流和交通连接世界。',
+      '理解全球市场帮助我们在现代经济中导航。'
+    ],
+    questions: [
+      { question: 'What do global markets connect?', options: ['Only one country', 'Economies worldwide', 'Only local markets', 'Nothing'], correctIndex: 1, explanation: '第一段说"Global markets connect economies worldwide"。', type: 'detail' },
+      { question: 'What enables trade?', options: ['Language', 'Currency exchange', 'Culture', 'Politics'], correctIndex: 1, explanation: '第三段说"Currency exchange enables trade"。', type: 'detail' },
+      { question: 'What do global markets create?', options: ['Only risks', 'Only opportunities', 'Both opportunities and risks', 'Neither'], correctIndex: 2, explanation: '第六段和第七段提到全球市场创造机会和风险。', type: 'detail' },
+      { question: 'What does "currency" mean?', options: ['货币', '贸易', '投资', '竞争'], correctIndex: 0, explanation: '"currency"意思是"货币"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-05',
+    title: 'The Biology of Evolution',
+    category: '生物',
+    difficulty: 'hard',
+    lexile: 1060,
+    recommendedGrade: 'G9',
+    wordCount: 340,
+    newWordRate: 0.19,
+    keyNewWords: ['evolution', 'species', 'adaptation', 'natural', 'selection', 'mutation'],
+    paragraphs: [
+      "Evolution explains how species change over time. It is the foundation of biology.",
+      "Natural selection drives evolution. Traits that help survival are passed on.",
+      "Adaptation is key. Species develop features that fit their environment.",
+      "Mutation creates variation. Random changes in genes produce new traits.",
+      "Survival of the fittest is a principle. Better adapted individuals survive.",
+      "Evolution is gradual. Changes accumulate over many generations.",
+      "Evidence supports evolution. Fossils, genetics, and observations confirm it.",
+      "Speciation creates new species. Populations diverge and become distinct.",
+      "Evolution continues today. Species are still changing.",
+      "Understanding evolution helps us understand life. It explains diversity and adaptation.",
+      "Evolution connects all life. All species share common ancestors."
+    ],
+    translation: [
+      '进化解释物种如何随时间变化。它是生物学的基础。',
+      '自然选择驱动进化。帮助生存的特征被传递。',
+      '适应是关键。物种发展适合它们环境的特征。',
+      '突变创造变异。基因的随机变化产生新特征。',
+      '适者生存是一个原则。更好适应的个体生存。',
+      '进化是渐进的。变化在许多代中积累。',
+      '证据支持进化。化石、遗传学和观察证实它。',
+      '物种形成创造新物种。种群分化并变得独特。',
+      '进化今天继续。物种仍在变化。',
+      '理解进化帮助我们理解生命。它解释多样性和适应。',
+      '进化连接所有生命。所有物种共享共同祖先。'
+    ],
+    questions: [
+      { question: 'What drives evolution?', options: ['Mutation', 'Natural selection', 'Fossils', 'Genetics'], correctIndex: 1, explanation: '第二段说"Natural selection drives evolution"。', type: 'detail' },
+      { question: 'What creates variation?', options: ['Adaptation', 'Mutation', 'Selection', 'Survival'], correctIndex: 1, explanation: '第四段说"Mutation creates variation"。', type: 'detail' },
+      { question: 'What is a principle?', options: ['Mutation', 'Adaptation', 'Survival of the fittest', 'Speciation'], correctIndex: 2, explanation: '第五段说"Survival of the fittest is a principle"。', type: 'detail' },
+      { question: 'What does "evolution" mean?', options: ['进化', '物种', '适应', '选择'], correctIndex: 0, explanation: '"evolution"意思是"进化"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-06',
+    title: 'The Literature of Modernism',
+    category: '文学',
+    difficulty: 'hard',
+    lexile: 1040,
+    recommendedGrade: 'G9',
+    wordCount: 310,
+    newWordRate: 0.17,
+    keyNewWords: ['modernism', 'literature', 'stream', 'consciousness', 'fragment', 'symbolism'],
+    paragraphs: [
+      "Modernism transformed literature. It broke traditional forms and styles.",
+      "Stream of consciousness is a technique. It shows thoughts as they flow.",
+      "Fragmentation reflects modern life. Stories are broken and nonlinear.",
+      "Symbolism expresses deeper meanings. Objects represent ideas and emotions.",
+      "Modernist writers experimented. Joyce, Woolf, and Kafka pushed boundaries.",
+      "Themes reflect modern concerns. Alienation, identity, and time are explored.",
+      "Modernism responds to change. World wars and technology influenced it.",
+      "Language is used innovatively. Writers play with words and structure.",
+      "Modernism challenges readers. Works require active interpretation.",
+      "It influenced all arts. Painting, music, and architecture also modernized.",
+      "Modernism remains influential. Contemporary works still use modernist techniques."
+    ],
+    translation: [
+      '现代主义改变了文学。它打破了传统形式和风格。',
+      '意识流是一种技术。它展示思想如何流动。',
+      '碎片化反映现代生活。故事是破碎和非线性的。',
+      '象征主义表达更深的意义。物体代表思想和情感。',
+      '现代主义作家实验。乔伊斯、伍尔夫和卡夫卡推动边界。',
+      '主题反映现代关注。疏离、身份和时间被探索。',
+      '现代主义回应变化。世界大战和技术影响它。',
+      '语言被创新使用。作家玩弄词语和结构。',
+      '现代主义挑战读者。作品需要主动解释。',
+      '它影响所有艺术。绘画、音乐和建筑也现代化。',
+      '现代主义仍有影响。当代作品仍使用现代主义技术。'
+    ],
+    questions: [
+      { question: 'What did modernism transform?', options: ['Science', 'Literature', 'Math', 'History'], correctIndex: 1, explanation: '第一段说"Modernism transformed literature"。', type: 'detail' },
+      { question: 'What shows thoughts as they flow?', options: ['Fragmentation', 'Symbolism', 'Stream of consciousness', 'Traditional forms'], correctIndex: 2, explanation: '第二段说"Stream of consciousness shows thoughts as they flow"。', type: 'detail' },
+      { question: 'What expresses deeper meanings?', options: ['Fragmentation', 'Symbolism', 'Stream', 'Traditional forms'], correctIndex: 1, explanation: '第四段说"Symbolism expresses deeper meanings"。', type: 'detail' },
+      { question: 'What does "modernism" mean?', options: ['现代主义', '意识流', '象征主义', '碎片化'], correctIndex: 0, explanation: '"modernism"意思是"现代主义"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-07',
+    title: 'The History of Colonialism',
+    category: '历史',
+    difficulty: 'hard',
+    lexile: 1070,
+    recommendedGrade: 'G9',
+    wordCount: 350,
+    newWordRate: 0.19,
+    keyNewWords: ['colonialism', 'empire', 'colonize', 'independence', 'resistance', 'legacy'],
+    paragraphs: [
+      "Colonialism shaped modern history. European powers colonized much of the world.",
+      "Empires expanded through conquest. Colonies provided resources and markets.",
+      "Colonization had devastating effects. Indigenous populations suffered.",
+      "Economic exploitation was common. Colonies provided wealth to colonizers.",
+      "Cultural imposition occurred. Colonizers imposed their language and customs.",
+      "Resistance emerged. Colonized peoples fought for freedom.",
+      "Independence movements succeeded. Many colonies became independent nations.",
+      "The legacy of colonialism persists. Economic and social effects remain.",
+      "Post-colonial societies face challenges. Development and identity are issues.",
+      "Understanding colonialism helps understand current global issues.",
+      "Colonialism's history is complex. It involves power, exploitation, and resistance."
+    ],
+    translation: [
+      '殖民主义塑造了现代历史。欧洲列强殖民了大部分世界。',
+      '帝国通过征服扩张。殖民地提供资源和市场。',
+      '殖民化有毁灭性的影响。原住民遭受苦难。',
+      '经济剥削很普遍。殖民地为殖民者提供财富。',
+      '文化强加发生。殖民者强加他们的语言和习俗。',
+      '抵抗出现。被殖民的人民为自由而战。',
+      '独立运动成功。许多殖民地成为独立国家。',
+      '殖民主义的遗产持续。经济和社会影响保留。',
+      '后殖民社会面临挑战。发展和身份是问题。',
+      '理解殖民主义帮助理解当前的全球问题。',
+      '殖民主义的历史很复杂。它涉及权力、剥削和抵抗。'
+    ],
+    questions: [
+      { question: 'What shaped modern history?', options: ['Technology', 'Colonialism', 'Science', 'Art'], correctIndex: 1, explanation: '第一段说"Colonialism shaped modern history"。', type: 'detail' },
+      { question: 'What did colonies provide?', options: ['Nothing', 'Resources and markets', 'Only problems', 'Only culture'], correctIndex: 1, explanation: '第二段说"Colonies provided resources and markets"。', type: 'detail' },
+      { question: 'What succeeded?', options: ['Colonization', 'Empire', 'Independence movements', 'Exploitation'], correctIndex: 2, explanation: '第七段说"Independence movements succeeded"。', type: 'detail' },
+      { question: 'What does "colonialism" mean?', options: ['殖民主义', '帝国', '独立', '抵抗'], correctIndex: 0, explanation: '"colonialism"意思是"殖民主义"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-08',
+    title: 'The Sociology of Social Stratification',
+    category: '社会',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 320,
+    newWordRate: 0.18,
+    keyNewWords: ['stratification', 'class', 'inequality', 'status', 'mobility', 'structure'],
+    paragraphs: [
+      "Social stratification divides societies. People are ranked by wealth, power, and status.",
+      "Class is a major division. Economic position defines class.",
+      "Inequality is pervasive. Resources and opportunities are distributed unequally.",
+      "Status affects life chances. Higher status brings better opportunities.",
+      "Social mobility allows movement. People can move up or down in stratification.",
+      "Structures maintain stratification. Institutions reinforce divisions.",
+      "Education affects stratification. It can enable mobility or reinforce inequality.",
+      "Gender and race intersect with class. Multiple factors shape position.",
+      "Stratification varies across societies. Different systems have different divisions.",
+      "Understanding stratification helps us see social dynamics.",
+      "Addressing inequality is challenging. It requires structural changes."
+    ],
+    translation: [
+      '社会分层划分社会。人们按财富、权力和地位排名。',
+      '阶级是一个主要划分。经济地位定义阶级。',
+      '不平等很普遍。资源和机会不平等分配。',
+      '地位影响生活机会。更高的地位带来更好的机会。',
+      '社会流动允许移动。人们可以在分层中向上或向下移动。',
+      '结构维持分层。机构加强划分。',
+      '教育影响分层。它可以促进流动或加强不平等。',
+      '性别和种族与阶级交叉。多种因素塑造地位。',
+      '分层在不同社会中不同。不同的系统有不同的划分。',
+      '理解分层帮助我们看到社会动态。',
+      '解决不平等是挑战性的。它需要结构性变化。'
+    ],
+    questions: [
+      { question: 'What divides societies?', options: ['Nothing', 'Social stratification', 'Only gender', 'Only race'], correctIndex: 1, explanation: '第一段说"Social stratification divides societies"。', type: 'detail' },
+      { question: 'What defines class?', options: ['Gender', 'Race', 'Economic position', 'Education'], correctIndex: 2, explanation: '第二段说"Economic position defines class"。', type: 'detail' },
+      { question: 'What allows movement?', options: ['Inequality', 'Status', 'Social mobility', 'Structure'], correctIndex: 2, explanation: '第五段说"Social mobility allows movement"。', type: 'detail' },
+      { question: 'What does "stratification" mean?', options: ['分层', '阶级', '不平等', '地位'], correctIndex: 0, explanation: '"stratification"意思是"分层"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-09',
+    title: 'The Science of Climate Systems',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 1060,
+    recommendedGrade: 'G9',
+    wordCount: 330,
+    newWordRate: 0.18,
+    keyNewWords: ['climate', 'system', 'atmosphere', 'ocean', 'feedback', 'model'],
+    paragraphs: [
+      "Climate systems are complex. Atmosphere, oceans, and land interact.",
+      "The atmosphere is crucial. It traps heat and circulates air.",
+      "Oceans influence climate. They store heat and move water.",
+      "Feedback loops amplify changes. Small changes can become large.",
+      "Positive feedback accelerates change. Negative feedback stabilizes.",
+      "Climate models simulate systems. Computers predict future climate.",
+      "Greenhouse gases affect climate. They trap heat in the atmosphere.",
+      "Human activities influence climate. Burning fossil fuels releases gases.",
+      "Climate change is happening. Temperatures are rising globally.",
+      "Understanding climate systems helps predict changes.",
+      "Climate science is evolving. New data improves models."
+    ],
+    translation: [
+      '气候系统很复杂。大气、海洋和陆地相互作用。',
+      '大气至关重要。它捕获热量并循环空气。',
+      '海洋影响气候。它们储存热量并移动水。',
+      '反馈循环放大变化。小变化可能变大。',
+      '正反馈加速变化。负反馈稳定。',
+      '气候模型模拟系统。计算机预测未来气候。',
+      '温室气体影响气候。它们在大气中捕获热量。',
+      '人类活动影响气候。燃烧化石燃料释放气体。',
+      '气候变化正在发生。全球温度上升。',
+      '理解气候系统帮助预测变化。',
+      '气候科学正在发展。新数据改进模型。'
+    ],
+    questions: [
+      { question: 'What are climate systems?', options: ['Simple', 'Complex', 'Only atmosphere', 'Only oceans'], correctIndex: 1, explanation: '第一段说"Climate systems are complex"。', type: 'detail' },
+      { question: 'What amplify changes?', options: ['Atmosphere', 'Oceans', 'Feedback loops', 'Models'], correctIndex: 2, explanation: '第四段说"Feedback loops amplify changes"。', type: 'detail' },
+      { question: 'What simulate systems?', options: ['Feedback', 'Climate models', 'Greenhouse gases', 'Human activities'], correctIndex: 1, explanation: '第六段说"Climate models simulate systems"。', type: 'detail' },
+      { question: 'What does "feedback" mean?', options: ['反馈', '大气', '海洋', '模型'], correctIndex: 0, explanation: '"feedback"意思是"反馈"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-10',
+    title: 'The Philosophy of Political Theory',
+    category: '政治',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 310,
+    newWordRate: 0.17,
+    keyNewWords: ['political', 'theory', 'power', 'authority', 'legitimacy', 'state'],
+    paragraphs: [
+      "Political theory examines power and authority. It asks how societies should be governed.",
+      "Power is the ability to influence. Those with power can make decisions.",
+      "Authority is legitimate power. It is accepted as rightful.",
+      "Legitimacy justifies authority. People accept power when it is legitimate.",
+      "The state is a political entity. It governs a territory and population.",
+      "Different theories propose different systems. Democracy, authoritarianism, and others.",
+      "Liberalism emphasizes freedom. Individuals should have rights and choices.",
+      "Socialism emphasizes equality. Resources should be shared fairly.",
+      "Conservatism values tradition. Existing institutions should be preserved.",
+      "Political theory debates justice. What is fair distribution of resources?",
+      "Understanding political theory helps us evaluate governments."
+    ],
+    translation: [
+      '政治理论检查权力和权威。它问社会应该如何治理。',
+      '权力是影响的能力。有权力的人可以做出决定。',
+      '权威是合法的权力。它被接受为正当的。',
+      '合法性证明权威。当权力合法时，人们接受它。',
+      '国家是一个政治实体。它治理一个领土和人口。',
+      '不同的理论提出不同的系统。民主、威权主义和其他。',
+      '自由主义强调自由。个人应该有权利和选择。',
+      '社会主义强调平等。资源应该公平分享。',
+      '保守主义重视传统。现有机构应该被保护。',
+      '政治理论辩论正义。什么是资源的公平分配？',
+      '理解政治理论帮助我们评估政府。'
+    ],
+    questions: [
+      { question: 'What does political theory examine?', options: ['Science', 'Power and authority', 'Art', 'Music'], correctIndex: 1, explanation: '第一段说"Political theory examines power and authority"。', type: 'detail' },
+      { question: 'What is legitimate power?', options: ['Power', 'Authority', 'State', 'Legitimacy'], correctIndex: 1, explanation: '第三段说"Authority is legitimate power"。', type: 'detail' },
+      { question: 'What emphasizes freedom?', options: ['Socialism', 'Conservatism', 'Liberalism', 'Authoritarianism'], correctIndex: 2, explanation: '第七段说"Liberalism emphasizes freedom"。', type: 'detail' },
+      { question: 'What does "authority" mean?', options: ['权威', '权力', '合法性', '国家'], correctIndex: 0, explanation: '"authority"意思是"权威"。', type: 'word-meaning' }
+    ]
+  }
+];

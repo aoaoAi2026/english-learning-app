@@ -62,8 +62,13 @@
           </router-link>
           <router-link to="/games" class="quick-card">
             <div class="quick-icon">🎮</div>
-            <h3>单词闪卡</h3>
+            <h3>游戏中心</h3>
             <p>趣味游戏 · 轻松记忆</p>
+          </router-link>
+          <router-link to="/reading" class="quick-card">
+            <div class="quick-icon">📚</div>
+            <h3>阅读中心</h3>
+            <p>分级阅读 · 理解训练</p>
           </router-link>
           <router-link to="/magic-house" class="quick-card">
             <div class="quick-icon">🏠</div>

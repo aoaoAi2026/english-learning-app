@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useAudio } from '@/composables/useAudio';
 import type { GrammarTopic } from '../types';
+
+const { playText, isSpeaking } = useAudio();
 
 defineProps<{
   grammar: GrammarTopic;
@@ -22,9 +25,18 @@ defineProps<{
           <div 
             v-for="(example, index) in grammar.examples" 
             :key="index"
-            class="text-sm text-gray-700 bg-blue-50 px-3 py-2 rounded-lg"
+            class="text-sm text-gray-700 bg-blue-50 px-3 py-2 rounded-lg flex items-center justify-between gap-2"
           >
-            {{ example }}
+            <span class="flex-1">{{ example }}</span>
+            <button 
+              @click.stop="playText(example, 0.8, 'us')"
+              :class="[
+                'w-6 h-6 rounded-full flex items-center justify-center transition-all text-xs flex-shrink-0',
+                isSpeaking ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+              ]"
+            >
+              🔊
+            </button>
           </div>
         </div>
       </div>

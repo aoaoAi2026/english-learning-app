@@ -1,0 +1,435 @@
+import type { ReadingArticle } from '../articlesData';
+
+// 9年级文章 Part 2 - Hard难度 (10篇)
+export const grade9Articles2: ReadingArticle[] = [
+  {
+    id: 'art-g9-11',
+    title: 'The Psychology of Social Influence',
+    category: '心理学',
+    difficulty: 'hard',
+    lexile: 1040,
+    recommendedGrade: 'G9',
+    wordCount: 300,
+    newWordRate: 0.17,
+    keyNewWords: ['influence', 'persuasion', 'conformity', 'obedience', 'group', 'pressure'],
+    paragraphs: [
+      "Social influence shapes behavior. Others affect our thoughts and actions.",
+      "Persuasion changes attitudes. Messages can convince us to change views.",
+      "Conformity means following group norms. We adjust behavior to match others.",
+      "Obedience is following orders. We comply with authority figures.",
+      "Group pressure is powerful. We may do things we wouldn't do alone.",
+      "Social proof influences decisions. We look at what others do.",
+      "Authority affects compliance. We trust experts and leaders.",
+      "Influence can be positive or negative. It depends on the context.",
+      "Understanding influence helps us resist manipulation.",
+      "Critical thinking counters influence. We evaluate messages carefully.",
+      "Social influence is part of human nature. We are social beings."
+    ],
+    translation: [
+      '社会影响塑造行为。他人影响我们的思想和行动。',
+      '说服改变态度。信息可以说服我们改变观点。',
+      '从众意味着遵循群体规范。我们调整行为以匹配他人。',
+      '服从是遵循命令。我们服从权威人物。',
+      '群体压力很强大。我们可能做我们独自不会做的事情。',
+      '社会证明影响决定。我们看其他人做什么。',
+      '权威影响服从。我们信任专家和领导者。',
+      '影响可以是积极的或消极的。它取决于语境。',
+      '理解影响帮助我们抵制操纵。',
+      '批判性思维对抗影响。我们仔细评估信息。',
+      '社会影响是人性的一部分。我们是社会动物。'
+    ],
+    questions: [
+      { question: 'What shapes behavior?', options: ['Only genes', 'Social influence', 'Only education', 'Nothing'], correctIndex: 1, explanation: '第一段说"Social influence shapes behavior"。', type: 'detail' },
+      { question: 'What means following group norms?', options: ['Persuasion', 'Obedience', 'Conformity', 'Authority'], correctIndex: 2, explanation: '第三段说"Conformity means following group norms"。', type: 'detail' },
+      { question: 'What counters influence?', options: ['Group pressure', 'Social proof', 'Critical thinking', 'Authority'], correctIndex: 2, explanation: '第十段说"Critical thinking counters influence"。', type: 'detail' },
+      { question: 'What does "persuasion" mean?', options: ['说服', '从众', '服从', '压力'], correctIndex: 0, explanation: '"persuasion"意思是"说服"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-12',
+    title: 'The Technology of Blockchain',
+    category: '科技',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 310,
+    newWordRate: 0.18,
+    keyNewWords: ['blockchain', 'decentralized', 'ledger', 'transaction', 'cryptocurrency', 'security'],
+    paragraphs: [
+      "Blockchain is a revolutionary technology. It enables decentralized systems.",
+      "A ledger records transactions. Blockchain is a distributed ledger.",
+      "Decentralization removes central control. No single entity controls the system.",
+      "Transactions are recorded in blocks. Blocks are linked in a chain.",
+      "Cryptocurrency uses blockchain. Bitcoin is a famous example.",
+      "Security is strong. Cryptography protects the data.",
+      "Transparency is high. All transactions are visible.",
+      "Blockchain has many applications. Finance, supply chain, and voting can use it.",
+      "Challenges exist. Energy use and regulation are issues.",
+      "Blockchain is evolving. New applications are being developed.",
+      "Understanding blockchain helps us understand new technology."
+    ],
+    translation: [
+      '区块链是一项革命性技术。它使去中心化系统成为可能。',
+      '账本记录交易。区块链是一个分布式账本。',
+      '去中心化消除中心控制。没有单一实体控制系统。',
+      '交易记录在区块中。区块在链中连接。',
+      '加密货币使用区块链。比特币是一个著名例子。',
+      '安全性很强。密码学保护数据。',
+      '透明度很高。所有交易可见。',
+      '区块链有许多应用。金融、供应链和投票可以使用它。',
+      '挑战存在。能源使用和监管是问题。',
+      '区块链正在发展。新应用正在开发。',
+      '理解区块链帮助我们理解新技术。'
+    ],
+    questions: [
+      { question: 'What does blockchain enable?', options: ['Centralized systems', 'Decentralized systems', 'Traditional banking', 'Paper records'], correctIndex: 1, explanation: '第一段说"It enables decentralized systems"。', type: 'detail' },
+      { question: 'What records transactions?', options: ['Paper', 'A ledger', 'Central authority', 'Single entity'], correctIndex: 1, explanation: '第二段说"A ledger records transactions"。', type: 'detail' },
+      { question: 'What protects data?', options: ['Central control', 'Cryptography', 'Paper', 'Single entity'], correctIndex: 1, explanation: '第六段说"Cryptography protects the data"。', type: 'detail' },
+      { question: 'What does "blockchain" mean?', options: ['区块链', '账本', '交易', '加密货币'], correctIndex: 0, explanation: '"blockchain"意思是"区块链"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-13',
+    title: 'The History of the Cold War',
+    category: '历史',
+    difficulty: 'hard',
+    lexile: 1060,
+    recommendedGrade: 'G9',
+    wordCount: 340,
+    newWordRate: 0.19,
+    keyNewWords: ['cold', 'war', 'superpower', 'ideology', 'nuclear', 'tension'],
+    paragraphs: [
+      "The Cold War defined the 20th century. It was a conflict between superpowers.",
+      "The United States and Soviet Union were rivals. They represented different ideologies.",
+      "Ideology drove the conflict. Capitalism versus communism shaped the world.",
+      "Nuclear weapons created tension. Both sides had powerful arsenals.",
+      "The war was not direct fighting. It involved proxy wars and competition.",
+      "Alliances formed. NATO and the Warsaw Pact divided Europe.",
+      "Space race was part of the conflict. Both sides competed for technological dominance.",
+      "The Berlin Wall symbolized division. It separated East and West.",
+      "The Cold War ended in 1991. The Soviet Union collapsed.",
+      "Its legacy persists. Current international relations reflect Cold War history.",
+      "Understanding the Cold War helps us understand modern geopolitics."
+    ],
+    translation: [
+      '冷战定义了20世纪。它是超级大国之间的冲突。',
+      '美国和苏联是对手。它们代表不同的意识形态。',
+      '意识形态驱动冲突。资本主义与共产主义塑造世界。',
+      '核武器创造紧张。双方都有强大的武器库。',
+      '战争不是直接战斗。它涉及代理战争和竞争。',
+      '联盟形成。北约和华沙条约划分欧洲。',
+      '太空竞赛是冲突的一部分。双方竞争技术主导。',
+      '柏林墙象征分裂。它分隔东方和西方。',
+      '冷战于1991年结束。苏联崩溃。',
+      '它的遗产持续。当前国际关系反映冷战历史。',
+      '理解冷战帮助我们理解现代地缘政治。'
+    ],
+    questions: [
+      { question: 'What defined the 20th century?', options: ['World War I', 'The Cold War', 'Industrial Revolution', 'Renaissance'], correctIndex: 1, explanation: '第一段说"The Cold War defined the 20th century"。', type: 'detail' },
+      { question: 'Who were rivals?', options: ['China and Japan', 'United States and Soviet Union', 'France and Germany', 'India and Pakistan'], correctIndex: 1, explanation: '第二段说"The United States and Soviet Union were rivals"。', type: 'detail' },
+      { question: 'What symbolized division?', options: ['NATO', 'Warsaw Pact', 'The Berlin Wall', 'Space race'], correctIndex: 2, explanation: '第八段说"The Berlin Wall symbolized division"。', type: 'detail' },
+      { question: 'What does "superpower" mean?', options: ['超级大国', '意识形态', '核武器', '紧张'], correctIndex: 0, explanation: '"superpower"意思是"超级大国"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-14',
+    title: 'The Biology of Neuroscience',
+    category: '生物',
+    difficulty: 'hard',
+    lexile: 1070,
+    recommendedGrade: 'G9',
+    wordCount: 350,
+    newWordRate: 0.20,
+    keyNewWords: ['neuroscience', 'brain', 'neuron', 'synapse', 'cognition', 'plasticity'],
+    paragraphs: [
+      "Neuroscience studies the brain. It explores how the brain enables thought.",
+      "Neurons are brain cells. They transmit information through electrical signals.",
+      "Synapses connect neurons. Information passes between cells.",
+      "The brain has many regions. Each region has specific functions.",
+      "Cognition involves multiple processes. Memory, attention, and reasoning work together.",
+      "Brain plasticity allows change. The brain can adapt and reorganize.",
+      "Neuroscience reveals mental processes. We understand how we think and feel.",
+      "Brain disorders can be studied. Neuroscience helps diagnose and treat.",
+      "Technology advances neuroscience. Imaging shows brain activity.",
+      "Ethical questions arise. Brain research raises privacy and identity issues.",
+      "Neuroscience connects biology and psychology. It bridges disciplines."
+    ],
+    translation: [
+      '神经科学研究大脑。它探索大脑如何使思考成为可能。',
+      '神经元是脑细胞。它们通过电信号传递信息。',
+      '突触连接神经元。信息在细胞之间传递。',
+      '大脑有许多区域。每个区域有特定功能。',
+      '认知涉及多个过程。记忆、注意和推理协同工作。',
+      '大脑可塑性允许变化。大脑可以适应和重组。',
+      '神经科学揭示心理过程。我们理解我们如何思考和感受。',
+      '大脑疾病可以被研究。神经科学帮助诊断和治疗。',
+      '技术推进神经科学。成像显示大脑活动。',
+      '伦理问题出现。大脑研究引发隐私和身份问题。',
+      '神经科学连接生物学和心理学。它跨越学科。'
+    ],
+    questions: [
+      { question: 'What does neuroscience study?', options: ['Heart', 'Brain', 'Liver', 'Muscles'], correctIndex: 1, explanation: '第一段说"Neuroscience studies the brain"。', type: 'detail' },
+      { question: 'What are brain cells?', options: ['Synapses', 'Regions', 'Neurons', 'Signals'], correctIndex: 2, explanation: '第二段说"Neurons are brain cells"。', type: 'detail' },
+      { question: 'What allows change?', options: ['Neurons', 'Synapses', 'Cognition', 'Brain plasticity'], correctIndex: 3, explanation: '第六段说"Brain plasticity allows change"。', type: 'detail' },
+      { question: 'What does "neuron" mean?', options: ['神经元', '突触', '认知', '可塑性'], correctIndex: 0, explanation: '"neuron"意思是"神经元"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-15',
+    title: 'The Economics of Development',
+    category: '经济',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 320,
+    newWordRate: 0.18,
+    keyNewWords: ['development', 'growth', 'poverty', 'infrastructure', 'investment', 'policy'],
+    paragraphs: [
+      "Economic development improves living standards. It increases income and opportunities.",
+      "Growth is essential. Economies must expand to develop.",
+      "Poverty is a challenge. Many people lack basic needs.",
+      "Infrastructure supports development. Roads, schools, and hospitals are needed.",
+      "Investment drives growth. Capital must flow to productive uses.",
+      "Policy shapes development. Governments influence economic outcomes.",
+      "Education is crucial. Human capital development enables growth.",
+      "Health affects productivity. Healthy populations work better.",
+      "Trade promotes development. Access to markets creates opportunities.",
+      "Development is uneven. Some regions grow faster than others.",
+      "Sustainable development is important. Growth should not harm the environment."
+    ],
+    translation: [
+      '经济发展改善生活水平。它增加收入和机会。',
+      '增长至关重要。经济必须扩张才能发展。',
+      '贫困是一个挑战。许多人缺乏基本需求。',
+      '基础设施支持发展。道路、学校和医院是需要的。',
+      '投资驱动增长。资本必须流向生产用途。',
+      '政策塑造发展。政府影响经济结果。',
+      '教育至关重要。人力资本发展使增长成为可能。',
+      '健康影响生产力。健康的人口工作更好。',
+      '贸易促进发展。市场准入创造机会。',
+      '发展不均衡。一些地区比其他地区增长更快。',
+      '可持续发展很重要。增长不应该损害环境。'
+    ],
+    questions: [
+      { question: 'What does economic development improve?', options: ['Nothing', 'Living standards', 'Only infrastructure', 'Only education'], correctIndex: 1, explanation: '第一段说"Economic development improves living standards"。', type: 'detail' },
+      { question: 'What drives growth?', options: ['Poverty', 'Investment', 'Nothing', 'Only policy'], correctIndex: 1, explanation: '第五段说"Investment drives growth"。', type: 'detail' },
+      { question: 'What is crucial?', options: ['Infrastructure', 'Policy', 'Education', 'Trade'], correctIndex: 2, explanation: '第七段说"Education is crucial"。', type: 'detail' },
+      { question: 'What does "development" mean?', options: ['发展', '增长', '贫困', '投资'], correctIndex: 0, explanation: '"development"意思是"发展"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-16',
+    title: 'The Philosophy of Logic',
+    category: '哲学',
+    difficulty: 'hard',
+    lexile: 1040,
+    recommendedGrade: 'G9',
+    wordCount: 300,
+    newWordRate: 0.17,
+    keyNewWords: ['logic', 'argument', 'reasoning', 'valid', 'premise', 'conclusion'],
+    paragraphs: [
+      "Logic studies reasoning. It examines how arguments work.",
+      "Arguments have premises and conclusions. Premises support conclusions.",
+      "Valid arguments have proper structure. The conclusion follows from premises.",
+      "Sound arguments are valid and true. Both structure and content are correct.",
+      "Reasoning can be deductive or inductive. Deductive is certain; inductive is probable.",
+      "Fallacies are errors in reasoning. They make arguments invalid.",
+      "Logic helps critical thinking. We can evaluate arguments better.",
+      "Formal logic uses symbols. It represents arguments precisely.",
+      "Informal logic uses language. It analyzes everyday arguments.",
+      "Logic applies to many fields. Science, law, and philosophy use it.",
+      "Understanding logic improves thinking. We reason more clearly."
+    ],
+    translation: [
+      '逻辑学研究推理。它检查论证如何工作。',
+      '论证有前提和结论。前提支持结论。',
+      '有效论证有正确的结构。结论从前提得出。',
+      '可靠论证是有效且真实的。结构和内容都正确。',
+      '推理可以是演绎或归纳。演绎是确定的；归纳是可能的。',
+      '谬误是推理的错误。它们使论证无效。',
+      '逻辑帮助批判性思维。我们可以更好地评估论证。',
+      '形式逻辑使用符号。它精确表示论证。',
+      '非形式逻辑使用语言。它分析日常论证。',
+      '逻辑适用于许多领域。科学、法律和哲学使用它。',
+      '理解逻辑改善思维。我们推理更清晰。'
+    ],
+    questions: [
+      { question: 'What does logic study?', options: ['Emotions', 'Reasoning', 'Art', 'Music'], correctIndex: 1, explanation: '第一段说"Logic studies reasoning"。', type: 'detail' },
+      { question: 'What support conclusions?', options: ['Fallacies', 'Premises', 'Symbols', 'Language'], correctIndex: 1, explanation: '第二段说"Premises support conclusions"。', type: 'detail' },
+      { question: 'What are errors in reasoning?', options: ['Valid arguments', 'Sound arguments', 'Fallacies', 'Premises'], correctIndex: 2, explanation: '第六段说"Fallacies are errors in reasoning"。', type: 'detail' },
+      { question: 'What does "logic" mean?', options: ['逻辑', '论证', '推理', '谬误'], correctIndex: 0, explanation: '"logic"意思是"逻辑"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-17',
+    title: 'The Sociology of Gender',
+    category: '社会',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 310,
+    newWordRate: 0.18,
+    keyNewWords: ['gender', 'role', 'identity', 'equality', 'stereotype', 'society'],
+    paragraphs: [
+      "Gender is a social concept. It differs from biological sex.",
+      "Gender roles are expectations. Society defines how men and women should act.",
+      "Gender identity is personal. Individuals define their own gender.",
+      "Stereotypes limit people. They restrict what individuals can do.",
+      "Gender inequality exists. Women often have fewer opportunities.",
+      "Society shapes gender. Culture and institutions influence roles.",
+      "Gender varies across cultures. Different societies have different expectations.",
+      "Change is happening. Gender roles are evolving.",
+      "Equality is a goal. All genders should have equal rights.",
+      "Understanding gender helps us see social dynamics.",
+      "Gender issues affect everyone. They shape opportunities and relationships."
+    ],
+    translation: [
+      '性别是一个社会概念。它与生物性别不同。',
+      '性别角色是期望。社会定义男性和女性应该如何行动。',
+      '性别身份是个人的。个人定义自己的性别。',
+      '刻板印象限制人们。它们限制个人可以做什么。',
+      '性别不平等存在。女性通常有更少的机会。',
+      '社会塑造性别。文化和机构影响角色。',
+      '性别在不同文化中不同。不同的社会有不同的期望。',
+      '变化正在发生。性别角色正在演变。',
+      '平等是一个目标。所有性别应该有平等的权利。',
+      '理解性别帮助我们看到社会动态。',
+      '性别问题影响每个人。它们塑造机会和关系。'
+    ],
+    questions: [
+      { question: 'What is gender?', options: ['Biological sex', 'A social concept', 'Only for men', 'Only for women'], correctIndex: 1, explanation: '第一段说"Gender is a social concept"。', type: 'detail' },
+      { question: 'What are expectations?', options: ['Gender identity', 'Gender roles', 'Stereotypes', 'Equality'], correctIndex: 1, explanation: '第二段说"Gender roles are expectations"。', type: 'detail' },
+      { question: 'What limit people?', options: ['Roles', 'Identity', 'Stereotypes', 'Equality'], correctIndex: 2, explanation: '第四段说"Stereotypes limit people"。', type: 'detail' },
+      { question: 'What does "gender" mean?', options: ['性别', '角色', '身份', '平等'], correctIndex: 0, explanation: '"gender"意思是"性别"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-18',
+    title: 'The Science of Renewable Energy',
+    category: '科学',
+    difficulty: 'hard',
+    lexile: 1060,
+    recommendedGrade: 'G9',
+    wordCount: 330,
+    newWordRate: 0.18,
+    keyNewWords: ['renewable', 'energy', 'solar', 'wind', 'hydro', 'sustainable'],
+    paragraphs: [
+      "Renewable energy comes from natural sources. It is sustainable and clean.",
+      "Solar energy uses sunlight. Panels convert light to electricity.",
+      "Wind energy uses turbines. Wind turns blades to generate power.",
+      "Hydro energy uses water. Dams and rivers produce electricity.",
+      "Geothermal energy uses heat from Earth. Underground heat powers generators.",
+      "Renewable energy reduces pollution. It produces fewer emissions.",
+      "Technology is advancing. Efficiency and costs are improving.",
+      "Storage is a challenge. Batteries must store renewable power.",
+      "Renewable energy is growing. More countries are adopting it.",
+      "It helps combat climate change. Clean energy reduces carbon.",
+      "Understanding renewable energy helps us plan for the future."
+    ],
+    translation: [
+      '可再生能源来自自然来源。它是可持续和清洁的。',
+      '太阳能使用阳光。面板将光转换为电力。',
+      '风能使用涡轮机。风转动叶片发电。',
+      '水能使用水。大坝和河流产生电力。',
+      '地热能使用地球的热量。地下热量驱动发电机。',
+      '可再生能源减少污染。它产生更少的排放。',
+      '技术正在进步。效率和成本正在改善。',
+      '储存是一个挑战。电池必须储存可再生电力。',
+      '可再生能源正在增长。更多国家正在采用它。',
+      '它帮助对抗气候变化。清洁能源减少碳。',
+      '理解可再生能源帮助我们规划未来。'
+    ],
+    questions: [
+      { question: 'What does renewable energy come from?', options: ['Fossil fuels', 'Natural sources', 'Nuclear', 'Coal'], correctIndex: 1, explanation: '第一段说"Renewable energy comes from natural sources"。', type: 'detail' },
+      { question: 'What uses sunlight?', options: ['Wind energy', 'Hydro energy', 'Solar energy', 'Geothermal energy'], correctIndex: 2, explanation: '第二段说"Solar energy uses sunlight"。', type: 'detail' },
+      { question: 'What is a challenge?', options: ['Generation', 'Storage', 'Sunlight', 'Wind'], correctIndex: 1, explanation: '第八段说"Storage is a challenge"。', type: 'detail' },
+      { question: 'What does "renewable" mean?', options: ['可再生的', '太阳能', '风能', '水能'], correctIndex: 0, explanation: '"renewable"意思是"可再生的"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-19',
+    title: 'The Literature of Postmodernism',
+    category: '文学',
+    difficulty: 'hard',
+    lexile: 1040,
+    recommendedGrade: 'G9',
+    wordCount: 300,
+    newWordRate: 0.17,
+    keyNewWords: ['postmodernism', 'meta', 'irony', 'parody', 'narrative', 'perspective'],
+    paragraphs: [
+      "Postmodernism follows modernism. It questions traditional narratives.",
+      "Meta-fiction is a technique. Stories about stories are common.",
+      "Irony is central. Postmodern works often use irony.",
+      "Parody mocks conventions. It imitates styles humorously.",
+      "Narratives are fragmented. Stories are nonlinear and multiple.",
+      "Perspective is questioned. No single viewpoint is privileged.",
+      "Postmodernism rejects certainty. Truth is seen as relative.",
+      "Popular culture is embraced. High and low culture mix.",
+      "Postmodernism is playful. It experiments with form and content.",
+      "Critics debate postmodernism. Some see it as empty; others as liberating.",
+      "Postmodernism influences contemporary works. Many writers use its techniques."
+    ],
+    translation: [
+      '后现代主义跟随现代主义。它质疑传统叙事。',
+      '元小说是一种技术。关于故事的故事很常见。',
+      '讽刺是核心的。后现代作品经常使用讽刺。',
+      '模仿嘲弄惯例。它幽默地模仿风格。',
+      '叙事是碎片化的。故事是非线性和多样的。',
+      '视角被质疑。没有单一视角被特权。',
+      '后现代主义拒绝确定性。真理被视为相对的。',
+      '流行文化被拥抱。高雅和低俗文化混合。',
+      '后现代主义是戏谑的。它实验形式和内容。',
+      '批评者辩论后现代主义。一些人认为它空洞；其他人认为它解放。',
+      '后现代主义影响当代作品。许多作家使用它的技术。'
+    ],
+    questions: [
+      { question: 'What does postmodernism question?', options: ['Science', 'Traditional narratives', 'Math', 'History'], correctIndex: 1, explanation: '第一段说"It questions traditional narratives"。', type: 'detail' },
+      { question: 'What is central?', options: ['Meta-fiction', 'Parody', 'Irony', 'Narrative'], correctIndex: 2, explanation: '第三段说"Irony is central"。', type: 'detail' },
+      { question: 'What mocks conventions?', options: ['Irony', 'Parody', 'Meta-fiction', 'Perspective'], correctIndex: 1, explanation: '第四段说"Parody mocks conventions"。', type: 'detail' },
+      { question: 'What does "postmodernism" mean?', options: ['后现代主义', '现代主义', '元小说', '讽刺'], correctIndex: 0, explanation: '"postmodernism"意思是"后现代主义"。', type: 'word-meaning' }
+    ]
+  },
+  {
+    id: 'art-g9-20',
+    title: 'The Ethics of Technology',
+    category: '伦理',
+    difficulty: 'hard',
+    lexile: 1050,
+    recommendedGrade: 'G9',
+    wordCount: 310,
+    newWordRate: 0.18,
+    keyNewWords: ['ethics', 'technology', 'privacy', 'autonomy', 'responsibility', 'impact'],
+    paragraphs: [
+      "Technology raises ethical questions. New capabilities create new dilemmas.",
+      "Privacy is threatened. Data collection can be excessive.",
+      "Autonomy may be reduced. Algorithms can influence decisions.",
+      "Responsibility is unclear. Who is accountable for technology's effects?",
+      "Impact on society is profound. Technology changes relationships and work.",
+      "AI ethics is emerging. Artificial intelligence raises unique questions.",
+      "Bias in technology exists. Systems can reflect prejudices.",
+      "Access is unequal. Not everyone benefits from technology.",
+      "Regulation is debated. How should technology be controlled?",
+      "Ethical guidelines are needed. Principles should guide development.",
+      "Understanding technology ethics helps us use technology wisely."
+    ],
+    translation: [
+      '技术引发伦理问题。新能力创造新困境。',
+      '隐私受到威胁。数据收集可能过度。',
+      '自主可能减少。算法可以影响决定。',
+      '责任不明确。谁对技术的效果负责？',
+      '对社会的影响深远。技术改变关系和工作。',
+      'AI伦理正在出现。人工智能引发独特问题。',
+      '技术中的偏见存在。系统可以反映偏见。',
+      '接入不平等。不是每个人都受益于技术。',
+      '监管被辩论。技术应该如何控制？',
+      '伦理指南是需要的。原则应该指导发展。',
+      '理解技术伦理帮助我们明智地使用技术。'
+    ],
+    questions: [
+      { question: 'What does technology raise?', options: ['No questions', 'Ethical questions', 'Only technical issues', 'Only economic issues'], correctIndex: 1, explanation: '第一段说"Technology raises ethical questions"。', type: 'detail' },
+      { question: 'What is threatened?', options: ['Autonomy', 'Responsibility', 'Privacy', 'Access'], correctIndex: 2, explanation: '第二段说"Privacy is threatened"。', type: 'detail' },
+      { question: 'What is unclear?', options: ['Privacy', 'Autonomy', 'Responsibility', 'Impact'], correctIndex: 2, explanation: '第四段说"Responsibility is unclear"。', type: 'detail' },
+      { question: 'What does "ethics" mean?', options: ['伦理', '技术', '隐私', '责任'], correctIndex: 0, explanation: '"ethics"意思是"伦理"。', type: 'word-meaning' }
+    ]
+  }
+];
